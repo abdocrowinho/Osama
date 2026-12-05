@@ -10,6 +10,7 @@ import 'package:osama_marble/core/widgets/animated_count.dart';
 import 'package:osama_marble/core/widgets/parallax.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
+import 'package:osama_marble/features/about/presentation/widgets/notebook_sheet.dart';
 
 class AboutSection extends StatelessWidget {
   const AboutSection({super.key});
@@ -25,11 +26,14 @@ class AboutSection extends StatelessWidget {
       child: PageWidth(
         child: mobile
             ? Column(children: [text, const SizedBox(height: 48), photo])
-            : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(flex: 5, child: text),
-                const SizedBox(width: 96),
-                Expanded(flex: 5, child: photo),
-              ]),
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 5, child: text),
+                  const SizedBox(width: 96),
+                  Expanded(flex: 5, child: photo),
+                ],
+              ),
       ),
     );
   }
@@ -58,7 +62,7 @@ class _AboutText extends StatelessWidget {
         const SizedBox(height: 36),
         Reveal(
           delay: const Duration(milliseconds: 120),
-          child: _PaperSheet(
+          child: NotebookSheet(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -82,63 +86,6 @@ class _AboutText extends StatelessWidget {
   }
 }
 
-/// A sheet of warm paper: soft shadow and a hairline margin.
-class _PaperSheet extends StatelessWidget {
-  const _PaperSheet({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Transform.rotate(
-        angle: -0.008,
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFFFBF6EA),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x1F000000),
-                blurRadius: 44,
-                offset: Offset(0, 18),
-              ),
-              BoxShadow(
-                color: Color(0x0D000000),
-                blurRadius: 6,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: CustomPaint(
-            painter: const _PaperPainter(),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                Layout.isMobile(context) ? 26 : 34,
-                34,
-                Layout.isMobile(context) ? 36 : 50,
-                36,
-              ),
-              child: child,
-            ),
-          ),
-        ),
-      );
-}
-
-class _PaperPainter extends CustomPainter {
-  const _PaperPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final margin = Paint()
-      ..color = const Color(0x1FB0553F)
-      ..strokeWidth = 1;
-    final x = size.width - 26;
-    canvas.drawLine(Offset(x, 0), Offset(x, size.height), margin);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
 class _YearsParagraph extends StatelessWidget {
   const _YearsParagraph({required this.size});
 
@@ -146,32 +93,32 @@ class _YearsParagraph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text.rich(
-        TextSpan(
-          style: AppText.hand(size),
-          children: [
-            const TextSpan(text: 'بعد '),
-            WidgetSpan(
-              alignment: PlaceholderAlignment.baseline,
-              baseline: TextBaseline.alphabetic,
-              child: AnimatedCount(value: 46, style: AppText.hand(size)),
-            ),
-            const TextSpan(
-                text:
-                    ' سنة، أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات.'),
-          ],
+    TextSpan(
+      style: AppText.hand(size),
+      children: [
+        const TextSpan(text: 'بعد '),
+        WidgetSpan(
+          alignment: PlaceholderAlignment.baseline,
+          baseline: TextBaseline.alphabetic,
+          child: AnimatedCount(value: 46, style: AppText.hand(size)),
         ),
-      );
+        const TextSpan(
+          text: ' سنة، أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات.',
+        ),
+      ],
+    ),
+  );
 }
 
 class _AboutPhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Parallax(
-        factor: 0.05,
-        child: AspectRatio(
-          aspectRatio: 4 / 5,
-          child: Image.asset(Assets.work(15), fit: BoxFit.cover),
-        ),
-      );
+    factor: 0.05,
+    child: AspectRatio(
+      aspectRatio: 4 / 5,
+      child: Image.asset(Assets.work(15), fit: BoxFit.cover),
+    ),
+  );
 }
 
 class _TimelineNote extends StatelessWidget {
@@ -179,22 +126,21 @@ class _TimelineNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsetsDirectional.only(start: 22),
-        decoration: const BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(color: AppColors.brass, width: 1),
-          ),
-        ),
-        child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _TimelineTitle(),
-            SizedBox(height: 10),
-            _PlaceholderNote(
-                label: 'نص مؤقت', text: Placeholders.englandTrip),
-          ],
-        ),
-      );
+    padding: const EdgeInsetsDirectional.only(start: 22),
+    decoration: const BoxDecoration(
+      border: BorderDirectional(
+        start: BorderSide(color: AppColors.brass, width: 1),
+      ),
+    ),
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _TimelineTitle(),
+        SizedBox(height: 10),
+        _PlaceholderNote(label: 'نص مؤقت', text: Placeholders.englandTrip),
+      ],
+    ),
+  );
 }
 
 class _TimelineTitle extends StatelessWidget {
@@ -212,15 +158,15 @@ class _PlaceholderNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        color: AppColors.beige.withValues(alpha: 0.35),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: AppText.label(color: AppColors.brass)),
-            const SizedBox(height: 6),
-            Text(text, style: AppText.body(16, color: AppColors.stone)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.all(16),
+    color: AppColors.beige.withValues(alpha: 0.35),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppText.label(color: AppColors.brass)),
+        const SizedBox(height: 6),
+        Text(text, style: AppText.body(16, color: AppColors.stone)),
+      ],
+    ),
+  );
 }
