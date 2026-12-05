@@ -19,17 +19,42 @@ import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dar
 class HeroSection extends StatelessWidget {
   const HeroSection({super.key});
 
+  /// Pulls the stone towards black galaxy in the dark theme.
+  static const _nightGrade = ColorFilter.matrix(<double>[
+    0.42, 0, 0, 0, 0,
+    0, 0.40, 0, 0, 0,
+    0, 0, 0.46, 0, 0,
+    0, 0, 0, 1, 0,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height.clamp(620.0, 1000.0);
+    final dark = context.palette.isDark;
+    const video = LoopVideo(asset: Assets.heroVideo, poster: Assets.heroPoster);
     return SizedBox(
       height: height,
       child: Stack(fit: StackFit.expand, children: [
-        const SlowZoom(
-          child: LoopVideo(
-              asset: Assets.heroVideo, poster: Assets.heroPoster),
+        SlowZoom(
+          child: dark
+              ? const ColorFiltered(colorFilter: _nightGrade, child: video)
+              : video,
         ),
-        const ColoredBox(color: Color(0x59000000)),
+        ColoredBox(color: dark ? const Color(0xC4050507) : const Color(0x59000000)),
+        if (dark)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  context.palette.brass.withValues(alpha: 0.10),
+                  Colors.transparent,
+                  context.palette.brass.withValues(alpha: 0.05),
+                ],
+              ),
+            ),
+          ),
         const Positioned.fill(child: LightSweep()),
         Align(
           alignment: AlignmentDirectional.bottomStart,
