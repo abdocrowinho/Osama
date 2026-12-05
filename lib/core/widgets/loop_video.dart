@@ -22,6 +22,9 @@ class _LoopVideoState extends State<LoopVideo> {
   bool _disposed = false;
 
   Future<void> _start() async {
+    // Let the page paint first; the video must not compete with the first load.
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    if (_disposed) return;
     final controller = VideoPlayerController.asset(
       widget.asset,
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
