@@ -7,6 +7,7 @@ import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/constants/placeholders.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/animated_count.dart';
+import 'package:osama_marble/core/widgets/lazy_photo.dart';
 import 'package:osama_marble/core/widgets/parallax.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
@@ -124,7 +125,7 @@ class _AboutPhoto extends StatelessWidget {
     factor: 0.05,
     child: AspectRatio(
       aspectRatio: 4 / 5,
-      child: Image.asset(Assets.work(15), fit: BoxFit.cover),
+      child: LazyPhoto(asset: Assets.work(15)),
     ),
   );
 }

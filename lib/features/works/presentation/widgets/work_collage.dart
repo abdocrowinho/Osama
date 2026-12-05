@@ -8,6 +8,7 @@ import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
+import 'package:osama_marble/core/widgets/lazy_photo.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
@@ -168,10 +169,7 @@ class _Card extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: item.aspectRatio,
-                  child: Image.asset(
-                    Assets.work(item.number),
-                    fit: BoxFit.cover,
-                  ),
+                  child: LazyPhoto(asset: Assets.work(item.number)),
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 14),
