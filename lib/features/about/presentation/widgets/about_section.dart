@@ -1,4 +1,4 @@
-// About: the owner's own words about his start and his years in the trade,
+// About: the owner's own words, written on a sheet of paper in a ruqaa hand,
 // then the England trip as a timeline note (placeholder until details arrive).
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_colors.dart';
@@ -43,48 +43,123 @@ class _AboutText extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Reveal(
-            child: SectionHeading(
-              number: '٠١',
-              label: 'من نحن',
-              title: 'خبرة تُبنى حجرًا بعد حجر',
+  Widget build(BuildContext context) {
+    final size = Layout.isMobile(context) ? 19.0 : 21.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Reveal(
+          child: SectionHeading(
+            number: '٠١',
+            label: 'من نحن',
+            title: 'خبرة تُبنى حجرًا بعد حجر',
+          ),
+        ),
+        const SizedBox(height: 36),
+        Reveal(
+          delay: const Duration(milliseconds: 120),
+          child: _PaperSheet(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < _paragraphs.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  i == 1
+                      ? _YearsParagraph(size: size)
+                      : Text(_paragraphs[i], style: AppText.hand(size)),
+                ],
+              ],
             ),
           ),
-          const SizedBox(height: 36),
-          for (var i = 0; i < _paragraphs.length; i++) ...[
-            if (i > 0) const SizedBox(height: 18),
-            Reveal(
-              delay: Duration(milliseconds: 150 + 120 * i),
-              child: i == 1
-                  ? const _YearsParagraph()
-                  : Text(_paragraphs[i], style: AppText.body(18)),
-            ),
-          ],
-          const SizedBox(height: 44),
-          const Reveal(
-            delay: Duration(milliseconds: 550),
-            child: _TimelineNote(),
+        ),
+        const SizedBox(height: 44),
+        const Reveal(
+          delay: Duration(milliseconds: 550),
+          child: _TimelineNote(),
+        ),
+      ],
+    );
+  }
+}
+
+/// A sheet of warm paper: soft shadow, a hairline margin and faint rules.
+class _PaperSheet extends StatelessWidget {
+  const _PaperSheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: -0.008,
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xFFFBF6EA),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x1F000000),
+                blurRadius: 44,
+                offset: Offset(0, 18),
+              ),
+              BoxShadow(
+                color: Color(0x0D000000),
+                blurRadius: 6,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
-        ],
+          child: CustomPaint(
+            painter: const _PaperPainter(),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                Layout.isMobile(context) ? 26 : 34,
+                34,
+                Layout.isMobile(context) ? 36 : 50,
+                36,
+              ),
+              child: child,
+            ),
+          ),
+        ),
       );
 }
 
+class _PaperPainter extends CustomPainter {
+  const _PaperPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rule = Paint()
+      ..color = const Color(0x0D000000)
+      ..strokeWidth = 1;
+    for (var y = 40.0; y < size.height - 16; y += 42) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), rule);
+    }
+    final margin = Paint()
+      ..color = const Color(0x1FB0553F)
+      ..strokeWidth = 1;
+    final x = size.width - 26;
+    canvas.drawLine(Offset(x, 0), Offset(x, size.height), margin);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _YearsParagraph extends StatelessWidget {
-  const _YearsParagraph();
+  const _YearsParagraph({required this.size});
+
+  final double size;
 
   @override
   Widget build(BuildContext context) => Text.rich(
         TextSpan(
-          style: AppText.body(18),
+          style: AppText.hand(size),
           children: [
             const TextSpan(text: 'بعد '),
             WidgetSpan(
               alignment: PlaceholderAlignment.baseline,
               baseline: TextBaseline.alphabetic,
-              child: AnimatedCount(value: 46, style: AppText.body(18)),
+              child: AnimatedCount(value: 46, style: AppText.hand(size)),
             ),
             const TextSpan(
                 text:

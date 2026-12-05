@@ -23,6 +23,15 @@ abstract final class AppText {
         fontWeight: weight,
       );
 
+  static TextStyle hand(double size, {Color color = AppColors.ink}) =>
+      TextStyle(
+        fontFamily: 'Ruqaa',
+        fontSize: size,
+        height: 2.0,
+        color: color,
+        fontWeight: FontWeight.w400,
+      );
+
   static TextStyle label({Color color = AppColors.stone}) => TextStyle(
         fontFamily: 'Plex',
         fontSize: 13,

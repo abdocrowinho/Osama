@@ -112,18 +112,29 @@ class _NavLinkState extends State<_NavLink> {
         onExit: (_) => setState(() => _hovered = false),
         child: GestureDetector(
           onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: _hovered ? widget.color : Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(widget.label,
+                    textAlign: TextAlign.center,
+                    style: AppText.body(15, color: widget.color)),
+                const SizedBox(height: 6),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: _hovered ? 1 : 0),
+                  duration: const Duration(milliseconds: 320),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, value, child) => Transform(
+                    alignment: AlignmentDirectional.centerStart,
+                    transform: Matrix4.diagonal3Values(value, 1, 1),
+                    child: child,
+                  ),
+                  child: Container(height: 1, color: widget.color),
                 ),
-              ),
+              ],
             ),
-            child: Text(widget.label,
-                style: AppText.body(15, color: widget.color)),
           ),
         ),
       );
