@@ -17,6 +17,14 @@ class BuildContactUri {
     return number.isEmpty ? null : Uri(scheme: 'tel', path: number);
   }
 
+  Uri? email(ContactInfo info, {ContactForm? form}) {
+    final address = (info.email ?? '').trim();
+    if (address.isEmpty) return null;
+    final subject = Uri.encodeComponent('استفسار عن أعمال الرخام');
+    final body = Uri.encodeComponent(_message(form));
+    return Uri.parse('mailto:$address?subject=$subject&body=$body');
+  }
+
   Uri? map(ContactInfo info) {
     final url = info.mapUrl?.trim() ?? '';
     return url.isEmpty ? null : Uri.tryParse(url);

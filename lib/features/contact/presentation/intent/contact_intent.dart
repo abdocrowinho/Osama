@@ -31,7 +31,7 @@ class FormSubmitted extends ContactIntent {
   const FormSubmitted();
 }
 
-enum ContactChannel { whatsapp, call, map }
+enum ContactChannel { whatsapp, call, map, email }
 
 class ChannelPressed extends ContactIntent {
   const ChannelPressed(this.channel);

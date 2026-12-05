@@ -19,13 +19,12 @@ class ContactForm extends Equatable {
     String? phone,
     String? service,
     String? message,
-  }) =>
-      ContactForm(
-        name: name ?? this.name,
-        phone: phone ?? this.phone,
-        service: service ?? this.service,
-        message: message ?? this.message,
-      );
+  }) => ContactForm(
+    name: name ?? this.name,
+    phone: phone ?? this.phone,
+    service: service ?? this.service,
+    message: message ?? this.message,
+  );
 
   @override
   List<Object?> get props => [name, phone, service, message];

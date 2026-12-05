@@ -21,13 +21,12 @@ class ContactState extends Equatable {
     ContactForm? form,
     ContactFormErrors? errors,
     bool? showErrors,
-  }) =>
-      ContactState(
-        info: info,
-        form: form ?? this.form,
-        errors: errors ?? this.errors,
-        showErrors: showErrors ?? this.showErrors,
-      );
+  }) => ContactState(
+    info: info,
+    form: form ?? this.form,
+    errors: errors ?? this.errors,
+    showErrors: showErrors ?? this.showErrors,
+  );
 
   @override
   List<Object?> get props => [info, form, errors, showErrors];

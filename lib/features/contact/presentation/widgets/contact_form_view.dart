@@ -71,16 +71,16 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 22),
-        child: TextField(
-          onChanged: onChanged,
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          cursorColor: AppColors.charcoal,
-          style: AppText.body(17),
-          decoration: _decoration(label, error),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 22),
+    child: TextField(
+      onChanged: onChanged,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      cursorColor: AppColors.charcoal,
+      style: AppText.body(17),
+      decoration: _decoration(label, error),
+    ),
+  );
 }
 
 class _ServicePicker extends StatelessWidget {
@@ -96,24 +96,27 @@ class _ServicePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    padding: const EdgeInsets.only(bottom: 28),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('نوع الخدمة', style: AppText.body(15, color: AppColors.stone)),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
           children: [
-            Text('نوع الخدمة',
-                style: AppText.body(15, color: AppColors.stone)),
-            const SizedBox(height: 12),
-            Wrap(spacing: 10, runSpacing: 10, children: [
-              for (final option in options)
-                _ServiceChip(
-                  label: option,
-                  selected: option == value,
-                  onTap: () => onChanged(option == value ? '' : option),
-                ),
-            ]),
+            for (final option in options)
+              _ServiceChip(
+                label: option,
+                selected: option == value,
+                onTap: () => onChanged(option == value ? '' : option),
+              ),
           ],
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _ServiceChip extends StatelessWidget {
@@ -129,37 +132,45 @@ class _ServiceChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            decoration: BoxDecoration(
-              color: selected ? AppColors.charcoal : Colors.transparent,
-              border: Border.all(
-                color: selected ? AppColors.charcoal : AppColors.hairline,
-              ),
-            ),
-            child: Text(label,
-                style: AppText.body(14,
-                    color: selected ? AppColors.ivory : AppColors.ink)),
+    cursor: SystemMouseCursors.click,
+    child: GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.charcoal : Colors.transparent,
+          border: Border.all(
+            color: selected ? AppColors.charcoal : AppColors.hairline,
           ),
         ),
-      );
+        child: Text(
+          label,
+          style: AppText.body(
+            14,
+            color: selected ? AppColors.ivory : AppColors.ink,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 InputDecoration _decoration(String label, String? error) => InputDecoration(
-      labelText: label,
-      errorText: error,
-      labelStyle: AppText.body(15, color: AppColors.stone),
-      errorStyle: AppText.body(13, color: const Color(0xFF8C3B2E)),
-      enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.hairline)),
-      focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.charcoal)),
-      errorBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFF8C3B2E))),
-      focusedErrorBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Color(0xFF8C3B2E))),
-    );
+  labelText: label,
+  errorText: error,
+  labelStyle: AppText.body(15, color: AppColors.stone),
+  errorStyle: AppText.body(13, color: const Color(0xFF8C3B2E)),
+  enabledBorder: const UnderlineInputBorder(
+    borderSide: BorderSide(color: AppColors.hairline),
+  ),
+  focusedBorder: const UnderlineInputBorder(
+    borderSide: BorderSide(color: AppColors.charcoal),
+  ),
+  errorBorder: const UnderlineInputBorder(
+    borderSide: BorderSide(color: Color(0xFF8C3B2E)),
+  ),
+  focusedErrorBorder: const UnderlineInputBorder(
+    borderSide: BorderSide(color: Color(0xFF8C3B2E)),
+  ),
+);

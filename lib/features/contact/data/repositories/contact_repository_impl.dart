@@ -8,14 +8,15 @@ class ContactRepositoryImpl implements ContactRepository {
 
   @override
   ContactInfo load() => const ContactInfo(
-        whatsapp: '+20 128 701 9667',
-        phone: '+20 122 267 1898',
-        address: 'الخليفة، السيدة عائشة، القاهرة',
-        serviceOptions: [
-          'توريد الرخام',
-          'تركيب الرخام',
-          'التشطيب والتلميع',
-          'الاستشارات',
-        ],
-      );
+    whatsapp: '+20 128 701 9667',
+    phone: '+20 122 267 1898',
+    address: 'الخليفة، السيدة عائشة، القاهرة',
+    email: 'ahlyua2@gmail.com',
+    serviceOptions: [
+      'توريد الرخام',
+      'تركيب الرخام',
+      'التشطيب والتلميع',
+      'الاستشارات',
+    ],
+  );
 }

@@ -6,6 +6,7 @@ class ContactInfo extends Equatable {
     this.whatsapp,
     this.phone,
     this.address,
+    this.email,
     this.mapUrl,
     this.serviceOptions = const [],
   });
@@ -13,9 +14,17 @@ class ContactInfo extends Equatable {
   final String? whatsapp;
   final String? phone;
   final String? address;
+  final String? email;
   final String? mapUrl;
   final List<String> serviceOptions;
 
   @override
-  List<Object?> get props => [whatsapp, phone, address, mapUrl, serviceOptions];
+  List<Object?> get props => [
+    whatsapp,
+    phone,
+    address,
+    email,
+    mapUrl,
+    serviceOptions,
+  ];
 }

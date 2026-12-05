@@ -10,7 +10,7 @@ import 'package:osama_marble/features/contact/presentation/state/contact_state.d
 
 class ContactCubit extends MviCubit<ContactIntent, ContactState, ContactEvent> {
   ContactCubit(this._getInfo, this._validate, this._buildUri)
-      : super(const ContactState()) {
+    : super(const ContactState()) {
     onIntent(const ContactStarted());
   }
 
@@ -22,6 +22,7 @@ class ContactCubit extends MviCubit<ContactIntent, ContactState, ContactEvent> {
     ContactChannel.whatsapp: 'رقم واتساب لم يُضف بعد.',
     ContactChannel.call: 'رقم الهاتف لم يُضف بعد.',
     ContactChannel.map: 'رابط الخريطة لم يُضف بعد.',
+    ContactChannel.email: 'البريد الإلكتروني لم يُضف بعد.',
   };
 
   @override
@@ -64,13 +65,14 @@ class ContactCubit extends MviCubit<ContactIntent, ContactState, ContactEvent> {
       ContactChannel.whatsapp => _buildUri.whatsapp(state.info),
       ContactChannel.call => _buildUri.call(state.info),
       ContactChannel.map => _buildUri.map(state.info),
+      ContactChannel.email => _buildUri.email(state.info),
     };
     _openUri(channel, uri);
   }
 
   void _openUri(ContactChannel channel, Uri? uri) {
-    sendEvent(uri == null
-        ? ShowNotice(_missingNotices[channel]!)
-        : OpenUri(uri));
+    sendEvent(
+      uri == null ? ShowNotice(_missingNotices[channel]!) : OpenUri(uri),
+    );
   }
 }

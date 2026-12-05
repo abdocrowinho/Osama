@@ -8,9 +8,9 @@ class ValidateContactForm {
   static final _phonePattern = RegExp(r'^\+?[0-9\u0660-\u0669 ]{8,16}$');
 
   ContactFormErrors call(ContactForm form) => ContactFormErrors(
-        name: form.name.trim().length < 2 ? 'اكتب اسمك' : null,
-        phone: _phonePattern.hasMatch(form.phone.trim())
-            ? null
-            : 'اكتب رقم هاتف صحيح',
-      );
+    name: form.name.trim().length < 2 ? 'اكتب اسمك' : null,
+    phone: _phonePattern.hasMatch(form.phone.trim())
+        ? null
+        : 'اكتب رقم هاتف صحيح',
+  );
 }
