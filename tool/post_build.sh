@@ -1,12 +1,24 @@
 #!/bin/sh
-# Retires Flutter's cleanup service worker: it navigates every open tab when it
-# activates, which a returning visitor sees as the page reloading on its own.
+# Ships a worker that only releases old ones: it clears the caches and
+# unregisters itself, and never navigates the open tabs (that reload loop is
+# what a stuck phone sees as an endless spinner).
 set -e
-cat > build/web/flutter_service_worker.js <<'JS'
+for name in flutter_service_worker.js sw.js; do
+  cat > "build/web/$name" <<'JS'
 'use strict';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.registration.unregister());
+  event.waitUntil((async () => {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    } catch (e) {}
+    try {
+      await self.registration.unregister();
+    } catch (e) {}
+  })());
 });
+self.addEventListener('fetch', () => {});
 JS
-echo "post_build: service worker neutralised"
+done
+echo "post_build: cleanup worker at flutter_service_worker.js and sw.js"
