@@ -33,7 +33,11 @@ class WorkCollage extends StatelessWidget {
                 ? (i.isEven ? 0.92 : 0.86)
                 : (i.isEven ? 0.62 : 0.54),
             alignEnd: i.isOdd,
-            lift: i == 0 ? 0 : (i.isEven ? 34 : 54),
+            lift: i == 0
+                ? 0
+                : mobile
+                    ? (i.isEven ? 16 : 26)
+                    : (i.isEven ? 34 : 54),
           ),
       ],
     );
