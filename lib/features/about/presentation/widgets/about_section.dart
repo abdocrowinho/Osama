@@ -49,6 +49,8 @@ class _AboutText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = Layout.isMobile(context) ? 19.0 : 21.0;
+    final pitch = MediaQuery.textScalerOf(context).scale(size * 2);
+    const ink = Color(0xFF2A2825);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -63,17 +65,21 @@ class _AboutText extends StatelessWidget {
         Reveal(
           delay: const Duration(milliseconds: 120),
           child: NotebookSheet(
-            dark: context.palette.isDark,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < _paragraphs.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 8),
-                  i == 1
-                      ? _YearsParagraph(size: size)
-                      : Text(_paragraphs[i], style: AppText.hand(size)),
+            child: RuledBlock(
+              pitch: pitch,
+              color: const Color(0x306B5F45),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < _paragraphs.length; i++) ...[
+                    if (i > 0) SizedBox(height: pitch),
+                    i == 1
+                        ? _YearsParagraph(size: size, ink: ink)
+                        : Text(_paragraphs[i],
+                            style: AppText.hand(size, color: ink)),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -88,20 +94,21 @@ class _AboutText extends StatelessWidget {
 }
 
 class _YearsParagraph extends StatelessWidget {
-  const _YearsParagraph({required this.size});
+  const _YearsParagraph({required this.size, required this.ink});
 
   final double size;
+  final Color ink;
 
   @override
   Widget build(BuildContext context) => Text.rich(
     TextSpan(
-      style: AppText.hand(size),
+      style: AppText.hand(size, color: ink),
       children: [
         const TextSpan(text: 'بعد '),
         WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
           baseline: TextBaseline.alphabetic,
-          child: AnimatedCount(value: 46, style: AppText.hand(size)),
+          child: AnimatedCount(value: 46, style: AppText.hand(size, color: ink)),
         ),
         const TextSpan(
           text: ' سنة، أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات.',

@@ -7,10 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 
 class NotebookSheet extends StatelessWidget {
-  const NotebookSheet({super.key, required this.child, this.dark = false});
+  const NotebookSheet({super.key, required this.child});
 
   final Widget child;
-  final bool dark;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +17,7 @@ class NotebookSheet extends StatelessWidget {
     return Transform.rotate(
       angle: -0.008,
       child: CustomPaint(
-        painter: _NotebookPainter(compact: compact, dark: dark),
+        painter: _NotebookPainter(compact: compact),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             compact ? 26 : 34,
@@ -34,17 +33,14 @@ class NotebookSheet extends StatelessWidget {
 }
 
 class _NotebookPainter extends CustomPainter {
-  const _NotebookPainter({required this.compact, required this.dark});
+  const _NotebookPainter({required this.compact});
 
   final bool compact;
-  final bool dark;
 
   static const double _tear = 11;
   static const double _holeRadius = 6;
   static const Color _edge = Color(0x33A08B4E);
-  static const Color _edgeDark = Color(0x33C9A96B);
   static const Color _margin = Color(0x2EBB5A44);
-  static const Color _marginDark = Color(0x2E8F7F5E);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -60,13 +56,11 @@ class _NotebookPainter extends CustomPainter {
     ..shader = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: dark
-          ? const [Color(0xFF191A1F), Color(0xFF0E0F12)]
-          : const [Color(0xFFF9EEC3), Color(0xFFF0DE9F)],
+      colors: const [Color(0xFFF9EEC3), Color(0xFFF0DE9F)],
     ).createShader(Offset.zero & size);
 
   Paint _edgePaint() => Paint()
-    ..color = dark ? _edgeDark : _edge
+    ..color = _edge
     ..style = PaintingStyle.stroke
     ..strokeWidth = 1.1;
 
@@ -95,7 +89,7 @@ class _NotebookPainter extends CustomPainter {
       Offset(x, 4),
       Offset(x, size.height - 4),
       Paint()
-        ..color = dark ? _marginDark : _margin
+        ..color = _margin
         ..strokeWidth = 1,
     );
   }
@@ -103,9 +97,9 @@ class _NotebookPainter extends CustomPainter {
   void _paintHoles(Canvas canvas, Size size) {
     final x = size.width - (compact ? 14 : 16);
     final hole = Paint()
-      ..color = dark ? const Color(0x40000000) : const Color(0x336B5A2E);
+      ..color = const Color(0x336B5A2E);
     final lip = Paint()
-      ..color = dark ? const Color(0x1FFFFFFF) : const Color(0x40FFFFFF)
+      ..color = const Color(0x40FFFFFF)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     for (var y = 46.0; y < size.height - 30; y += compact ? 62 : 66) {
@@ -123,5 +117,54 @@ class _NotebookPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _NotebookPainter oldDelegate) =>
-      oldDelegate.compact != compact || oldDelegate.dark != dark;
+      oldDelegate.compact != compact;
+}
+
+/// Draws faint notebook rules behind its child. The child is expected to have
+/// a line height that matches [pitch], so every line of writing sits on a rule.
+class RuledBlock extends StatelessWidget {
+  const RuledBlock({
+    super.key,
+    required this.pitch,
+    required this.color,
+    required this.child,
+  });
+
+  final double pitch;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: CustomPaint(painter: _RulePainter(pitch: pitch, color: color)),
+      ),
+      child,
+    ],
+  );
+}
+
+class _RulePainter extends CustomPainter {
+  const _RulePainter({required this.pitch, required this.color});
+
+  final double pitch;
+  final Color color;
+
+  /// Where the first baseline sits inside the first line box.
+  static const double _baseline = 0.78;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (var y = pitch * _baseline; y < size.height; y += pitch) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RulePainter oldDelegate) =>
+      oldDelegate.pitch != pitch || oldDelegate.color != color;
 }
