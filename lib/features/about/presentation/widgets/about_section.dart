@@ -1,0 +1,128 @@
+// About: the owner's own words about his start and his years in the trade,
+// then the England trip as a timeline note (placeholder until details arrive).
+import 'package:flutter/material.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/core/constants/assets.dart';
+import 'package:osama_marble/core/constants/placeholders.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/core/widgets/reveal.dart';
+import 'package:osama_marble/core/widgets/section_heading.dart';
+
+class AboutSection extends StatelessWidget {
+  const AboutSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = Layout.isMobile(context);
+    final text = _AboutText();
+    final photo = Reveal(child: _AboutPhoto());
+    return Container(
+      color: AppColors.ivory,
+      padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
+      child: PageWidth(
+        child: mobile
+            ? Column(children: [text, const SizedBox(height: 48), photo])
+            : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(flex: 5, child: text),
+                const SizedBox(width: 96),
+                Expanded(flex: 5, child: photo),
+              ]),
+      ),
+    );
+  }
+}
+
+class _AboutText extends StatelessWidget {
+  static const _paragraphs = [
+    'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.',
+    'بعد ٤٦ سنة، أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات.',
+    'وفي كل عناصر المكان: الحوائط والأرضيات والسلالم والمطابخ والدفايات والشلالات.',
+  ];
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Reveal(
+            child: SectionHeading(
+              number: '٠١',
+              label: 'من نحن',
+              title: 'خبرة تُبنى حجرًا بعد حجر',
+            ),
+          ),
+          const SizedBox(height: 36),
+          for (var i = 0; i < _paragraphs.length; i++) ...[
+            if (i > 0) const SizedBox(height: 18),
+            Reveal(
+              delay: Duration(milliseconds: 150 + 120 * i),
+              child: Text(_paragraphs[i], style: AppText.body(18)),
+            ),
+          ],
+          const SizedBox(height: 44),
+          const Reveal(
+            delay: Duration(milliseconds: 550),
+            child: _TimelineNote(),
+          ),
+        ],
+      );
+}
+
+class _AboutPhoto extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+        aspectRatio: 4 / 5,
+        child: Image.asset(Assets.work(15), fit: BoxFit.cover),
+      );
+}
+
+class _TimelineNote extends StatelessWidget {
+  const _TimelineNote();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsetsDirectional.only(start: 22),
+        decoration: const BoxDecoration(
+          border: BorderDirectional(
+            start: BorderSide(color: AppColors.brass, width: 1),
+          ),
+        ),
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _TimelineTitle(),
+            SizedBox(height: 10),
+            _PlaceholderNote(
+                label: 'نص مؤقت', text: Placeholders.englandTrip),
+          ],
+        ),
+      );
+}
+
+class _TimelineTitle extends StatelessWidget {
+  const _TimelineTitle();
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('رحلة إنجلترا', style: AppText.display(28));
+}
+
+class _PlaceholderNote extends StatelessWidget {
+  const _PlaceholderNote({required this.label, required this.text});
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        color: AppColors.beige.withValues(alpha: 0.35),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: AppText.label(color: AppColors.brass)),
+            const SizedBox(height: 6),
+            Text(text, style: AppText.body(16, color: AppColors.stone)),
+          ],
+        ),
+      );
+}

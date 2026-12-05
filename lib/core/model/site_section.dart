@@ -1,0 +1,16 @@
+/// Sections of the one-page site, in page order.
+enum SiteSection {
+  home('الرئيسية'),
+  about('من نحن'),
+  services('خدماتنا'),
+  works('أعمالنا'),
+  process('طريقة العمل'),
+  pricing('الأسعار'),
+  contact('تواصل معنا');
+
+  const SiteSection(this.title);
+  final String title;
+
+  /// Sections shown as links in the navigation bar.
+  static const navigation = [home, about, services, works, contact];
+}

@@ -1,0 +1,134 @@
+// The single page: all sections in order, fixed navigation on top, lightbox
+// and phone menu above. Owns the scroll controller and the section keys.
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/core/model/site_section.dart';
+import 'package:osama_marble/core/mvi/event_listener.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/features/about/presentation/widgets/about_section.dart';
+import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
+import 'package:osama_marble/features/contact/presentation/event/contact_event.dart';
+import 'package:osama_marble/features/contact/presentation/widgets/contact_section.dart';
+import 'package:osama_marble/features/content/presentation/widgets/pricing_section.dart';
+import 'package:osama_marble/features/content/presentation/widgets/process_section.dart';
+import 'package:osama_marble/features/content/presentation/widgets/services_section.dart';
+import 'package:osama_marble/features/hero/presentation/widgets/hero_section.dart';
+import 'package:osama_marble/features/shell/presentation/cubit/shell_cubit.dart';
+import 'package:osama_marble/features/shell/presentation/event/shell_event.dart';
+import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dart';
+import 'package:osama_marble/features/shell/presentation/state/shell_state.dart';
+import 'package:osama_marble/features/shell/presentation/widgets/mobile_menu.dart';
+import 'package:osama_marble/features/shell/presentation/widgets/nav_bar.dart';
+import 'package:osama_marble/features/shell/presentation/widgets/site_footer.dart';
+import 'package:osama_marble/features/works/presentation/widgets/lightbox.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_section.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+class SitePage extends StatefulWidget {
+  const SitePage({super.key});
+
+  @override
+  State<SitePage> createState() => _SitePageState();
+}
+
+class _SitePageState extends State<SitePage> {
+  final ScrollController _scroll = ScrollController();
+  final Map<SiteSection, GlobalKey> _keys = {
+    for (final s in SiteSection.values) s: GlobalKey(),
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() => context
+        .read<ShellCubit>()
+        .onIntent(ScrollOffsetChanged(_scroll.offset)));
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onShellEvent(ShellEvent event) {
+    switch (event) {
+      case ScrollToSection(:final section):
+        final target = _keys[section]?.currentContext;
+        if (target == null) return;
+        Scrollable.ensureVisible(
+          target,
+          duration: Layout.reduceMotion(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 1100),
+          curve: Curves.easeInOutCubic,
+        );
+    }
+  }
+
+  Future<void> _onContactEvent(ContactEvent event) async {
+    switch (event) {
+      case OpenUri(:final uri):
+        await launchUrl(uri, webOnlyWindowName: '_blank');
+      case ShowNotice(:final text):
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(text)));
+    }
+  }
+
+  Widget _section(SiteSection section, Widget child) =>
+      KeyedSubtree(key: _keys[section], child: child);
+
+  @override
+  Widget build(BuildContext context) {
+    return EventListener<ShellEvent>(
+      cubit: context.read<ShellCubit>(),
+      onEvent: _onShellEvent,
+      child: EventListener<ContactEvent>(
+        cubit: context.read<ContactCubit>(),
+        onEvent: _onContactEvent,
+        child: Scaffold(
+          backgroundColor: AppColors.ivory,
+          body: Stack(children: [
+            _buildScroll(),
+            const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
+            const Positioned.fill(child: Lightbox()),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScroll() => SingleChildScrollView(
+        controller: _scroll,
+        child: Column(children: [
+          _section(SiteSection.home, const HeroSection()),
+          _section(SiteSection.about, const AboutSection()),
+          _section(SiteSection.services, const ServicesSection()),
+          _section(SiteSection.works, const WorksSection()),
+          _section(SiteSection.process, const ProcessSection()),
+          _section(SiteSection.pricing, const PricingSection()),
+          _section(SiteSection.contact, const ContactSection()),
+          const SiteFooter(),
+        ]),
+      );
+}
+
+class _TopLayer extends StatelessWidget {
+  const _TopLayer();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<ShellCubit, ShellState>(builder: (context, state) {
+        final height = MediaQuery.sizeOf(context).height;
+        return SizedBox(
+          height: state.isMenuOpen ? height : 76,
+          child: Stack(children: [
+            if (state.isMenuOpen) const Positioned.fill(child: MobileMenu()),
+            const NavBar(),
+          ]),
+        );
+      });
+}
