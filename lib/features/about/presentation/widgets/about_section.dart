@@ -82,7 +82,7 @@ class _AboutText extends StatelessWidget {
   }
 }
 
-/// A sheet of warm paper: soft shadow, a hairline margin and faint rules.
+/// A sheet of warm paper: soft shadow and a hairline margin.
 class _PaperSheet extends StatelessWidget {
   const _PaperSheet({required this.child});
 
@@ -128,12 +128,6 @@ class _PaperPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rule = Paint()
-      ..color = const Color(0x0D000000)
-      ..strokeWidth = 1;
-    for (var y = 40.0; y < size.height - 16; y += 42) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), rule);
-    }
     final margin = Paint()
       ..color = const Color(0x1FB0553F)
       ..strokeWidth = 1;
