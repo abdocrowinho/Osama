@@ -1,7 +1,7 @@
 // Short optional form: name, phone, service, message. Sends via WhatsApp.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/widgets/action_button.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
@@ -76,9 +76,9 @@ class _Field extends StatelessWidget {
       onChanged: onChanged,
       maxLines: maxLines,
       keyboardType: keyboardType,
-      cursorColor: AppColors.charcoal,
+      cursorColor: context.palette.textPrimary,
       style: AppText.body(17),
-      decoration: _decoration(label, error),
+      decoration: _decoration(context.palette, label, error),
     ),
   );
 }
@@ -100,7 +100,7 @@ class _ServicePicker extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('نوع الخدمة', style: AppText.body(15, color: AppColors.stone)),
+        Text('نوع الخدمة', style: AppText.body(15, color: context.palette.muted)),
         const SizedBox(height: 12),
         Wrap(
           spacing: 10,
@@ -139,16 +139,16 @@ class _ServiceChip extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.charcoal : Colors.transparent,
+          color: selected ? context.palette.textPrimary : Colors.transparent,
           border: Border.all(
-            color: selected ? AppColors.charcoal : AppColors.hairline,
+            color: selected ? context.palette.textPrimary : context.palette.hairline,
           ),
         ),
         child: Text(
           label,
           style: AppText.body(
             14,
-            color: selected ? AppColors.ivory : AppColors.ink,
+            color: selected ? context.palette.onPanel : context.palette.textPrimary,
           ),
         ),
       ),
@@ -156,16 +156,16 @@ class _ServiceChip extends StatelessWidget {
   );
 }
 
-InputDecoration _decoration(String label, String? error) => InputDecoration(
+InputDecoration _decoration(AppPalette palette, String label, String? error) => InputDecoration(
   labelText: label,
   errorText: error,
-  labelStyle: AppText.body(15, color: AppColors.stone),
+  labelStyle: AppText.body(15, color: palette.muted),
   errorStyle: AppText.body(13, color: const Color(0xFF8C3B2E)),
-  enabledBorder: const UnderlineInputBorder(
-    borderSide: BorderSide(color: AppColors.hairline),
+  enabledBorder: UnderlineInputBorder(
+    borderSide: BorderSide(color: palette.hairline),
   ),
-  focusedBorder: const UnderlineInputBorder(
-    borderSide: BorderSide(color: AppColors.charcoal),
+  focusedBorder: UnderlineInputBorder(
+    borderSide: BorderSide(color: palette.textPrimary),
   ),
   errorBorder: const UnderlineInputBorder(
     borderSide: BorderSide(color: Color(0xFF8C3B2E)),

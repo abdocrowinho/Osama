@@ -2,7 +2,7 @@
 // and phone menu above. Owns the scroll controller and the section keys.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/mvi/event_listener.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -94,7 +94,7 @@ class _SitePageState extends State<SitePage> {
         cubit: context.read<ContactCubit>(),
         onEvent: _onContactEvent,
         child: Scaffold(
-          backgroundColor: AppColors.ivory,
+          backgroundColor: context.palette.background,
           body: Stack(children: [
             _buildScroll(),
             const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),

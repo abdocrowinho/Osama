@@ -3,7 +3,7 @@
 // into view.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -152,8 +152,8 @@ class _Card extends StatelessWidget {
           onTap: () =>
               context.read<WorksCubit>().onIntent(WorkOpened(item.number)),
           child: Container(
-            decoration: const BoxDecoration(
-              color: AppColors.paper,
+            decoration: BoxDecoration(
+              color: context.palette.surface,
               boxShadow: [
                 BoxShadow(
                   color: Color(0x24000000),
@@ -183,14 +183,14 @@ class _Card extends StatelessWidget {
                       Row(
                         children: [
                           Text(arabicNumber(item.number),
-                              style: AppText.label(color: AppColors.brass)),
+                              style: AppText.label(color: context.palette.brass)),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               item.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.body(14, color: AppColors.stone),
+                              style: AppText.body(14, color: context.palette.muted),
                             ),
                           ),
                         ],
@@ -222,7 +222,7 @@ class _Perforation extends StatelessWidget {
                 Container(
                   width: dash,
                   height: 1,
-                  color: AppColors.hairline,
+                  color: context.palette.hairline,
                 ),
               ],
             ],

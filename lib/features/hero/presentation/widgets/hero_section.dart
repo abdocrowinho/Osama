@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/model/site_section.dart';
@@ -85,7 +86,7 @@ class _Signature extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 44, height: 1, color: AppColors.brass),
+          Container(width: 44, height: 1, color: context.palette.brass),
           const SizedBox(width: 14),
           Text('أسامة غريب',
               style: AppText.display(26, color: AppColors.beige)),

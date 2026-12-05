@@ -1,7 +1,7 @@
 // Four steps on a single hairline. Vertical on phones.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
@@ -18,7 +18,7 @@ class ProcessSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return Container(
-      color: AppColors.ivory,
+      color: context.palette.background,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: BlocBuilder<ContentCubit, ContentState>(
@@ -68,14 +68,14 @@ class _StepCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsetsDirectional.only(top: 22, end: 28, bottom: 32),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.charcoal)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.palette.textPrimary)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(arabicNumber(index + 1),
-                style: AppText.display(54, color: AppColors.brass)),
+                style: AppText.display(54, color: context.palette.brass)),
             const SizedBox(height: 14),
             Text(step.title, style: AppText.body(18)),
           ],

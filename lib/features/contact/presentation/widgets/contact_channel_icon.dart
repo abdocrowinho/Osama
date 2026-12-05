@@ -1,80 +1,78 @@
-// The glyph on the outer edge of each contact row. Drawn from the bundled
-// icon font plus one small custom path, so no image assets are downloaded.
+// The small brass mark in front of every contact row.
 import 'package:flutter/material.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
 
 class ChannelIcon extends StatelessWidget {
-  const ChannelIcon({super.key, required this.channel, this.size = 26});
+  const ChannelIcon({super.key, required this.channel, this.size = 24});
 
   final ContactChannel channel;
   final double size;
 
   @override
-  Widget build(BuildContext context) => switch (channel) {
-    ContactChannel.whatsapp => SizedBox.square(
-      dimension: size,
-      child: CustomPaint(painter: const _WhatsAppPainter()),
-    ),
-    ContactChannel.call => Icon(
-      Icons.phone,
-      size: size - 3,
-      color: AppColors.brass,
-    ),
-    ContactChannel.map => Icon(Icons.place, size: size, color: AppColors.brass),
-    ContactChannel.email => Icon(
-      Icons.mail,
-      size: size - 2,
-      color: AppColors.brass,
-    ),
-  };
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final brass = palette.brass;
+    return switch (channel) {
+      ContactChannel.whatsapp => CustomPaint(
+          size: Size(size, size),
+          painter: _WhatsAppPainter(
+            bubble: brass,
+            glyph: palette.background,
+          ),
+        ),
+      ContactChannel.call =>
+        Icon(Icons.phone, size: size - 3, color: brass),
+      ContactChannel.map => Icon(Icons.place, size: size, color: brass),
+      ContactChannel.email =>
+        Icon(Icons.mail_outline, size: size - 2, color: brass),
+    };
+  }
 }
 
-/// Brass speech bubble with the handset knocked out of it.
 class _WhatsAppPainter extends CustomPainter {
-  const _WhatsAppPainter();
+  const _WhatsAppPainter({required this.bubble, required this.glyph});
+
+  final Color bubble;
+  final Color glyph;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 24;
-    final bubble = Path()
-      ..addOval(
-        Rect.fromCircle(center: Offset(12 * s, 11.6 * s), radius: 9.2 * s),
-      );
+    final w = size.width;
+    final h = size.height;
+    final bubblePath = Path()
+      ..addOval(Rect.fromCircle(
+        center: Offset(w * 0.5, h * 0.46),
+        radius: w * 0.40,
+      ));
     final tail = Path()
-      ..moveTo(5.0 * s, 17.2 * s)
-      ..lineTo(3.2 * s, 21.8 * s)
-      ..lineTo(8.2 * s, 20.2 * s)
+      ..moveTo(w * 0.24, h * 0.72)
+      ..lineTo(w * 0.18, h * 0.96)
+      ..lineTo(w * 0.44, h * 0.80)
       ..close();
     canvas.drawPath(
-      Path.combine(PathOperation.union, bubble, tail),
-      Paint()..color = AppColors.brass,
+      Path.combine(PathOperation.union, bubblePath, tail),
+      Paint()..color = bubble,
     );
-    _paintHandset(canvas, size, s);
-  }
-
-  void _paintHandset(Canvas canvas, Size size, double s) {
-    final painter = TextPainter(
+    final text = TextPainter(
       text: TextSpan(
         text: String.fromCharCode(Icons.phone.codePoint),
         style: TextStyle(
-          fontSize: 12.5 * s,
+          fontSize: w * 0.42,
           fontFamily: Icons.phone.fontFamily,
           package: Icons.phone.fontPackage,
-          color: AppColors.paper,
+          color: glyph,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    painter.paint(
+    text.paint(
       canvas,
-      Offset(
-        (size.width - painter.width) / 2,
-        (size.height - painter.height) / 2 - 0.6 * s,
-      ),
+      Offset(w * 0.5 - text.width / 2, h * 0.46 - text.height / 2),
     );
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _WhatsAppPainter oldDelegate) =>
+      oldDelegate.bubble != bubble || oldDelegate.glyph != glyph;
 }

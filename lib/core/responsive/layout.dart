@@ -12,7 +12,7 @@ abstract final class Layout {
       isMobile(context) ? 24 : 64;
 
   static double sectionSpacing(BuildContext context) =>
-      isMobile(context) ? 88 : 156;
+      isMobile(context) ? 104 : 184;
 
   static bool reduceMotion(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context);

@@ -1,13 +1,22 @@
-// Navigation logic: bar style after scrolling, menu, jump to a section.
+// Navigation logic: bar style after scrolling, menu, theme, section jumps.
 import 'package:osama_marble/core/mvi/mvi_cubit.dart';
+import 'package:osama_marble/core/storage/theme_store.dart';
 import 'package:osama_marble/features/shell/presentation/event/shell_event.dart';
 import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dart';
 import 'package:osama_marble/features/shell/presentation/state/shell_state.dart';
 
 class ShellCubit extends MviCubit<ShellIntent, ShellState, ShellEvent> {
-  ShellCubit() : super(const ShellState());
+  ShellCubit(this._themeStore) : super(const ShellState());
+
+  final ThemeStore _themeStore;
 
   static const _scrolledThreshold = 80.0;
+
+  /// Applies the theme the visitor picked on an earlier visit.
+  Future<void> restoreTheme() async {
+    final stored = await _themeStore.readDark();
+    if (stored != null) emit(state.copyWith(isDarkTheme: stored));
+  }
 
   @override
   void onIntent(ShellIntent intent) {
@@ -22,6 +31,10 @@ class ShellCubit extends MviCubit<ShellIntent, ShellState, ShellEvent> {
         sendEvent(ScrollToSection(section));
       case MenuToggled():
         emit(state.copyWith(isMenuOpen: !state.isMenuOpen));
+      case ThemeToggled():
+        final dark = !state.isDarkTheme;
+        emit(state.copyWith(isDarkTheme: dark));
+        _themeStore.writeDark(dark);
     }
   }
 }

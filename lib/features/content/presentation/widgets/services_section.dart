@@ -2,7 +2,7 @@
 // under the pointer; on phones each row carries its own photo.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -27,7 +27,7 @@ class _ServicesSectionState extends State<ServicesSection> {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return Container(
-      color: AppColors.paper,
+      color: context.palette.surface,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: BlocBuilder<ContentCubit, ContentState>(
@@ -139,8 +139,8 @@ class _ServiceRow extends StatelessWidget {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 30),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppColors.hairline)),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: context.palette.hairline)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +157,7 @@ class _ServiceRow extends StatelessWidget {
                 SizedBox(
                   width: 56,
                   child: Text(arabicNumber(index + 1),
-                      style: AppText.label(color: AppColors.brass)),
+                      style: AppText.label(color: context.palette.brass)),
                 ),
                 Expanded(child: _ServiceText(item: item)),
               ]),
@@ -177,9 +177,6 @@ class _ServiceText extends StatelessWidget {
         children: [
           Text(item.title,
               style: AppText.display(Layout.isMobile(context) ? 28 : 38)),
-          const SizedBox(height: 8),
-          Text(item.description,
-              style: AppText.body(16, color: AppColors.stone)),
         ],
       );
 }
@@ -195,14 +192,14 @@ class _ScopeStrip extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.only(top: 36),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.hairline)),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.palette.hairline)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('نعمل في كل عناصر المكان',
-              style: AppText.label(color: AppColors.brass)),
+              style: AppText.label(color: context.palette.brass)),
           const SizedBox(height: 18),
           Wrap(
             spacing: 10,
@@ -224,8 +221,8 @@ class _ScopeChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.ivory,
-          border: Border.all(color: AppColors.hairline),
+          color: context.palette.background,
+          border: Border.all(color: context.palette.hairline),
         ),
         child: Text(label, style: AppText.body(15)),
       );

@@ -1,5 +1,7 @@
 // Registers every dependency in one explicit place (get_it).
 import 'package:get_it/get_it.dart';
+import 'package:osama_marble/core/storage/shared_theme_store.dart';
+import 'package:osama_marble/core/storage/theme_store.dart';
 import 'package:osama_marble/features/contact/data/repositories/contact_repository_impl.dart';
 import 'package:osama_marble/features/contact/domain/repositories/contact_repository.dart';
 import 'package:osama_marble/features/contact/domain/usecases/build_contact_uri.dart';
@@ -24,6 +26,7 @@ void configureDependencies() {
     ..registerLazySingleton<SiteContentRepository>(
         () => const SiteContentRepositoryImpl())
     ..registerLazySingleton<WorksRepository>(() => const WorksRepositoryImpl())
+    ..registerLazySingleton<ThemeStore>(() => const SharedThemeStore())
     ..registerLazySingleton<ContactRepository>(
         () => const ContactRepositoryImpl())
     ..registerFactory(() => GetSiteContent(serviceLocator()))
@@ -32,7 +35,7 @@ void configureDependencies() {
     ..registerFactory(() => const StepWorkSelection())
     ..registerFactory(() => const ValidateContactForm())
     ..registerFactory(() => const BuildContactUri())
-    ..registerFactory(() => ShellCubit())
+    ..registerFactory(() => ShellCubit(serviceLocator()))
     ..registerFactory(() => ContentCubit(serviceLocator()))
     ..registerFactory(
         () => WorksCubit(serviceLocator(), serviceLocator()))

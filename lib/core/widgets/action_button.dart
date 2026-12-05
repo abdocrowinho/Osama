@@ -1,6 +1,6 @@
 // Rectangular button with a hairline border. No rounded "app" look.
 import 'package:flutter/material.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 
 enum ActionButtonStyle { solidLight, outlineLight, solidDark, outlineDark }
@@ -32,20 +32,24 @@ class _ActionButtonState extends State<ActionButton> {
       widget.style == ActionButtonStyle.solidLight ||
       widget.style == ActionButtonStyle.solidDark;
 
-  Color get _accent =>
-      _onDarkBackground ? AppColors.ivory : AppColors.charcoal;
+  Color _accent(AppPalette palette) =>
+      _onDarkBackground ? palette.onPanel : palette.textPrimary;
 
-  Color get _background {
-    if (_solid) return _hovered ? _accent.withValues(alpha: 0.88) : _accent;
-    return _hovered ? _accent.withValues(alpha: 0.1) : Colors.transparent;
+  Color _background(AppPalette palette) {
+    final accent = _accent(palette);
+    if (_solid) return _hovered ? accent.withValues(alpha: 0.88) : accent;
+    return _hovered ? accent.withValues(alpha: 0.1) : Colors.transparent;
   }
 
-  Color get _foreground => _solid
-      ? (_onDarkBackground ? AppColors.charcoal : AppColors.ivory)
-      : _accent;
+  Color _foreground(AppPalette palette) {
+    if (!_solid) return _accent(palette);
+    return _onDarkBackground ? palette.panel : palette.background;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
+    final accent = _accent(palette);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
@@ -57,20 +61,17 @@ class _ActionButtonState extends State<ActionButton> {
           offset: _hovered ? const Offset(0, -0.06) : Offset.zero,
           duration: const Duration(milliseconds: 260),
           curve: Curves.easeOutCubic,
-          child: AnimatedScale(
-            scale: _hovered ? 1.015 : 1,
+          child: AnimatedContainer(
             duration: const Duration(milliseconds: 260),
-            curve: Curves.easeOutCubic,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 260),
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
-              decoration: BoxDecoration(
-                color: _background,
-                border: Border.all(color: _accent, width: 1),
-              ),
-              child: Text(widget.label,
-                  style: AppText.body(15,
-                      color: _foreground, weight: FontWeight.w500)),
+            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+            decoration: BoxDecoration(
+              color: _background(palette),
+              border: Border.all(color: accent, width: 1),
+            ),
+            child: Text(
+              widget.label,
+              style: AppText.body(15,
+                  color: _foreground(palette), weight: FontWeight.w500),
             ),
           ),
         ),

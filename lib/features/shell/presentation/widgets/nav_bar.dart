@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -9,6 +10,7 @@ import 'package:osama_marble/core/widgets/action_button.dart';
 import 'package:osama_marble/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dart';
 import 'package:osama_marble/features/shell/presentation/state/shell_state.dart';
+import 'package:osama_marble/features/shell/presentation/widgets/theme_toggle.dart';
 
 class NavBar extends StatelessWidget {
   const NavBar({super.key});
@@ -18,15 +20,15 @@ class NavBar extends StatelessWidget {
     return BlocBuilder<ShellCubit, ShellState>(
       builder: (context, state) {
         final solid = state.isScrolled || state.isMenuOpen;
-        final color = solid ? AppColors.charcoal : AppColors.ivory;
+        final color = solid ? context.palette.textPrimary : AppColors.ivory;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 350),
           height: 76,
           decoration: BoxDecoration(
-            color: solid ? AppColors.ivory : Colors.transparent,
+            color: solid ? context.palette.background : Colors.transparent,
             border: Border(
               bottom: BorderSide(
-                color: solid ? AppColors.hairline : Colors.transparent,
+                color: solid ? context.palette.hairline : Colors.transparent,
               ),
             ),
           ),
@@ -38,7 +40,10 @@ class NavBar extends StatelessWidget {
               _Logo(color: color),
               const Spacer(),
               if (Layout.isMobile(context))
-                _MenuButton(color: color, open: state.isMenuOpen)
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  ThemeToggle(onDark: !solid),
+                  _MenuButton(color: color, open: state.isMenuOpen),
+                ])
               else
                 _Links(color: color, solid: solid),
             ],
@@ -85,7 +90,8 @@ class _Links extends StatelessWidget {
               onTap: () => cubit.onIntent(SectionRequested(section)),
             ),
           ),
-        const SizedBox(width: 44),
+        ThemeToggle(onDark: !solid),
+        const SizedBox(width: 18),
         ActionButton(
           label: 'اطلب معاينة',
           style: solid

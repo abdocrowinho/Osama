@@ -2,7 +2,7 @@
 // driven by data, so adding prices later needs no layout change.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/placeholders.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -20,7 +20,7 @@ class PricingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: AppColors.charcoal,
+        color: context.palette.panel,
         padding:
             EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
         child: PageWidth(
@@ -33,17 +33,6 @@ class PricingSection extends StatelessWidget {
                   label: 'الأسعار',
                   title: 'التكلفة على قدر الحجر',
                   dark: true,
-                ),
-              ),
-              const SizedBox(height: 32),
-              Reveal(
-                delay: const Duration(milliseconds: 150),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: Text(
-                    'تختلف التكلفة بحسب نوع الرخام والمساحة والتفاصيل. أرسل لنا مشروعك ونعطيك عرض سعر.',
-                    style: AppText.body(18, color: AppColors.beige),
-                  ),
                 ),
               ),
               const SizedBox(height: 32),
@@ -73,7 +62,7 @@ class _PriceList extends StatelessWidget {
         final prices = state.content.prices;
         if (prices.isEmpty) {
           return Text(Placeholders.prices,
-              style: AppText.body(15, color: AppColors.stone));
+              style: AppText.body(15, color: context.palette.muted));
         }
         return Column(children: [for (final p in prices) _PriceRow(item: p)]);
       });
@@ -86,14 +75,14 @@ class _PriceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(vertical: 18),
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.hairlineLight)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.palette.hairlineOnPanel)),
         ),
         child: Row(children: [
           Expanded(
               child: Text(item.title,
-                  style: AppText.body(17, color: AppColors.ivory))),
-          Text(item.value, style: AppText.display(26, color: AppColors.beige)),
+                  style: AppText.body(17, color: context.palette.onPanel))),
+          Text(item.value, style: AppText.display(26, color: context.palette.soft)),
         ]),
       );
 }

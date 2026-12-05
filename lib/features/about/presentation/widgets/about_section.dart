@@ -1,7 +1,7 @@
 // About: the owner's own words, written on a sheet of paper in a ruqaa hand,
 // then the England trip as a timeline note (placeholder until details arrive).
 import 'package:flutter/material.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/constants/placeholders.dart';
@@ -21,7 +21,7 @@ class AboutSection extends StatelessWidget {
     final text = _AboutText();
     final photo = Reveal(child: _AboutPhoto());
     return Container(
-      color: AppColors.ivory,
+      color: context.palette.background,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: mobile
@@ -63,6 +63,7 @@ class _AboutText extends StatelessWidget {
         Reveal(
           delay: const Duration(milliseconds: 120),
           child: NotebookSheet(
+            dark: context.palette.isDark,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -127,9 +128,9 @@ class _TimelineNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsetsDirectional.only(start: 22),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: BorderDirectional(
-        start: BorderSide(color: AppColors.brass, width: 1),
+        start: BorderSide(color: context.palette.brass, width: 1),
       ),
     ),
     child: const Column(
@@ -159,13 +160,13 @@ class _PlaceholderNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    color: AppColors.beige.withValues(alpha: 0.35),
+    color: context.palette.soft.withValues(alpha: 0.35),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppText.label(color: AppColors.brass)),
+        Text(label, style: AppText.label(color: context.palette.brass)),
         const SizedBox(height: 6),
-        Text(text, style: AppText.body(16, color: AppColors.stone)),
+        Text(text, style: AppText.body(16, color: context.palette.muted)),
       ],
     ),
   );

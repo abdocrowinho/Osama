@@ -1,10 +1,8 @@
 import 'package:flutter/painting.dart';
 
-import 'package:osama_marble/app/theme/app_colors.dart';
-
 /// Two voices: Amiri for titles (calligraphic serif), Plex Arabic for text.
 abstract final class AppText {
-  static TextStyle display(double size, {Color color = AppColors.charcoal}) =>
+  static TextStyle display(double size, {Color? color}) =>
       TextStyle(
         fontFamily: 'Amiri',
         fontSize: size,
@@ -14,7 +12,7 @@ abstract final class AppText {
       );
 
   static TextStyle body(double size,
-          {Color color = AppColors.ink, FontWeight weight = FontWeight.w400}) =>
+          {Color? color, FontWeight weight = FontWeight.w400}) =>
       TextStyle(
         fontFamily: 'Plex',
         fontSize: size,
@@ -23,7 +21,7 @@ abstract final class AppText {
         fontWeight: weight,
       );
 
-  static TextStyle hand(double size, {Color color = AppColors.ink}) =>
+  static TextStyle hand(double size, {Color? color}) =>
       TextStyle(
         fontFamily: 'Ruqaa',
         fontSize: size,
@@ -32,7 +30,7 @@ abstract final class AppText {
         fontWeight: FontWeight.w400,
       );
 
-  static TextStyle label({Color color = AppColors.stone}) => TextStyle(
+  static TextStyle label({Color? color}) => TextStyle(
         fontFamily: 'Plex',
         fontSize: 13,
         height: 1.4,

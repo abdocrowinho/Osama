@@ -54,7 +54,7 @@ class MaskedReveal extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.duration = const Duration(milliseconds: 1100),
+    this.duration = const Duration(milliseconds: 1400),
   });
 
   final Widget child;
@@ -121,7 +121,7 @@ class _LightSweepState extends State<LightSweep>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 2200),
+    duration: const Duration(milliseconds: 2600),
   );
 
   @override

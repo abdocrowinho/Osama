@@ -1,6 +1,6 @@
 // Small numbered label above a large serif title, used by every section.
 import 'package:flutter/widgets.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 
@@ -20,15 +20,16 @@ class SectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = dark ? AppColors.ivory : AppColors.charcoal;
-    final labelColor = dark ? AppColors.beige : AppColors.stone;
+    final palette = context.palette;
+    final titleColor = dark ? palette.onPanel : palette.textPrimary;
+    final labelColor = dark ? palette.soft : palette.muted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(number, style: AppText.label(color: AppColors.brass)),
+          Text(number, style: AppText.label(color: palette.brass)),
           const SizedBox(width: 14),
-          Container(width: 36, height: 1, color: AppColors.brass),
+          Container(width: 36, height: 1, color: palette.brass),
           const SizedBox(width: 14),
           Text(label, style: AppText.label(color: labelColor)),
         ]),

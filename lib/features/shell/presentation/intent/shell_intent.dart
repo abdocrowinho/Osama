@@ -18,3 +18,7 @@ class SectionRequested extends ShellIntent {
 class MenuToggled extends ShellIntent {
   const MenuToggled();
 }
+
+class ThemeToggled extends ShellIntent {
+  const ThemeToggled();
+}

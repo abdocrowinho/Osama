@@ -1,6 +1,6 @@
 // Contact: channel lines on one side, a short optional form on the other.
 import 'package:flutter/material.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
@@ -16,7 +16,7 @@ class ContactSection extends StatelessWidget {
     const channels = ContactChannels();
     const form = ContactFormView();
     return Container(
-      color: AppColors.paper,
+      color: context.palette.surface,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: Column(

@@ -1,7 +1,7 @@
 // WhatsApp, phone and map lines. Missing values show a clear placeholder.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/placeholders.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
@@ -85,8 +85,8 @@ class _ChannelLineState extends State<_ChannelLine> {
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 26),
-            decoration: const BoxDecoration(
-              border: Border(top: BorderSide(color: AppColors.hairline)),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: context.palette.hairline)),
             ),
             child: Row(
               children: [
@@ -111,7 +111,7 @@ class _ChannelLineState extends State<_ChannelLine> {
       const SizedBox(height: 4),
       Text(
         hasValue ? _isolate(widget.value!) : widget.placeholder,
-        style: AppText.body(15, color: AppColors.stone),
+        style: AppText.body(15, color: context.palette.muted),
       ),
     ],
   );

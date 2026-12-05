@@ -1,7 +1,7 @@
 // Works: a short looping showcase, then large photos in an editorial layout.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/loop_video.dart';
@@ -16,7 +16,7 @@ class WorksSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: AppColors.ivory,
+        color: context.palette.background,
         padding:
             EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
         child: PageWidth(
