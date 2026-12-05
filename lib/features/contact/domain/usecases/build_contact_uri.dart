@@ -25,9 +25,16 @@ class BuildContactUri {
     return Uri.parse('mailto:$address?subject=$subject&body=$body');
   }
 
+  /// The saved map link wins; otherwise the address itself opens Google Maps.
   Uri? map(ContactInfo info) {
     final url = info.mapUrl?.trim() ?? '';
-    return url.isEmpty ? null : Uri.tryParse(url);
+    if (url.isNotEmpty) return Uri.tryParse(url);
+    final address = (info.address ?? '').trim();
+    if (address.isEmpty) return null;
+    return Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': address,
+    });
   }
 
   String _digitsOnly(String? value) =>
