@@ -6,17 +6,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="أسامة غريب، مقاول رخام. توريد وتركيب وتشطيب الرخام.">
   <meta name="theme-color" content="#F4EFE6">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://www.gstatic.com">
   <link rel="icon" type="image/png" href="favicon.png"/>
   <link rel="manifest" href="manifest.json">
   <title>أسامة غريب | مقاول رخام</title>
   <style>
-    @font-face { font-family: 'AmiriLoader'; src: url('assets/assets/fonts/Amiri-Regular.ttf'); font-display: swap; }
     html, body { margin: 0; height: 100%; background: #F4EFE6; }
     #boot { position: fixed; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; background: #F4EFE6;
       transition: opacity .7s ease; z-index: 10; }
     #boot.done { opacity: 0; pointer-events: none; }
-    #boot .name { font-family: 'AmiriLoader', serif; font-size: 44px; color: #1B1A18; }
+    #boot .name { font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 42px; color: #1B1A18; }
     #boot .line { margin-top: 22px; width: 120px; height: 1px; background: rgba(0,0,0,.15); overflow: hidden; }
     #boot .line i { display: block; height: 100%; width: 40%; background: #A38A5C;
       animation: slide 1.4s ease-in-out infinite; }
@@ -31,6 +32,14 @@
       boot.classList.add('done');
       setTimeout(function () { boot.remove(); }, 800);
     });
+  </script>
+  <script>
+    // No offline worker: it used to reload the page under the visitor's feet.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        rs.forEach(function (r) { r.unregister(); });
+      });
+    }
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
