@@ -1,14 +1,14 @@
-// WhatsApp, phone and map lines. Missing values show a clear placeholder.
+// Four contact cards side by side on desktop, a 2x2 grid on phones.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
-import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/placeholders.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
 import 'package:osama_marble/features/contact/presentation/state/contact_state.dart';
-import 'package:osama_marble/features/contact/presentation/widgets/contact_channel_icon.dart';
+import 'package:osama_marble/features/contact/presentation/widgets/contact_card.dart';
 
 class ContactChannels extends StatelessWidget {
   const ContactChannels({super.key});
@@ -17,106 +17,97 @@ class ContactChannels extends StatelessWidget {
   Widget build(BuildContext context) => BlocBuilder<ContactCubit, ContactState>(
     builder: (context, state) {
       final info = state.info;
-      return Column(
+      void open(ContactChannel channel) =>
+          context.read<ContactCubit>().onIntent(ChannelPressed(channel));
+
+      final cards = <Widget>[
+        ContactCard(
+          channel: ContactChannel.whatsapp,
+          label: 'واتساب',
+          value: info.whatsapp,
+          placeholder: Placeholders.whatsapp,
+          primary: true,
+          onTap: () => open(ContactChannel.whatsapp),
+        ),
+        ContactCard(
+          channel: ContactChannel.call,
+          label: 'اتصال',
+          value: info.phone,
+          placeholder: Placeholders.phone,
+          onTap: () => open(ContactChannel.call),
+        ),
+        ContactCard(
+          channel: ContactChannel.map,
+          label: 'العنوان',
+          value: info.address,
+          placeholder: Placeholders.address,
+          showMap: true,
+          onTap: () => open(ContactChannel.map),
+        ),
+        ContactCard(
+          channel: ContactChannel.email,
+          label: 'البريد',
+          value: info.email,
+          placeholder: Placeholders.email,
+          onTap: () => open(ContactChannel.email),
+        ),
+      ];
+
+      if (Layout.isMobile(context)) {
+        return Column(
+          children: [
+            _pair(cards[0], cards[1], 0),
+            const SizedBox(height: 12),
+            _pair(cards[2], cards[3], 2),
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ChannelLine(
-            channel: ContactChannel.whatsapp,
-            title: 'واتساب',
-            value: info.whatsapp,
-            placeholder: Placeholders.whatsapp,
-          ),
-          _ChannelLine(
-            channel: ContactChannel.call,
-            title: 'اتصال',
-            value: info.phone,
-            placeholder: Placeholders.phone,
-          ),
-          _ChannelLine(
-            channel: ContactChannel.map,
-            title: 'العنوان',
-            value: info.address,
-            placeholder: Placeholders.address,
-          ),
-          _ChannelLine(
-            channel: ContactChannel.email,
-            title: 'البريد الإلكتروني',
-            value: info.email,
-            placeholder: Placeholders.email,
-          ),
+          Expanded(flex: 13, child: _card(cards[0], 0, 0)),
+          const SizedBox(width: 18),
+          Expanded(flex: 10, child: _card(cards[1], 1, 26)),
+          const SizedBox(width: 18),
+          Expanded(flex: 10, child: _card(cards[2], 2, 0)),
+          const SizedBox(width: 18),
+          Expanded(flex: 10, child: _card(cards[3], 3, 26)),
         ],
       );
     },
   );
-}
 
-class _ChannelLine extends StatefulWidget {
-  const _ChannelLine({
-    required this.channel,
-    required this.title,
-    required this.value,
-    required this.placeholder,
-  });
-
-  final ContactChannel channel;
-  final String title;
-  final String? value;
-  final String placeholder;
-
-  @override
-  State<_ChannelLine> createState() => _ChannelLineState();
-}
-
-class _ChannelLineState extends State<_ChannelLine> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasValue = (widget.value ?? '').isNotEmpty;
-    return Reveal(
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => context.read<ContactCubit>().onIntent(
-            ChannelPressed(widget.channel),
-          ),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 26),
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: context.palette.hairline)),
-            ),
-            child: Row(
-              children: [
-                Expanded(child: _lines(hasValue)),
-                AnimatedSlide(
-                  offset: _hovered ? const Offset(-0.18, 0) : Offset.zero,
-                  duration: const Duration(milliseconds: 300),
-                  child: ChannelIcon(channel: widget.channel),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _lines(bool hasValue) => Column(
+  Widget _pair(Widget a, Widget b, int index) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(widget.title, style: AppText.display(32)),
-      const SizedBox(height: 4),
-      Text(
-        hasValue ? _isolate(widget.value!) : widget.placeholder,
-        style: AppText.body(15, color: context.palette.muted),
-      ),
+      Expanded(child: _card(a, index, 0)),
+      const SizedBox(width: 12),
+      Expanded(child: _card(b, index + 1, 0)),
     ],
+  );
+
+  Widget _card(Widget card, int index, double drop) => Padding(
+    padding: EdgeInsets.only(top: drop),
+    child: Reveal(
+      delay: Duration(milliseconds: 90 * index),
+      child: card,
+    ),
   );
 }
 
-/// Keeps phone numbers in left-to-right order inside the Arabic line.
-String _isolate(String value) =>
-    value.startsWith('+') || value.contains('@') ? '\u202A$value\u202C' : value;
+/// A quiet divider drawn under the cards, so the block closes itself.
+class ContactTail extends StatelessWidget {
+  const ContactTail({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 1,
+    margin: const EdgeInsets.only(top: 44),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(colors: [
+        context.palette.hairline,
+        context.palette.hairline.withValues(alpha: 0),
+      ]),
+    ),
+  );
+}

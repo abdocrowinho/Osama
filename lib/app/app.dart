@@ -40,12 +40,32 @@ class MarbleApp extends StatelessWidget {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: state.isDarkTheme ? ThemeMode.dark : ThemeMode.light,
-            builder: (context, child) => DefaultTextStyle.merge(
-              style: TextStyle(color: context.palette.textPrimary),
-              child: child ?? const SizedBox.shrink(),
+            builder: (context, child) => MediaQuery.withNoTextScaling(
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: context.palette.textPrimary),
+                child: _TypeScale(child: child ?? const SizedBox.shrink()),
+              ),
             ),
             home: const SitePage(),
           ),
         ),
       );
+}
+
+/// Slightly smaller type on phones, so the page stays quiet on a small screen.
+class _TypeScale extends StatelessWidget {
+  const _TypeScale({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final scale = width < 560 ? 0.88 : (width < 860 ? 0.93 : 1.0);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: scale,
+      minScaleFactor: scale,
+      child: child,
+    );
+  }
 }

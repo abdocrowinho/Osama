@@ -36,7 +36,7 @@ class SectionHeading extends StatelessWidget {
         const SizedBox(height: 22),
         Text(
           title,
-          style: AppText.display(Layout.isMobile(context) ? 38 : 58,
+          style: AppText.display(Layout.isMobile(context) ? 31 : 58,
               color: titleColor),
         ),
       ],
