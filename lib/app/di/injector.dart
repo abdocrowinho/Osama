@@ -13,7 +13,6 @@ import 'package:osama_marble/features/content/presentation/cubit/content_cubit.d
 import 'package:osama_marble/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:osama_marble/features/works/data/repositories/works_repository_impl.dart';
 import 'package:osama_marble/features/works/domain/repositories/works_repository.dart';
-import 'package:osama_marble/features/works/domain/usecases/build_work_rows.dart';
 import 'package:osama_marble/features/works/domain/usecases/get_works.dart';
 import 'package:osama_marble/features/works/domain/usecases/step_work_selection.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
@@ -30,14 +29,13 @@ void configureDependencies() {
     ..registerFactory(() => GetSiteContent(serviceLocator()))
     ..registerFactory(() => GetWorks(serviceLocator()))
     ..registerFactory(() => GetContactInfo(serviceLocator()))
-    ..registerFactory(() => const BuildWorkRows())
     ..registerFactory(() => const StepWorkSelection())
     ..registerFactory(() => const ValidateContactForm())
     ..registerFactory(() => const BuildContactUri())
     ..registerFactory(() => ShellCubit())
     ..registerFactory(() => ContentCubit(serviceLocator()))
-    ..registerFactory(() => WorksCubit(
-        serviceLocator(), serviceLocator(), serviceLocator()))
+    ..registerFactory(
+        () => WorksCubit(serviceLocator(), serviceLocator()))
     ..registerFactory(() => ContactCubit(
         serviceLocator(), serviceLocator(), serviceLocator()));
 }

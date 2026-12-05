@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_colors.dart';
-import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/loop_video.dart';
@@ -10,8 +9,7 @@ import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/state/works_state.dart';
-import 'package:osama_marble/features/works/presentation/widgets/work_row_view.dart';
-import 'package:osama_marble/features/works/presentation/widgets/work_tile.dart';
+import 'package:osama_marble/features/works/presentation/widgets/work_collage.dart';
 
 class WorksSection extends StatelessWidget {
   const WorksSection({super.key});
@@ -61,33 +59,6 @@ class _Gallery extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<WorksCubit, WorksState>(builder: (context, state) {
-        if (Layout.isMobile(context)) {
-          return Column(children: [
-            for (final work in state.works)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 40),
-                child: Reveal(child: WorkTile(item: work)),
-              ),
-          ]);
-        }
-        return Column(children: [
-          for (final row in state.rows)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 72),
-              child: WorkRowView(row: row),
-            ),
-        ]);
+        return WorkCollage(items: state.works);
       });
-}
-
-/// Caption shown under each photo.
-class WorkCaption extends StatelessWidget {
-  const WorkCaption({super.key, required this.text});
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Text(text, style: AppText.body(14, color: AppColors.stone)),
-      );
 }
