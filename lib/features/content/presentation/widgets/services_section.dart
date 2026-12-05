@@ -48,7 +48,7 @@ class _ServicesSectionState extends State<ServicesSection> {
                     title: 'من الحجر إلى التسليم',
                   ),
                 ),
-                const SizedBox(height: 56),
+                const SizedBox(height: 76),
                 if (mobile || items.isEmpty)
                   list
                 else
@@ -138,7 +138,7 @@ class _ServiceRow extends StatelessWidget {
         onEnter: (_) => onHover(index),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 30),
+          padding: const EdgeInsets.symmetric(vertical: 36),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: context.palette.hairline)),
           ),
@@ -191,7 +191,7 @@ class _ScopeStrip extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 36),
+      padding: const EdgeInsets.only(top: 48),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: context.palette.hairline)),
       ),

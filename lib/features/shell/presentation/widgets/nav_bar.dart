@@ -27,7 +27,11 @@ class NavBar extends StatelessWidget {
           duration: const Duration(milliseconds: 350),
           height: 76,
           decoration: BoxDecoration(
-            color: solid ? context.palette.glassFill : Colors.transparent,
+            color: solid
+                ? (context.palette.isDark
+                    ? const Color(0xCC0B0B0E)
+                    : const Color(0xE8FAF7F1))
+                : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 color: solid ? context.palette.glassBorder : Colors.transparent,

@@ -36,8 +36,8 @@ class WorkCollage extends StatelessWidget {
             lift: i == 0
                 ? 0
                 : mobile
-                    ? (i.isEven ? 16 : 26)
-                    : (i.isEven ? 34 : 54),
+                    ? (i.isEven ? 22 : 34)
+                    : (i.isEven ? 44 : 66),
           ),
       ],
     );
