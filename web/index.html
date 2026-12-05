@@ -33,6 +33,14 @@
       setTimeout(function () { boot.remove(); }, 800);
     });
   </script>
+  <script>
+    // No offline worker: it used to reload the page under the visitor's feet.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (rs) {
+        rs.forEach(function (r) { r.unregister(); });
+      });
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
