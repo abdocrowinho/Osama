@@ -1,4 +1,6 @@
 // Fixed top bar. Transparent over the video, ivory with a hairline later.
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_colors.dart';
@@ -21,14 +23,14 @@ class NavBar extends StatelessWidget {
       builder: (context, state) {
         final solid = state.isScrolled || state.isMenuOpen;
         final color = solid ? context.palette.textPrimary : AppColors.ivory;
-        return AnimatedContainer(
+        final bar = AnimatedContainer(
           duration: const Duration(milliseconds: 350),
           height: 76,
           decoration: BoxDecoration(
-            color: solid ? context.palette.background : Colors.transparent,
+            color: solid ? context.palette.glassFill : Colors.transparent,
             border: Border(
               bottom: BorderSide(
-                color: solid ? context.palette.hairline : Colors.transparent,
+                color: solid ? context.palette.glassBorder : Colors.transparent,
               ),
             ),
           ),
@@ -47,6 +49,13 @@ class NavBar extends StatelessWidget {
               else
                 _Links(color: color, solid: solid),
             ],
+          ),
+        );
+        if (!solid) return bar;
+        return ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            child: bar,
           ),
         );
       },

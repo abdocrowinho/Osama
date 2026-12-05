@@ -1,4 +1,6 @@
 // Rectangular button with a hairline border. No rounded "app" look.
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
@@ -65,8 +67,23 @@ class _ActionButtonState extends State<ActionButton> {
             duration: const Duration(milliseconds: 260),
             padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
             decoration: BoxDecoration(
-              color: _background(palette),
-              border: Border.all(color: accent, width: 1),
+              color: _solid ? _background(palette) : palette.glassFill,
+              border: Border.all(
+                color: _solid
+                    ? accent
+                    : accent.withValues(alpha: _hovered ? 0.9 : 0.55),
+                width: 1,
+              ),
+              gradient: _solid
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        palette.glassHighlight.withValues(alpha: 0.22),
+                        palette.glassFill.withValues(alpha: 0.06),
+                      ],
+                    ),
             ),
             child: Text(
               widget.label,
