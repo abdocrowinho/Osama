@@ -9,11 +9,15 @@ class Reveal extends StatefulWidget {
     required this.child,
     this.delay = Duration.zero,
     this.rise = 0.05,
+    this.scaleFrom = 0.985,
+    this.duration = const Duration(milliseconds: 1000),
   });
 
   final Widget child;
   final Duration delay;
   final double rise;
+  final double scaleFrom;
+  final Duration duration;
 
   @override
   State<Reveal> createState() => _RevealState();
@@ -37,13 +41,18 @@ class _RevealState extends State<Reveal> {
       onVisibilityChanged: _onVisibility,
       child: AnimatedOpacity(
         opacity: _shown ? 1 : 0,
-        duration: const Duration(milliseconds: 900),
+        duration: Duration(milliseconds: (widget.duration.inMilliseconds * 0.8).round()),
         curve: Curves.easeOutCubic,
         child: AnimatedSlide(
           offset: _shown ? Offset.zero : Offset(0, widget.rise),
-          duration: const Duration(milliseconds: 1100),
+          duration: widget.duration,
           curve: Curves.easeOutCubic,
-          child: widget.child,
+          child: AnimatedScale(
+            scale: _shown ? 1 : widget.scaleFrom,
+            duration: widget.duration,
+            curve: Curves.easeOutCubic,
+            child: widget.child,
+          ),
         ),
       ),
     );

@@ -8,6 +8,7 @@ import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/action_button.dart';
 import 'package:osama_marble/core/widgets/loop_video.dart';
+import 'package:osama_marble/core/widgets/motion.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
@@ -23,9 +24,12 @@ class HeroSection extends StatelessWidget {
     return SizedBox(
       height: height,
       child: Stack(fit: StackFit.expand, children: [
-        const LoopVideo(
-            asset: Assets.heroVideo, poster: Assets.heroPoster),
+        const SlowZoom(
+          child: LoopVideo(
+              asset: Assets.heroVideo, poster: Assets.heroPoster),
+        ),
         const ColoredBox(color: Color(0x59000000)),
+        const Positioned.fill(child: LightSweep()),
         Align(
           alignment: AlignmentDirectional.bottomStart,
           child: PageWidth(child: _HeroText(bottomPadding: height * 0.13)),
@@ -50,8 +54,8 @@ class _HeroText extends StatelessWidget {
         children: [
           Reveal(child: _Signature()),
           const SizedBox(height: 26),
-          Reveal(
-            delay: const Duration(milliseconds: 250),
+          MaskedReveal(
+            delay: const Duration(milliseconds: 150),
             child: Text('الرخام… تفصيلة تصنع المكان',
                 style: AppText.display(mobile ? 46 : 88,
                     color: AppColors.ivory)),

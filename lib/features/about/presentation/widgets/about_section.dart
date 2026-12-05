@@ -6,6 +6,8 @@ import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/constants/placeholders.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/core/widgets/animated_count.dart';
+import 'package:osama_marble/core/widgets/parallax.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 
@@ -56,7 +58,9 @@ class _AboutText extends StatelessWidget {
             if (i > 0) const SizedBox(height: 18),
             Reveal(
               delay: Duration(milliseconds: 150 + 120 * i),
-              child: Text(_paragraphs[i], style: AppText.body(18)),
+              child: i == 1
+                  ? const _YearsParagraph()
+                  : Text(_paragraphs[i], style: AppText.body(18)),
             ),
           ],
           const SizedBox(height: 44),
@@ -68,11 +72,36 @@ class _AboutText extends StatelessWidget {
       );
 }
 
+class _YearsParagraph extends StatelessWidget {
+  const _YearsParagraph();
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(
+          style: AppText.body(18),
+          children: [
+            const TextSpan(text: 'بعد '),
+            WidgetSpan(
+              alignment: PlaceholderAlignment.baseline,
+              baseline: TextBaseline.alphabetic,
+              child: AnimatedCount(value: 46, style: AppText.body(18)),
+            ),
+            const TextSpan(
+                text:
+                    ' سنة، أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات.'),
+          ],
+        ),
+      );
+}
+
 class _AboutPhoto extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => AspectRatio(
-        aspectRatio: 4 / 5,
-        child: Image.asset(Assets.work(15), fit: BoxFit.cover),
+  Widget build(BuildContext context) => Parallax(
+        factor: 0.05,
+        child: AspectRatio(
+          aspectRatio: 4 / 5,
+          child: Image.asset(Assets.work(15), fit: BoxFit.cover),
+        ),
       );
 }
 

@@ -53,16 +53,26 @@ class _ActionButtonState extends State<ActionButton> {
       child: GestureDetector(
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
-          decoration: BoxDecoration(
-            color: _background,
-            border: Border.all(color: _accent, width: 1),
+        child: AnimatedSlide(
+          offset: _hovered ? const Offset(0, -0.06) : Offset.zero,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          child: AnimatedScale(
+            scale: _hovered ? 1.015 : 1,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+              decoration: BoxDecoration(
+                color: _background,
+                border: Border.all(color: _accent, width: 1),
+              ),
+              child: Text(widget.label,
+                  style: AppText.body(15,
+                      color: _foreground, weight: FontWeight.w500)),
+            ),
           ),
-          child: Text(widget.label,
-              style: AppText.body(15,
-                  color: _foreground, weight: FontWeight.w500)),
         ),
       ),
     );
