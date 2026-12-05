@@ -15,32 +15,37 @@ class NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ShellCubit, ShellState>(builder: (context, state) {
-      final solid = state.isScrolled || state.isMenuOpen;
-      final color = solid ? AppColors.charcoal : AppColors.ivory;
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        height: 76,
-        decoration: BoxDecoration(
-          color: solid ? AppColors.ivory : Colors.transparent,
-          border: Border(
-            bottom: BorderSide(
-              color: solid ? AppColors.hairline : Colors.transparent,
+    return BlocBuilder<ShellCubit, ShellState>(
+      builder: (context, state) {
+        final solid = state.isScrolled || state.isMenuOpen;
+        final color = solid ? AppColors.charcoal : AppColors.ivory;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 350),
+          height: 76,
+          decoration: BoxDecoration(
+            color: solid ? AppColors.ivory : Colors.transparent,
+            border: Border(
+              bottom: BorderSide(
+                color: solid ? AppColors.hairline : Colors.transparent,
+              ),
             ),
           ),
-        ),
-        padding: EdgeInsets.symmetric(
-            horizontal: Layout.horizontalPadding(context)),
-        child: Row(children: [
-          _Logo(color: color),
-          const Spacer(),
-          if (Layout.isMobile(context))
-            _MenuButton(color: color, open: state.isMenuOpen)
-          else
-            _Links(color: color, solid: solid),
-        ]),
-      );
-    });
+          padding: EdgeInsets.symmetric(
+            horizontal: Layout.horizontalPadding(context),
+          ),
+          child: Row(
+            children: [
+              _Logo(color: color),
+              const Spacer(),
+              if (Layout.isMobile(context))
+                _MenuButton(color: color, open: state.isMenuOpen)
+              else
+                _Links(color: color, solid: solid),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -50,14 +55,14 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => context
-            .read<ShellCubit>()
-            .onIntent(const SectionRequested(SiteSection.home)),
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Text('أسامة غريب', style: AppText.display(30, color: color)),
-        ),
-      );
+    onTap: () => context.read<ShellCubit>().onIntent(
+      const SectionRequested(SiteSection.home),
+    ),
+    child: MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: Text('أسامة غريب', style: AppText.display(30, color: color)),
+    ),
+  );
 }
 
 class _Links extends StatelessWidget {
@@ -68,32 +73,38 @@ class _Links extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ShellCubit>();
-    return Row(children: [
-      for (final section in SiteSection.navigation)
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 36),
-          child: _NavLink(
-            label: section.title,
-            color: color,
-            onTap: () => cubit.onIntent(SectionRequested(section)),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final section in SiteSection.navigation)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 36),
+            child: _NavLink(
+              label: section.title,
+              color: color,
+              onTap: () => cubit.onIntent(SectionRequested(section)),
+            ),
           ),
+        const SizedBox(width: 44),
+        ActionButton(
+          label: 'اطلب معاينة',
+          style: solid
+              ? ActionButtonStyle.outlineDark
+              : ActionButtonStyle.outlineLight,
+          onTap: () =>
+              cubit.onIntent(const SectionRequested(SiteSection.contact)),
         ),
-      const SizedBox(width: 44),
-      ActionButton(
-        label: 'اطلب معاينة',
-        style: solid
-            ? ActionButtonStyle.outlineDark
-            : ActionButtonStyle.outlineLight,
-        onTap: () =>
-            cubit.onIntent(const SectionRequested(SiteSection.contact)),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
 class _NavLink extends StatefulWidget {
-  const _NavLink(
-      {required this.label, required this.color, required this.onTap});
+  const _NavLink({
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
   final String label;
   final Color color;
   final VoidCallback onTap;
@@ -107,37 +118,41 @@ class _NavLinkState extends State<_NavLink> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(widget.label,
-                    textAlign: TextAlign.center,
-                    style: AppText.body(15, color: widget.color)),
-                const SizedBox(height: 6),
-                TweenAnimationBuilder<double>(
-                  tween: Tween<double>(begin: 0, end: _hovered ? 1 : 0),
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, child) => Transform(
-                    alignment: AlignmentDirectional.centerStart,
-                    transform: Matrix4.diagonal3Values(value, 1, 1),
-                    child: child,
-                  ),
-                  child: Container(height: 1, color: widget.color),
+    cursor: SystemMouseCursors.click,
+    onEnter: (_) => setState(() => _hovered = true),
+    onExit: (_) => setState(() => _hovered = false),
+    child: GestureDetector(
+      onTap: widget.onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: IntrinsicWidth(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                style: AppText.body(15, color: widget.color),
+              ),
+              const SizedBox(height: 6),
+              TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: _hovered ? 1 : 0),
+                duration: const Duration(milliseconds: 320),
+                curve: Curves.easeOutCubic,
+                builder: (context, value, child) => Transform(
+                  alignment: AlignmentDirectional.centerStart,
+                  transform: Matrix4.diagonal3Values(value, 1, 1),
+                  child: child,
                 ),
-              ],
-            ),
+                child: Container(height: 1, color: widget.color),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _MenuButton extends StatelessWidget {
@@ -147,13 +162,14 @@ class _MenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () =>
-            context.read<ShellCubit>().onIntent(const MenuToggled()),
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Text(open ? 'إغلاق' : 'القائمة',
-              style: AppText.body(15, color: color, weight: FontWeight.w500)),
-        ),
-      );
+    onTap: () => context.read<ShellCubit>().onIntent(const MenuToggled()),
+    behavior: HitTestBehavior.opaque,
+    child: Padding(
+      padding: const EdgeInsets.all(10),
+      child: Text(
+        open ? 'إغلاق' : 'القائمة',
+        style: AppText.body(15, color: color, weight: FontWeight.w500),
+      ),
+    ),
+  );
 }
