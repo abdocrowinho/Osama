@@ -207,8 +207,8 @@
     },
     {
       "url": "flutter_bootstrap.js",
-      "hash": "0c55cf0f",
-      "size": 14582,
+      "hash": "61f11771",
+      "size": 14581,
       "urlHashed": false
     },
     {
@@ -237,8 +237,8 @@
     },
     {
       "url": "index.html",
-      "hash": "db123950",
-      "size": 2129,
+      "hash": "860d8772",
+      "size": 2001,
       "urlHashed": false
     },
     {
@@ -251,6 +251,12 @@
       "url": "manifest.json",
       "hash": "27108c21",
       "size": 920,
+      "urlHashed": false
+    },
+    {
+      "url": "sw.js",
+      "hash": "e952ac72",
+      "size": 415,
       "urlHashed": false
     },
     {
