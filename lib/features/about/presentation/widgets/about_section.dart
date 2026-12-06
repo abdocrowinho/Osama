@@ -220,23 +220,26 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(22),
                 child: Stack(
-                  fit: StackFit.expand,
                   children: [
-                    Image.asset(
-                      'assets/images/glala.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
+                    Positioned.fill(
+                      child: Image.asset(
+                        'assets/images/glala.png',
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                      ),
                     ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: .58),
-                            Colors.black.withValues(alpha: .28),
-                            Colors.black.withValues(alpha: .66),
-                          ],
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(alpha: .58),
+                              Colors.black.withValues(alpha: .28),
+                              Colors.black.withValues(alpha: .66),
+                            ],
+                          ),
                         ),
                       ),
                     ),
