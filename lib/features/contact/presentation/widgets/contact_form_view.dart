@@ -203,7 +203,11 @@ class _ServiceChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? context.palette.textPrimary : context.palette.surface,
+          color: selected
+              ? (context.palette.isDark
+                  ? context.palette.brass
+                  : context.palette.textPrimary)
+              : context.palette.surface,
           borderRadius: BorderRadius.circular(7),
           border: Border.all(
             color: selected ? context.palette.textPrimary : context.palette.hairline,
@@ -213,7 +217,11 @@ class _ServiceChip extends StatelessWidget {
           label,
           style: AppText.body(
             11,
-            color: selected ? context.palette.onPanel : context.palette.textPrimary,
+            color: selected
+                ? (context.palette.isDark
+                    ? context.palette.panel
+                    : context.palette.onPanel)
+                : context.palette.textPrimary,
           ),
         ),
       ),
