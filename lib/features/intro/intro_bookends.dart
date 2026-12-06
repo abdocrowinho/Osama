@@ -72,7 +72,7 @@ class IntroBookends {
   }
 
   static Widget _openingTitle(Size size, double exit, bool reduceMotion) {
-    final letters = _openingLetters(reduceMotion, exit);
+    final letters = _openingLetters(reduceMotion);
     return Center(
       child: Opacity(
         opacity: 1 - exit,
@@ -109,7 +109,7 @@ class IntroBookends {
     );
   }
 
-  static List<Widget> _openingLetters(bool reduceMotion, double exit) {
+  static List<Widget> _openingLetters(bool reduceMotion) {
     const name = 'OSAMA GHAREEB';
     return [
       for (var i = 0; i < name.length; i++)
