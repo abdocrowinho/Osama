@@ -150,7 +150,7 @@ class _AboutImage extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const LazyPhoto(asset: Assets.work(15)),
+                LazyPhoto(asset: Assets.work(15)),
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: Container(
