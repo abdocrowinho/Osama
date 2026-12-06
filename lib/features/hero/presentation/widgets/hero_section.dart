@@ -175,7 +175,6 @@ class _HeroButtons extends StatelessWidget {
         ],
       );
   }
-}
 
 class _VerticalIndex extends StatelessWidget {
   const _VerticalIndex({required this.color});
