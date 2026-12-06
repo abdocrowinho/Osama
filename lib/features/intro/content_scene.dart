@@ -113,7 +113,7 @@ class ContentScene extends StatelessWidget {
     bool isMachine,
   ) {
     final sweep = clamp01((progress - .25) / .5);
-    final machineShift = (sweep - .5) * width * .3;
+    final machineShift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
     return Positioned(
       top: size.height * .08,
       left: (size.width - width) / 2,
