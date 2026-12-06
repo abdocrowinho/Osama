@@ -234,7 +234,7 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
               offset: Offset(reduceMotion ? 0 : 72 * (1 - t), 0),
               child: Transform.rotate(
                 alignment: Alignment.center,
-                angle: (reduceMotion ? 7.0 : 7.0 * (1 - t)) * math.pi / 180,
+                angle: 7.0 * math.pi / 180,
                 child: card,
               ),
             ),
