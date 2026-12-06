@@ -4,6 +4,8 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
+import 'package:osama_marble/features/intro/intro_section.dart';
 import 'package:osama_marble/core/widgets/action_button.dart';
 import 'package:osama_marble/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dart';
@@ -18,6 +20,12 @@ class NavBar extends StatelessWidget {
       BlocBuilder<ShellCubit, ShellState>(
         builder: (context, state) {
           final color = context.palette.textPrimary;
+          final offset = ScrollOffsetScope.of(context);
+          final viewportHeight = MediaQuery.sizeOf(context).height;
+          final maxIntroOffset = IntroSection.trackHeight(context) - viewportHeight;
+          final progress = offset <= maxIntroOffset && maxIntroOffset > 0
+              ? (offset / maxIntroOffset).clamp(0.0, 1.0).toDouble()
+              : 0.0;
           return Container(
             height: 72,
             decoration: BoxDecoration(
@@ -26,10 +34,13 @@ class NavBar extends StatelessWidget {
                 bottom: BorderSide(color: context.palette.hairline),
               ),
             ),
-            padding: EdgeInsets.symmetric(
-              horizontal: Layout.horizontalPadding(context),
-            ),
-            child: Row(
+            child: Stack(children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: Layout.horizontalPadding(context),
+                  ),
+                  child: Row(
               children: [
                 _Logo(color: color),
                 const Spacer(),
@@ -43,8 +54,17 @@ class NavBar extends StatelessWidget {
                   )
                 else
                   _Links(color: color),
-              ],
-            ),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                width: MediaQuery.sizeOf(context).width * progress,
+                height: 3,
+                child: const ColoredBox(color: Color(0xFFC9A96A)),
+              ),
+            ]),
           );
         },
       );
