@@ -25,7 +25,9 @@ class ContentScene extends StatelessWidget {
     final isMachine = index == 3;
     final marbleLeft = index.isOdd;
     final direction = marbleLeft ? -1.0 : 1.0;
-    final imageHeight = size.height * (mobile ? .5 : .78);
+    final imageHeight = isMachine
+        ? size.height * (mobile ? .52 : 1.1)
+        : size.height * (mobile ? .5 : .78);
     final imageWidth = isMachine
         ? size.width * .78
         : imageHeight * .75;
@@ -143,18 +145,18 @@ class ContentScene extends StatelessWidget {
   Widget _marbleImage(double height, bool isMachine) {
     final image = Image.asset(scene.image, fit: BoxFit.contain);
     if (isMachine) return image;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x99000000),
-              blurRadius: 50,
-              offset: Offset(0, 30),
-            ),
-          ],
-        ),
+    return Container(
+      decoration: const BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x99000000),
+            blurRadius: 50,
+            offset: Offset(0, 30),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
         child: SizedBox(height: height, child: image),
       ),
     );
