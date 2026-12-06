@@ -155,7 +155,7 @@ class IntroBookends {
                 textDirection: TextDirection.rtl,
                 text: TextSpan(
                   style: AppText.display(
-                    Layout.isMobileSize(size) ? 56 : 110,
+                    _isMobileSize(size) ? 56 : 110,
                     color: introText,
                   ),
                   children: const [
