@@ -56,50 +56,56 @@ class ContentScene extends StatelessWidget {
   }
 
   Widget _finishingScene(bool mobile, IntroPhase phase) {
-    final imageWidth = size.width * (mobile ? .68 : .52);
-    final imageHeight = size.height * (mobile ? .34 : .43);
-    final imageTop = size.height * (mobile ? .08 : .07);
+    final machineWidth = size.width * (mobile ? .38 : .34);
+    final machineHeight = size.height * (mobile ? .38 : .52);
+    final machineTop = (size.height - machineHeight) / 2;
     final sweep = clamp01((progress - .25) / .5);
-    final machineShift = reduceMotion ? 0.0 : (sweep - .5) * size.width * .035;
-    final titleSize = mobile ? 36.0 : 48.0;
-    final descriptionSize = mobile ? 15.0 : 17.0;
+    final machineShift = reduceMotion ? 0.0 : (sweep - .5) * size.width * .025;
+    final copyWidth = size.width * (mobile ? .88 : .62);
+    final titleSize = mobile ? 32.0 : 48.0;
+    final descriptionSize = mobile ? 14.0 : 17.0;
 
-    return Stack(children: [
-      Positioned(
-        top: imageTop,
-        left: (size.width - imageWidth) / 2,
-        width: imageWidth,
-        height: imageHeight,
-        child: Opacity(
+    Widget machine({required bool mirrored}) => Opacity(
           opacity: phase.opacity,
           child: Transform.translate(
-            offset: Offset(machineShift, 0),
-            child: Image.asset(scene.image, fit: BoxFit.contain),
+            offset: Offset(mirrored ? -machineShift : machineShift, 0),
+            child: Transform(
+              alignment: Alignment.center,
+              transform: Matrix4.diagonal3Values(mirrored ? -1 : 1, 1, 1),
+              child: Image.asset(scene.image, fit: BoxFit.contain),
+            ),
           ),
+        );
+
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Positioned(
+          left: mobile ? -size.width * .035 : size.width * .015,
+          top: machineTop,
+          width: machineWidth,
+          height: machineHeight,
+          child: machine(mirrored: true),
         ),
-      ),
-      Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            size.width * .08,
-            0,
-            size.width * .08,
-            size.height * (mobile ? .075 : .09),
-          ),
-          child: Opacity(
-            opacity: phase.opacity,
-            child: Transform.translate(
-              offset: Offset(0, (1 - phase.enter) * 34 - phase.exit * 34),
-              child: SizedBox(
-                width: size.width * .84,
-                child: _copyContent(true, titleSize, descriptionSize),
-              ),
+        Positioned(
+          right: mobile ? -size.width * .035 : size.width * .015,
+          top: machineTop,
+          width: machineWidth,
+          height: machineHeight,
+          child: machine(mirrored: false),
+        ),
+        Opacity(
+          opacity: phase.opacity,
+          child: Transform.translate(
+            offset: Offset(0, (1 - phase.enter) * 30 - phase.exit * 30),
+            child: SizedBox(
+              width: copyWidth,
+              child: _copyContent(true, titleSize, descriptionSize),
             ),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 
   Widget _desktopImage(
