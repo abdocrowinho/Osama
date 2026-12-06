@@ -1,0 +1,245 @@
+import 'package:flutter/material.dart';
+import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/features/intro/intro_math.dart';
+import 'package:osama_marble/features/intro/intro_scenes.dart';
+
+class ContentScene extends StatelessWidget {
+  const ContentScene({
+    super.key,
+    required this.scene,
+    required this.index,
+    required this.progress,
+    required this.size,
+  });
+
+  final IntroSceneData scene;
+  final int index;
+  final double progress;
+  final Size size;
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = Layout.isMobile(context);
+    final phase = IntroPhase.fromProgress(progress);
+    final isMachine = index == 3;
+    final marbleLeft = index.isEven;
+    final direction = marbleLeft ? -1.0 : 1.0;
+    final imageHeight = size.height * (mobile ? .5 : .78);
+    final imageWidth = isMachine
+        ? size.width * .78
+        : imageHeight * .75;
+    final dx = direction *
+        ((1 - phase.enter) + phase.exit) *
+        size.width *
+        1.1;
+    final rotation = direction *
+        ((1 - phase.enter) * 10 + phase.exit * 10) *
+        mathPiOver180;
+    final textWidth = mobile ? size.width * .86 : (size.width * .46).clamp(0.0, 560.0);
+
+    return Stack(children: [
+      if (mobile)
+        _mobileImage(
+          context,
+          imageHeight,
+          imageWidth,
+          phase,
+          dx,
+          rotation,
+          isMachine,
+        )
+      else
+        _desktopImage(
+          imageHeight,
+          imageWidth,
+          phase,
+          dx,
+          rotation,
+          direction,
+          isMachine,
+        ),
+      _copy(context, mobile, textWidth, phase),
+    ]);
+  }
+
+  Widget _desktopImage(
+    double height,
+    double width,
+    IntroPhase phase,
+    double dx,
+    double rotation,
+    double direction,
+    bool isMachine,
+  ) {
+    final side = index.isEven ? 0.06 * size.width : null;
+    final right = index.isOdd ? 0.06 * size.width : null;
+    final sweep = clamp01((progress - .25) / .5);
+    final machineShift = (sweep - .5) * width * .3;
+    return Positioned(
+      left: side,
+      right: right,
+      top: (size.height - height) / 2,
+      width: width,
+      height: height,
+      child: Transform.translate(
+        offset: Offset(dx + (isMachine ? machineShift : 0), 0),
+        child: Transform.rotate(
+          angle: rotation,
+          child: _marbleImage(height, isMachine),
+        ),
+      ),
+    );
+  }
+
+  Widget _mobileImage(
+    BuildContext context,
+    double height,
+    double width,
+    IntroPhase phase,
+    double dx,
+    double rotation,
+    bool isMachine,
+  ) {
+    final sweep = clamp01((progress - .25) / .5);
+    final machineShift = (sweep - .5) * width * .3;
+    return Positioned(
+      top: size.height * .08,
+      left: (size.width - width) / 2,
+      width: width,
+      height: height,
+      child: Transform.translate(
+        offset: Offset(
+          (index.isEven ? -1 : 1) * ((1 - phase.enter) + phase.exit) *
+              size.width * 1.1 + (isMachine ? machineShift : 0),
+          0,
+        ),
+        child: Transform.rotate(
+          angle: rotation,
+          child: _marbleImage(height, isMachine),
+        ),
+      ),
+    );
+  }
+
+  Widget _marbleImage(double height, bool isMachine) {
+    final image = Image.asset(scene.image, fit: BoxFit.contain);
+    if (isMachine) return image;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x99000000),
+              blurRadius: 50,
+              offset: Offset(0, 30),
+            ),
+          ],
+        ),
+        child: SizedBox(height: height, child: image),
+      ),
+    );
+  }
+
+  Widget _copy(
+    BuildContext context,
+    bool mobile,
+    double width,
+    IntroPhase phase,
+  ) {
+    final alignment = mobile
+        ? Alignment.bottomCenter
+        : (index.isEven ? Alignment.centerRight : Alignment.centerLeft);
+    final dx = mobile ? 0.0 : 0.0;
+    final dy = mobile
+        ? 0.0
+        : (1 - phase.enter) * 60 - phase.exit * 60;
+    final titleSize = mobile ? 38.0 : 68.0;
+    final descriptionSize = mobile ? 15.0 : 19.0;
+
+    return Align(
+      alignment: alignment,
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: mobile ? 0 : (index.isEven ? 0 : size.width * .06),
+          right: mobile ? 0 : (index.isEven ? size.width * .06 : 0),
+          bottom: mobile ? size.height * .09 : 0,
+        ),
+        child: Transform.translate(
+          offset: Offset(dx, mobile ? 0 : dy),
+          child: Opacity(
+            opacity: phase.opacity,
+            child: SizedBox(
+              width: width,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment:
+                    mobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    scene.tag,
+                    textAlign: mobile ? TextAlign.center : TextAlign.start,
+                    style: const TextStyle(
+                      color: introGold,
+                      fontFamily: 'Plex',
+                      fontSize: 11,
+                      letterSpacing: 4,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  _title(titleSize, mobile),
+                  const SizedBox(height: 14),
+                  Text(
+                    scene.description,
+                    textAlign: mobile ? TextAlign.center : TextAlign.start,
+                    style: AppText.body(descriptionSize, color: introText.withValues(alpha: .8)),
+                  ),
+                  if (scene.quote != null) ...[
+                    const SizedBox(height: 18),
+                    _quote(mobile),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _title(double size, bool mobile) => RichText(
+        textAlign: mobile ? TextAlign.center : TextAlign.start,
+        textDirection: TextDirection.rtl,
+        text: TextSpan(
+          style: AppText.display(size, color: introText),
+          children: [
+            TextSpan(text: scene.title),
+            if (scene.highlight != null)
+              TextSpan(
+                text: scene.highlight,
+                style: AppText.display(size, color: introGold),
+              ),
+          ],
+        ),
+      );
+
+  Widget _quote(bool mobile) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(width: 2, color: introGold),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              scene.quote!,
+              textAlign: mobile ? TextAlign.center : TextAlign.start,
+              style: AppText.display(21, color: introGold),
+            ),
+          ),
+        ],
+      );
+}
+
+const double mathPiOver180 = 0.017453292519943295;
