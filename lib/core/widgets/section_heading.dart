@@ -1,4 +1,4 @@
-// Small numbered label above a large serif title, used by every section.
+// Numbered editorial heading shared by the main sections.
 import 'package:flutter/widgets.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
@@ -28,16 +28,21 @@ class SectionHeading extends StatelessWidget {
       children: [
         Row(mainAxisSize: MainAxisSize.min, children: [
           Text(number, style: AppText.label(color: palette.brass)),
-          const SizedBox(width: 14),
-          Container(width: 36, height: 1, color: palette.brass),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
+          Container(width: 48, height: 1, color: palette.brass),
+          const SizedBox(width: 16),
           Text(label, style: AppText.label(color: labelColor)),
         ]),
-        const SizedBox(height: 22),
-        Text(
-          title,
-          style: AppText.display(Layout.isMobile(context) ? 31 : 58,
-              color: titleColor),
+        const SizedBox(height: 18),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 900),
+          child: Text(
+            title,
+            style: AppText.display(
+              Layout.isMobile(context) ? 36 : 66,
+              color: titleColor,
+            ),
+          ),
         ),
       ],
     );
