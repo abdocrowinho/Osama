@@ -261,7 +261,7 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
                 ),
               ),
             ),
-          )
+          ),
         ),
       ),
     );
