@@ -1,5 +1,5 @@
 class MarbleItem {
-  const MarbleItem({required this.id, required this.nameAr, required this.nameEn, required this.origin, required this.unit, required this.priceMin, required this.priceMax, required this.hasPrice, required this.thicknessCm, required this.finish, required this.pros, required this.cons, required this.imageUrl, required this.imageLicense, required this.sourceName, required this.sourceUrl, required this.priceDate, required this.note});
+  const MarbleItem({required this.id, required this.nameAr, required this.nameEn, required this.origin, required this.unit, required this.priceMin, required this.priceMax, required this.hasPrice, required this.thicknessCm, required this.finish, required this.pros, required this.cons, required this.imageUrl, required this.imageSourceUrl, required this.imageLicense, required this.sourceName, required this.sourceUrl, required this.priceDate, required this.note});
   final String id, nameAr, nameEn, origin, unit;
   final num? priceMin, priceMax, thicknessCm;
   final bool hasPrice;
