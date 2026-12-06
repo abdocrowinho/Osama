@@ -34,37 +34,40 @@ class NavBar extends StatelessWidget {
                 bottom: BorderSide(color: context.palette.hairline),
               ),
             ),
-            child: Stack(children: [
-              Positioned.fill(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Layout.horizontalPadding(context),
-                  ),
-                  child: Row(
+            child: Stack(
               children: [
-                _Logo(color: color),
-                const Spacer(),
-                if (Layout.isMobile(context))
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const ThemeToggle(onDark: false),
-                      _MenuButton(color: color, open: state.isMenuOpen),
-                    ],
-                  )
-                else
-                  _Links(color: color),
-                  ],
+                Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: Layout.horizontalPadding(context),
+                    ),
+                    child: Row(
+                      children: [
+                        _Logo(color: color),
+                        const Spacer(),
+                        if (Layout.isMobile(context))
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const ThemeToggle(onDark: false),
+                              _MenuButton(color: color, open: state.isMenuOpen),
+                            ],
+                          )
+                        else
+                          _Links(color: color),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                width: MediaQuery.sizeOf(context).width * progress,
-                height: 3,
-                child: const ColoredBox(color: Color(0xFFC9A96A)),
-              ),
-            ]),
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  width: MediaQuery.sizeOf(context).width * progress,
+                  height: 3,
+                  child: const ColoredBox(color: Color(0xFFC9A96A)),
+                ),
+              ],
+            ),
           );
         },
       );
