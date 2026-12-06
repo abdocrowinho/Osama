@@ -38,7 +38,7 @@ class _WorkCollageState extends State<WorkCollage> {
       builder: (context, constraints) {
         final boardWidth = constraints.maxWidth;
         final boardHeight = boardWidth *
-            (mobile ? (_showAll ? 3.95 : 2.0) : 1.05);
+            (mobile ? (_showAll ? 3.3 : 1.75) : 1.05);
         final cardWidth = mobile ? boardWidth * .42 : (boardWidth * .13).clamp(124.0, 146.0).toDouble();
         final imageHeight = mobile ? 82.0 : 104.0;
         final indices = List<int>.generate(count, (index) => index);
@@ -114,7 +114,11 @@ class _WorkCollageState extends State<WorkCollage> {
         reduceMotion: reduceMotion,
         onHover: (hovered) {
           if (mobile || reduceMotion) return;
-          setState(() => _hoveredIndex = hovered ? index : null);
+          if (hovered) {
+            setState(() => _hoveredIndex = index);
+          } else if (_hoveredIndex == index) {
+            setState(() => _hoveredIndex = null);
+          }
         },
         onTap: () => context
             .read<WorksCubit>()
@@ -204,7 +208,7 @@ class _BoardPolaroidState extends State<_BoardPolaroid> {
   bool _revealed = false;
 
   Future<void> _reveal(VisibilityInfo info) async {
-    if (_revealed || info.visibleFraction < .04) return;
+    if (widget.reduceMotion || _revealed || info.visibleFraction < .04) return;
     await Future<void>.delayed(widget.revealDelay);
     if (mounted) setState(() => _revealed = true);
   }
@@ -225,7 +229,7 @@ class _BoardPolaroidState extends State<_BoardPolaroid> {
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeOutCubic,
           child: AnimatedRotation(
-            turns: hover ? -rotation : rotation,
+            turns: hover ? 0 : rotation,
             duration: const Duration(milliseconds: 350),
             curve: Curves.easeOutCubic,
             child: AnimatedContainer(
@@ -274,7 +278,7 @@ class _BoardPolaroidState extends State<_BoardPolaroid> {
 
     return VisibilityDetector(
       key: _visibilityKey,
-      onVisibilityChanged: widget.reduceMotion ? null : _reveal,
+      onVisibilityChanged: _reveal,
       child: AnimatedOpacity(
         opacity: visible ? 1 : 0,
         duration: const Duration(milliseconds: 350),
