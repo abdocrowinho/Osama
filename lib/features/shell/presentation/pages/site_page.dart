@@ -99,19 +99,20 @@ class _SitePageState extends State<SitePage> {
         onEvent: _onContactEvent,
         child: Scaffold(
           backgroundColor: context.palette.background,
-          body: Stack(children: [
-            _buildScroll(),
-            const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
-            const Positioned.fill(child: Lightbox()),
-          ]),
+          body: ScrollOffsetScope(
+            offset: _offset,
+            child: Stack(children: [
+              _buildScroll(),
+              const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
+              const Positioned.fill(child: Lightbox()),
+            ]),
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildScroll() => ScrollOffsetScope(
-        offset: _offset,
-        child: SingleChildScrollView(
+  Widget _buildScroll() => SingleChildScrollView(
         controller: _scroll,
         child: Column(children: [
           _section(
