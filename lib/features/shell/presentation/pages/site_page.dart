@@ -15,6 +15,7 @@ import 'package:osama_marble/features/content/presentation/widgets/pricing_secti
 import 'package:osama_marble/features/content/presentation/widgets/process_section.dart';
 import 'package:osama_marble/features/content/presentation/widgets/services_section.dart';
 import 'package:osama_marble/features/hero/presentation/widgets/hero_section.dart';
+import 'package:osama_marble/features/intro/intro_section.dart';
 import 'package:osama_marble/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:osama_marble/features/shell/presentation/event/shell_event.dart';
 import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dart';
@@ -114,7 +115,12 @@ class _SitePageState extends State<SitePage> {
         child: SingleChildScrollView(
         controller: _scroll,
         child: Column(children: [
-          _section(SiteSection.home, const HeroSection()),
+          _section(
+            SiteSection.home,
+            const Column(
+              children: [IntroSection(), HeroSection()],
+            ),
+          ),
           _section(SiteSection.about, const AboutSection()),
           _section(SiteSection.services, const ServicesSection()),
           _section(SiteSection.works, const WorksSection()),
