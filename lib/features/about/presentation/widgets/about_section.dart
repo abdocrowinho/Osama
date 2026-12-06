@@ -174,7 +174,7 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
-    final paragraph = widget.paragraph.replaceAll(RegExp(r'\\s+'), ' ').trim();
+    final paragraph = widget.paragraph.replaceAll(RegExp(r'\s+'), ' ').trim();
 
     return VisibilityDetector(
       key: const ValueKey('galaxy-about-card-visibility'),
