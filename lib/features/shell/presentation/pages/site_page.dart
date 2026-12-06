@@ -24,6 +24,10 @@ import 'package:osama_marble/features/shell/presentation/widgets/nav_bar.dart';
 import 'package:osama_marble/features/shell/presentation/widgets/site_footer.dart';
 import 'package:osama_marble/features/works/presentation/widgets/lightbox.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_section.dart';
+import 'package:osama_marble/features/marble_catalog/data/repositories/marble_catalog_repository_impl.dart';
+import 'package:osama_marble/features/marble_catalog/domain/repositories/marble_catalog_repository.dart';
+import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_cubit.dart';
+import 'package:osama_marble/features/marble_catalog/presentation/widgets/marble_catalog_section.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SitePage extends StatefulWidget {
@@ -116,6 +120,7 @@ class _SitePageState extends State<SitePage> {
           _section(SiteSection.works, const WorksSection()),
           _section(SiteSection.process, const ProcessSection()),
           _section(SiteSection.pricing, const PricingSection()),
+          _section(SiteSection.marbleCatalog, BlocProvider(create: (_) => MarbleCatalogCubit(MarbleCatalogRepositoryImpl())..load(), child: const MarbleCatalogSection())),
           _section(SiteSection.contact, const ContactSection()),
           const SiteFooter(),
         ]),
