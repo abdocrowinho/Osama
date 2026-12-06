@@ -29,16 +29,21 @@ class WorkPolaroid extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_BoardPolaroid> createState() => _WorkPolaroidState();
+  State<WorkPolaroid> createState() => _WorkPolaroidState();
 }
 
-class WorkPolaroidState extends State<_BoardPolaroid> {
+class _WorkPolaroidState extends State<WorkPolaroid> {
   final Key _visibilityKey = UniqueKey();
   bool _revealed = false;
   bool _revealScheduled = false;
 
   Future<void> _reveal(VisibilityInfo info) async {
-    if (widget.reduceMotion || _revealed || _revealScheduled || info.visibleFraction < .04) return;
+    if (widget.reduceMotion ||
+        _revealed ||
+        _revealScheduled ||
+        info.visibleFraction < .04) {
+      return;
+    }
     _revealScheduled = true;
     await Future<void>.delayed(widget.revealDelay);
     if (mounted) setState(() => _revealed = true);
@@ -152,7 +157,11 @@ class _Pin extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   center: const Alignment(-.35, -.4),
-                  colors: [Color.lerp(color, Colors.white, .42)!, color, Color.lerp(color, Colors.black, .28)!],
+                  colors: [
+                    Color.lerp(color, Colors.white, .42)!,
+                    color,
+                    Color.lerp(color, Colors.black, .28)!,
+                  ],
                   stops: const [0, .48, 1],
                 ),
                 boxShadow: const [
