@@ -64,7 +64,7 @@ class _Stage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeIndex = sceneProgress.floor().clamp(0, IntroSection.sceneCount - 1);
+    final activeIndex = sceneProgress.floor().clamp(0, IntroSection.sceneCount - 1).toInt();
     final localProgress = sceneProgress - activeIndex;
     final showOpening = _isSceneVisible(sceneProgress, 0);
     final showClosing = _isSceneVisible(sceneProgress, 7);
