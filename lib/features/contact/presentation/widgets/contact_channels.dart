@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/constants/placeholders.dart';
-import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
