@@ -4,15 +4,16 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
 
 class ChannelIcon extends StatelessWidget {
-  const ChannelIcon({super.key, required this.channel, this.size = 24});
+  const ChannelIcon({super.key, required this.channel, this.size = 24, this.color});
 
   final ContactChannel channel;
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final brass = palette.brass;
+    final brass = color ?? palette.brass;
     return switch (channel) {
       ContactChannel.whatsapp => CustomPaint(
           size: Size(size, size),
