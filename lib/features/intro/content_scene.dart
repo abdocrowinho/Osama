@@ -44,24 +44,61 @@ class ContentScene extends StatelessWidget {
         mathPiOver180;
     final textWidth = mobile ? size.width * .86 : (size.width * .46).clamp(0.0, 560.0).toDouble();
 
+    if (isMachine) return _finishingScene(mobile, phase);
+
     return Stack(children: [
       if (mobile)
-        _mobileImage(
-          imageHeight,
-          imageWidth,
-          phase,
-          rotation,
-          isMachine,
-        )
+        _mobileImage(imageHeight, imageWidth, phase, rotation, false)
       else
-        _desktopImage(
-          imageHeight,
-          imageWidth,
-          dx,
-          rotation,
-          isMachine,
-        ),
+        _desktopImage(imageHeight, imageWidth, dx, rotation, false),
       _copy(mobile, textWidth, phase),
+    ]);
+  }
+
+  Widget _finishingScene(bool mobile, IntroPhase phase) {
+    final imageWidth = size.width * (mobile ? .68 : .52);
+    final imageHeight = size.height * (mobile ? .34 : .43);
+    final imageTop = size.height * (mobile ? .08 : .07);
+    final sweep = clamp01((progress - .25) / .5);
+    final machineShift = reduceMotion ? 0.0 : (sweep - .5) * size.width * .035;
+    final titleSize = mobile ? 36.0 : 48.0;
+    final descriptionSize = mobile ? 15.0 : 17.0;
+
+    return Stack(children: [
+      Positioned(
+        top: imageTop,
+        left: (size.width - imageWidth) / 2,
+        width: imageWidth,
+        height: imageHeight,
+        child: Opacity(
+          opacity: phase.opacity,
+          child: Transform.translate(
+            offset: Offset(machineShift, 0),
+            child: Image.asset(scene.image, fit: BoxFit.contain),
+          ),
+        ),
+      ),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            size.width * .08,
+            0,
+            size.width * .08,
+            size.height * (mobile ? .075 : .09),
+          ),
+          child: Opacity(
+            opacity: phase.opacity,
+            child: Transform.translate(
+              offset: Offset(0, (1 - phase.enter) * 34 - phase.exit * 34),
+              child: SizedBox(
+                width: size.width * .84,
+                child: _copyContent(true, titleSize, descriptionSize),
+              ),
+            ),
+          ),
+        ),
+      ),
     ]);
   }
 
