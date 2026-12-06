@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
@@ -141,17 +142,15 @@ class _GalalaAboutCard extends StatefulWidget {
 
 class _GalalaAboutCardState extends State<_GalalaAboutCard>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _breathing;
+  late final AnimationController _motion;
   bool _visible = false;
 
   @override
   void initState() {
     super.initState();
-    _breathing = AnimationController(
+    _motion = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 5200),
-      lowerBound: 0,
-      upperBound: 1,
+      duration: const Duration(milliseconds: 1100),
     );
   }
 
@@ -160,109 +159,87 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
     if (nextVisible == _visible) return;
     setState(() => _visible = nextVisible);
     if (nextVisible && !MediaQuery.of(context).disableAnimations) {
-      _breathing.repeat(reverse: true);
+      _motion.forward(from: 0);
     } else {
-      _breathing.stop();
-      _breathing.value = 0;
+      _motion.reverse();
     }
   }
 
   @override
   void dispose() {
-    _breathing.dispose();
+    _motion.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
+
     return VisibilityDetector(
       key: const ValueKey('galala-about-card-visibility'),
       onVisibilityChanged: _onVisibilityChanged,
-      child: AnimatedOpacity(
-        opacity: _visible ? 1 : 0,
-        duration: const Duration(milliseconds: 650),
-        curve: Curves.easeOutCubic,
-        child: AnimatedSlide(
-          offset: _visible ? Offset.zero : const Offset(0, .075),
-          duration: const Duration(milliseconds: 750),
-          curve: Curves.easeOutCubic,
-          child: AnimatedBuilder(
-            animation: _breathing,
-            builder: (context, child) {
-              final breath = reduceMotion || !_visible
-                  ? 0.0
-                  : Curves.easeInOutSine.transform(_breathing.value);
-              // Move the complete card as one object; the text remains fixed
-              // relative to the image.
-              return Transform.translate(
-                offset: Offset(0, -5 + 10 * breath),
-                child: child,
-              );
-            },
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 390),
-                child: SizedBox(
-                  height: Layout.isMobile(context) ? 500 : 520,
-                  width: double.infinity,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
+      child: AnimatedBuilder(
+        animation: _motion,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 390),
+            child: SizedBox(
+              height: Layout.isMobile(context) ? 500 : 520,
+              width: double.infinity,
+              child: Material(
+                elevation: 14,
+                shadowColor: Colors.black.withValues(alpha: .24),
+                borderRadius: BorderRadius.circular(22),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/images/glala.png',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
                     ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: Image.asset(
-                              'assets/images/glala.png',
-                              fit: BoxFit.cover,
-                              alignment: Alignment.center,
-                            ),
-                          ),
-                          Positioned.fill(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.white.withValues(alpha: .78),
-                                    Colors.white.withValues(alpha: .58),
-                                    Colors.white.withValues(alpha: .76),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: Layout.isMobile(context) ? 22 : 30,
-                              vertical: Layout.isMobile(context) ? 28 : 34,
-                            ),
-                            child: Align(
-                              alignment: Alignment.center,
-                              child: Text(
-                                widget.paragraph,
-                                textDirection: TextDirection.rtl,
-                                textAlign: TextAlign.right,
-                                style: AppText.body(
-                                  Layout.isMobile(context) ? 15 : 17,
-                                  color: Colors.black,
-                                ).copyWith(height: 1.95),
-                              ),
-                            ),
-                          ),
-                        ],
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: Layout.isMobile(context) ? 22 : 30,
+                        vertical: Layout.isMobile(context) ? 28 : 34,
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          widget.paragraph,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.right,
+                          style: AppText.body(
+                            Layout.isMobile(context) ? 15 : 17,
+                            color: Colors.black,
+                          ).copyWith(height: 1.95),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
         ),
+        builder: (context, card) {
+          final t = reduceMotion
+              ? (_visible ? 1.0 : 0.0)
+              : Curves.easeOutCubic.transform(_motion.value);
+          // Transform the parent card, not its text or image independently.
+          return Opacity(
+            opacity: t,
+            child: Transform.translate(
+              offset: Offset(reduceMotion ? 0 : 72 * (1 - t), 0),
+              child: Transform.rotate(
+                alignment: Alignment.center,
+                angle: (reduceMotion ? 7.0 : 7.0 * (1 - t)) * math.pi / 180,
+                child: card,
+              ),
+            ),
+          );
+        },
       ),
     );
   }
