@@ -52,23 +52,11 @@ class ContactChannels extends StatelessWidget {
             ),
           ];
 
-          if (Layout.isMobile(context)) {
-            return Column(
-              children: [
-                _pair(cards[0], cards[1], 0),
-                const SizedBox(height: 12),
-                _pair(cards[2], cards[3], 2),
-              ],
-            );
-          }
-
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          return Column(
             children: [
-              for (var i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(width: 14),
-                Expanded(child: _card(cards[i], i)),
-              ],
+              _pair(cards[0], cards[1], 0),
+              const SizedBox(height: 12),
+              _pair(cards[2], cards[3], 2),
             ],
           );
         },
