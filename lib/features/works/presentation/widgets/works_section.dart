@@ -1,7 +1,8 @@
-// Works: a short looping showcase, then large photos in an editorial layout.
+// Portfolio: cinematic film frame followed by an asymmetric project gallery.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/loop_video.dart';
@@ -17,8 +18,9 @@ class WorksSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         color: context.palette.background,
-        padding:
-            EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
+        padding: EdgeInsets.symmetric(
+          vertical: Layout.sectionSpacing(context),
+        ),
         child: PageWidth(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,12 +29,26 @@ class WorksSection extends StatelessWidget {
                 child: SectionHeading(
                   number: '٠٣',
                   label: 'أعمالنا',
-                  title: 'أعمال خرجت من الورشة إلى البيوت',
+                  title: 'حجرٌ يترك أثره في المكان',
                 ),
               ),
-              const SizedBox(height: 48),
+              const SizedBox(height: 38),
               const Reveal(child: _Showcase()),
-              const SizedBox(height: 64),
+              const SizedBox(height: 18),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'من تفاصيل الخامة إلى الصورة الأخيرة',
+                    style: AppText.label(color: context.palette.muted),
+                  ),
+                  Text(
+                    '01 — 06',
+                    style: AppText.label(color: context.palette.brass),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 58),
               const _Gallery(),
             ],
           ),
@@ -44,11 +60,17 @@ class _Showcase extends StatelessWidget {
   const _Showcase();
 
   @override
-  Widget build(BuildContext context) => AspectRatio(
-        aspectRatio: 16 / 9,
-        child: const LoopVideo(
-          asset: Assets.showcaseVideo,
-          poster: Assets.showcasePoster,
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          border: Border.all(color: context.palette.brass.withValues(alpha: 0.55)),
+        ),
+        child: AspectRatio(
+          aspectRatio: Layout.isMobile(context) ? 4 / 3 : 16 / 8.5,
+          child: const LoopVideo(
+            asset: Assets.showcaseVideo,
+            poster: Assets.showcasePoster,
+          ),
         ),
       );
 }
