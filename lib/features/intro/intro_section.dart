@@ -63,72 +63,88 @@ class _Stage extends StatelessWidget {
   final bool reduceMotion;
 
   @override
-  Widget build(BuildContext context) {
-    final activeIndex = sceneProgress.floor().clamp(0, IntroSection.sceneCount - 1).toInt();
-    final localProgress = sceneProgress - activeIndex;
-    final showOpening = _isSceneVisible(sceneProgress, 0);
-    final showClosing = _isSceneVisible(sceneProgress, 7);
+  Widget build(BuildContext context) => ColoredBox(
+        color: introBackground,
+        child: Stack(children: [
+          _outroGradient(context),
+          ..._sceneWidgets(),
+          _progressIndicator(),
+        ]),
+      );
 
-    return ColoredBox(
-      color: introBackground,
-      child: Stack(children: [
-        if (progress > .88)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 220,
-            child: Opacity(
-              opacity: clamp01((progress - .88) / .12),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [introBackground.withValues(alpha: 0), context.palette.background],
-                  ),
+  List<Widget> _sceneWidgets() {
+    final activeIndex =
+        sceneProgress.floor().clamp(0, IntroSection.sceneCount - 1).toInt();
+    final localProgress = sceneProgress - activeIndex;
+    final layers = <Widget>[];
+
+    if (_isSceneVisible(sceneProgress, 0)) {
+      layers.add(Positioned.fill(
+        child: IntroBookends.opening(
+          size: size,
+          progress: localProgress,
+          exit: reduceMotion ? 0 : IntroPhase.fromProgress(localProgress).exit,
+          reduceMotion: reduceMotion,
+        ),
+      ));
+    }
+
+    for (var i = 0; i < introScenes.length; i++) {
+      if (!_isSceneVisible(sceneProgress, i + 1)) continue;
+      layers.add(Positioned.fill(
+        child: ContentScene(
+          scene: introScenes[i],
+          index: i,
+          progress: clamp01(sceneProgress - (i + 1)),
+          size: size,
+          reduceMotion: reduceMotion,
+        ),
+      ));
+    }
+
+    if (_isSceneVisible(sceneProgress, 7)) {
+      layers.add(Positioned.fill(
+        child: IntroBookends.closing(
+          size: size,
+          progress: localProgress,
+          reduceMotion: reduceMotion,
+        ),
+      ));
+    }
+    return layers;
+  }
+
+  Widget _outroGradient(BuildContext context) => progress <= .88
+      ? const SizedBox.shrink()
+      : Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 220,
+          child: Opacity(
+            opacity: clamp01((progress - .88) / .12),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    introBackground.withValues(alpha: 0),
+                    context.palette.background,
+                  ],
                 ),
               ),
             ),
           ),
-        if (showOpening)
-          Positioned.fill(
-            child: IntroBookends.opening(
-              size: size,
-              progress: localProgress,
-              exit: reduceMotion ? 0 : IntroPhase.fromProgress(localProgress).exit,
-              reduceMotion: reduceMotion,
-            ),
-          ),
-        for (var i = 0; i < introScenes.length; i++)
-          if (_isSceneVisible(sceneProgress, i + 1))
-            Positioned.fill(
-              child: ContentScene(
-                scene: introScenes[i],
-                index: i,
-                progress: clamp01(sceneProgress - (i + 1)),
-                size: size,
-                reduceMotion: reduceMotion,
-              ),
-            ),
-        if (showClosing)
-          Positioned.fill(
-            child: IntroBookends.closing(
-              size: size,
-              progress: localProgress,
-              reduceMotion: reduceMotion,
-            ),
-          ),
-        Positioned(
-          top: 0,
-          left: 0,
-          width: size.width * progress,
-          height: 3,
-          child: const ColoredBox(color: introGold),
-        ),
-      ]),
-    );
-  }
+        );
+
+  Widget _progressIndicator() => Positioned(
+        top: 0,
+        left: 0,
+        width: size.width * progress,
+        height: 3,
+        child: const ColoredBox(color: introGold),
+      );
 
   bool _isSceneVisible(double progress, int index) {
     final local = progress - index;
