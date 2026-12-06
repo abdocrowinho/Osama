@@ -33,10 +33,25 @@ class ContactCard extends StatefulWidget {
 class _ContactCardState extends State<ContactCard> {
   bool _hovered = false;
 
+  Color _accent() => switch (widget.channel) {
+        ContactChannel.whatsapp => const Color(0xFF238B57),
+        ContactChannel.call => const Color(0xFF477DA8),
+        ContactChannel.map => const Color(0xFFB47745),
+        ContactChannel.email => const Color(0xFF7770A8),
+      };
+
+  String _marbleAsset() => switch (widget.channel) {
+        ContactChannel.whatsapp => 'assets/images/indian_green.png',
+        ContactChannel.call => 'assets/images/calacatta.png',
+        ContactChannel.map => 'assets/images/glala.png',
+        ContactChannel.email => 'assets/images/galaxy.png',
+      };
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final mobile = Layout.isMobile(context);
+    final accent = _accent();
     final hasValue = (widget.value ?? '').isNotEmpty;
     final value = hasValue ? _isolate(widget.value!) : widget.placeholder;
 
@@ -48,91 +63,86 @@ class _ContactCardState extends State<ContactCard> {
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
           constraints: BoxConstraints.tightFor(
-            height: mobile ? 138 : 158,
+            height: mobile ? 82 : 92,
           ),
-          padding: EdgeInsets.all(mobile ? 10 : 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: mobile ? 9 : 12,
+            vertical: mobile ? 8 : 10,
+          ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                palette.glassHighlight.withValues(
-                  alpha: palette.isDark
-                      ? (widget.primary ? 0.14 : 0.07)
-                      : (widget.primary ? 0.30 : 0.16),
-                ),
-                palette.glassFill.withValues(
-                  alpha: palette.isDark
-                      ? (widget.primary ? 0.26 : 0.15)
-                      : (widget.primary ? 0.90 : 0.72),
-                ),
-              ],
-            ),
+            color: palette.panel,
+            borderRadius: BorderRadius.circular(11),
             border: Border.all(
-              color: _hovered || widget.primary
-                  ? palette.brass.withValues(alpha: 0.55)
-                  : palette.glassBorder,
+              color: accent.withValues(alpha: _hovered ? .65 : .22),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: _hovered ? 0.09 : 0.04),
-                blurRadius: _hovered ? 20 : 12,
-                offset: Offset(0, _hovered ? 8 : 4),
+                color: accent.withValues(alpha: _hovered ? .12 : .045),
+                blurRadius: _hovered ? 13 : 7,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  _Ring(
-                    channel: widget.channel,
-                    turned: _hovered,
-                    primary: widget.primary,
-                  ),
-                  const SizedBox(width: 7),
-                  Expanded(
-                    child: Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.label(color: palette.muted).copyWith(
-                        fontSize: mobile ? 9 : 10,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const Spacer(),
-              Text(
-                value,
-                maxLines: widget.showMap ? 2 : 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.body(
-                  mobile ? 11 : 12,
-                  color: hasValue ? palette.textPrimary : palette.muted,
-                  weight: FontWeight.w500,
-                ).copyWith(height: 1.4),
-              ),
-              if (widget.showMap) ...[
-                SizedBox(height: mobile ? 5 : 6),
-                MapTile(height: mobile ? 24 : 28),
-              ],
-              if (widget.primary) ...[
-                SizedBox(height: mobile ? 5 : 6),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: _WhatsAppPill(
-                    hovered: _hovered,
-                    label: widget.label,
-                  ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.asset(
+                  _marbleAsset(),
+                  width: mobile ? 27 : 32,
+                  height: mobile ? 27 : 32,
+                  fit: BoxFit.cover,
                 ),
-              ],
+              ),
+              SizedBox(width: mobile ? 7 : 9),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        ChannelIcon(
+                          channel: widget.channel,
+                          size: mobile ? 14 : 16,
+                          color: accent,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            widget.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.label(color: accent).copyWith(
+                              fontSize: mobile ? 10 : 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      value,
+                      maxLines: widget.showMap ? 2 : 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.body(
+                        mobile ? 9 : 10,
+                        color: hasValue ? palette.textPrimary : palette.muted,
+                        weight: FontWeight.w500,
+                      ).copyWith(height: 1.25),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_outward_rounded,
+                size: 13,
+                color: accent.withValues(alpha: .8),
+              ),
             ],
           ),
         ),
