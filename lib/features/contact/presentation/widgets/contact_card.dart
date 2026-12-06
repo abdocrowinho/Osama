@@ -4,7 +4,6 @@ import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
 import 'package:osama_marble/features/contact/presentation/widgets/contact_channel_icon.dart';
-import 'package:osama_marble/features/contact/presentation/widgets/map_tile.dart';
 
 class ContactCard extends StatefulWidget {
   const ContactCard({
