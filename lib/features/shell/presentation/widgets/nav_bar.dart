@@ -1,4 +1,4 @@
-// Fixed top bar. Transparent over the video, ivory with a hairline later.
+// Refined fixed masthead: transparent over the hero, warm glass on scroll.
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -24,13 +24,14 @@ class NavBar extends StatelessWidget {
         final solid = state.isScrolled || state.isMenuOpen;
         final color = solid ? context.palette.textPrimary : AppColors.ivory;
         final bar = AnimatedContainer(
-          duration: const Duration(milliseconds: 350),
-          height: 76,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOutCubic,
+          height: 84,
           decoration: BoxDecoration(
             color: solid
                 ? (context.palette.isDark
-                    ? const Color(0xCC0B0B0E)
-                    : const Color(0xE8FAF7F1))
+                    ? const Color(0xE6090A0A)
+                    : const Color(0xF5FAF9F5))
                 : Colors.transparent,
             border: Border(
               bottom: BorderSide(
@@ -58,7 +59,7 @@ class NavBar extends StatelessWidget {
         if (!solid) return bar;
         return ClipRect(
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: bar,
           ),
         );
@@ -73,14 +74,18 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    onTap: () => context.read<ShellCubit>().onIntent(
-      const SectionRequested(SiteSection.home),
-    ),
-    child: MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: Text('أسامة غريب', style: AppText.display(30, color: color)),
-    ),
-  );
+        onTap: () => context.read<ShellCubit>().onIntent(
+          const SectionRequested(SiteSection.home),
+        ),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 26, height: 1, color: context.palette.brass),
+            const SizedBox(width: 12),
+            Text('أسامة غريب', style: AppText.display(29, color: color)),
+          ]),
+        ),
+      );
 }
 
 class _Links extends StatelessWidget {
@@ -96,13 +101,14 @@ class _Links extends StatelessWidget {
       children: [
         for (final section in SiteSection.navigation)
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 36),
+            padding: const EdgeInsetsDirectional.only(start: 27),
             child: _NavLink(
               label: section.title,
               color: color,
               onTap: () => cubit.onIntent(SectionRequested(section)),
             ),
           ),
+        const SizedBox(width: 18),
         ThemeToggle(onDark: !solid),
         const SizedBox(width: 18),
         ActionButton(
@@ -137,41 +143,43 @@ class _NavLinkState extends State<_NavLink> {
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-    cursor: SystemMouseCursors.click,
-    onEnter: (_) => setState(() => _hovered = true),
-    onExit: (_) => setState(() => _hovered = false),
-    child: GestureDetector(
-      onTap: widget.onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: IntrinsicWidth(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                widget.label,
-                textAlign: TextAlign.center,
-                style: AppText.body(15, color: widget.color),
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.label,
+                    textAlign: TextAlign.center,
+                    style: AppText.body(14, color: widget.color),
+                  ),
+                  const SizedBox(height: 7),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: _hovered ? 1 : 0),
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, child) => Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FractionallySizedBox(
+                        widthFactor: value,
+                        child: child,
+                      ),
+                    ),
+                    child: Container(height: 1, color: context.palette.brass),
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
-              TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: _hovered ? 1 : 0),
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, child) => Transform(
-                  alignment: AlignmentDirectional.centerStart,
-                  transform: Matrix4.diagonal3Values(value, 1, 1),
-                  child: child,
-                ),
-                child: Container(height: 1, color: widget.color),
-              ),
-            ],
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _MenuButton extends StatelessWidget {
@@ -181,14 +189,14 @@ class _MenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    onTap: () => context.read<ShellCubit>().onIntent(const MenuToggled()),
-    behavior: HitTestBehavior.opaque,
-    child: Padding(
-      padding: const EdgeInsets.all(10),
-      child: Text(
-        open ? 'إغلاق' : 'القائمة',
-        style: AppText.body(15, color: color, weight: FontWeight.w500),
-      ),
-    ),
-  );
+        onTap: () => context.read<ShellCubit>().onIntent(const MenuToggled()),
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Text(
+            open ? 'إغلاق' : 'القائمة',
+            style: AppText.body(15, color: color, weight: FontWeight.w500),
+          ),
+        ),
+      );
 }
