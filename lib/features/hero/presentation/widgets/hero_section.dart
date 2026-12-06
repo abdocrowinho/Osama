@@ -5,7 +5,6 @@ import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
-import 'package:osama_marble/core/widgets/action_button.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
@@ -114,16 +113,16 @@ class _HeroCopy extends StatelessWidget {
               spacing: 10,
               runSpacing: 10,
               children: [
-                ActionButton(
+                _MarbleHeroButton(
                   label: 'شاهد أعمالنا',
-                  style: ActionButtonStyle.solidDark,
+                  image: 'assets/images/galaxy.png',
                   onTap: () => context
                       .read<ShellCubit>()
                       .onIntent(const SectionRequested(SiteSection.works)),
                 ),
-                ActionButton(
+                _MarbleHeroButton(
                   label: 'اطلب معاينة',
-                  style: ActionButtonStyle.outlineDark,
+                  image: 'assets/images/calacatta.png',
                   onTap: () => context.read<ContactCubit>().onIntent(
                       const ChannelPressed(ContactChannel.whatsapp)),
                 ),
@@ -178,4 +177,56 @@ class _HeroImage extends StatelessWidget {
           ),
         ),
       );
+}
+
+
+class _MarbleHeroButton extends StatelessWidget {
+  const _MarbleHeroButton({
+    required this.label,
+    required this.image,
+    required this.onTap,
+  });
+
+  final String label;
+  final String image;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = context.palette.isDark;
+    return Material(
+      color: dark ? const Color(0xFF202629) : const Color(0xFFF8F7F4),
+      borderRadius: BorderRadius.circular(9),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 14, 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: Image.asset(
+                  image,
+                  width: 30,
+                  height: 30,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 9),
+              Text(
+                label,
+                style: AppText.body(
+                  12,
+                  color: context.palette.textPrimary,
+                  weight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
