@@ -61,7 +61,7 @@ class IntroBookends {
           child: Transform.rotate(
             angle: reduceMotion ? 0 : angle * progress,
             child: Opacity(
-              opacity: .55 * (1 - progress * .6),
+              opacity: reduceMotion ? .55 : .55 * (1 - progress * .6),
               child: child,
             ),
           ),
@@ -72,34 +72,7 @@ class IntroBookends {
   }
 
   static Widget _openingTitle(Size size, double exit, bool reduceMotion) {
-    const name = 'OSAMA GHAREEB';
-    final letters = <Widget>[];
-    for (var i = 0; i < name.length; i++) {
-      final letter = name[i];
-      letters.add(TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: Duration(milliseconds: reduceMotion ? 0 : 700 + i * 70),
-        curve: Curves.easeOutCubic,
-        builder: (context, value, child) => Opacity(
-          opacity: value * (1 - exit),
-          child: Transform.translate(
-            offset: Offset(0, 60 * (1 - value) - exit * 40),
-            child: child,
-          ),
-        ),
-        child: Text(
-          letter,
-          style: const TextStyle(
-            fontFamily: 'Amiri',
-            fontSize: 150,
-            letterSpacing: 8,
-            color: introText,
-            height: 1,
-          ),
-        ),
-      ));
-    }
-
+    final letters = _openingLetters(reduceMotion, exit);
     return Center(
       child: Opacity(
         opacity: 1 - exit,
@@ -136,12 +109,41 @@ class IntroBookends {
     );
   }
 
+  static List<Widget> _openingLetters(bool reduceMotion, double exit) {
+    const name = 'OSAMA GHAREEB';
+    return [
+      for (var i = 0; i < name.length; i++)
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: Duration(milliseconds: reduceMotion ? 0 : 700 + i * 70),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, child) => Opacity(
+            opacity: value * (1 - exit),
+            child: Transform.translate(
+              offset: Offset(0, 60 * (1 - value) - exit * 40),
+              child: child,
+            ),
+          ),
+          child: Text(
+            name[i],
+            style: const TextStyle(
+              fontFamily: 'Amiri',
+              fontSize: 150,
+              letterSpacing: 8,
+              color: introText,
+              height: 1,
+            ),
+          ),
+        ),
+    ];
+  }
+
   static Widget closing({
     required Size size,
     required double progress,
     required bool reduceMotion,
   }) {
-    final enter = easeInOutCubic(clamp01(progress / .8));
+    final enter = reduceMotion ? 1.0 : easeInOutCubic(clamp01(progress / .8));
     return Stack(children: [
       for (var i = 0; i < _closingImages.length; i++)
         _closingMarble(i, size, enter, reduceMotion),
