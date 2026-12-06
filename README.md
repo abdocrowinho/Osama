@@ -16,3 +16,6 @@ flutter run -d chrome
 flutter build web --release --base-href /<repo-name>/
 ```
 Assets: videos in `assets/videos`, photos in `assets/images` (registered in `pubspec.yaml`). Fonts (Amiri, IBM Plex Sans Arabic, both OFL) are bundled in `assets/fonts`.
+
+## Deployment
+GitHub Actions builds the Flutter web release on every push to `main` and publishes `build/web` to `gh-pages`.
