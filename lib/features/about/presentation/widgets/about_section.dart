@@ -61,8 +61,8 @@ class _AboutCopy extends StatelessWidget {
   const _AboutCopy();
 
   static const _aboutParagraph =
-      'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.\\n\\n'
-      'أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات، من أول اختيار الخامة حتى آخر تفصيلة في المكان.\\n\\n'
+      'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.\n\n'
+      'أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات، من أول اختيار الخامة حتى آخر تفصيلة في المكان.\n\n'
       'وفي كل عناصر المكان: الحوائط والأرضيات والسلالم والمطابخ والدفايات والشلالات.';
 
   @override
@@ -193,88 +193,75 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
               final breath = reduceMotion || !_visible
                   ? 0.0
                   : Curves.easeInOutSine.transform(_breathing.value);
+              // Move the complete card as one object; the text remains fixed
+              // relative to the image.
               return Transform.translate(
-                offset: Offset(0, -2.2 * breath),
-                child: Transform.scale(
-                  scale: 1 + .003 * breath,
-                  child: child,
-                ),
+                offset: Offset(0, -5 + 10 * breath),
+                child: child,
               );
             },
-            child: Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 285),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: context.palette.isDark ? .34 : .19,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 390),
+                child: SizedBox(
+                  height: Layout.isMobile(context) ? 500 : 520,
+                  width: double.infinity,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
                     ),
-                    blurRadius: 34,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 19),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: Image.asset(
-                        'assets/images/glala.png',
-                        fit: BoxFit.cover,
-                        alignment: Alignment.center,
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.black.withValues(alpha: .58),
-                              Colors.black.withValues(alpha: .28),
-                              Colors.black.withValues(alpha: .66),
-                            ],
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: Image.asset(
+                              'assets/images/glala.png',
+                              fit: BoxFit.cover,
+                              alignment: Alignment.center,
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: Layout.isMobile(context) ? 22 : 34,
-                        vertical: Layout.isMobile(context) ? 26 : 34,
-                      ),
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: Text(
-                          widget.paragraph,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.right,
-                          style: AppText.body(
-                            Layout.isMobile(context) ? 15 : 17,
-                            color: Colors.white,
-                          ).copyWith(
-                            height: 1.95,
-                            shadows: [
-                              Shadow(
-                                color: Colors.black.withValues(alpha: .42),
-                                blurRadius: 10,
-                                offset: const Offset(0, 2),
+                          Positioned.fill(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.white.withValues(alpha: .78),
+                                    Colors.white.withValues(alpha: .58),
+                                    Colors.white.withValues(alpha: .76),
+                                  ],
+                                ),
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: Layout.isMobile(context) ? 22 : 30,
+                              vertical: Layout.isMobile(context) ? 28 : 34,
+                            ),
+                            child: Align(
+                              alignment: Alignment.center,
+                              child: Text(
+                                widget.paragraph,
+                                textDirection: TextDirection.rtl,
+                                textAlign: TextAlign.right,
+                                style: AppText.body(
+                                  Layout.isMobile(context) ? 15 : 17,
+                                  color: Colors.black,
+                                ).copyWith(height: 1.95),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+          )
         ),
       ),
     );
