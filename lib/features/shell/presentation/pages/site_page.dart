@@ -140,7 +140,7 @@ class _TopLayer extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<ShellCubit, ShellState>(builder: (context, state) {
         final viewportHeight = MediaQuery.sizeOf(context).height;
-        final introEnd = IntroSection.trackHeight(context) - viewportHeight;
+        final introEnd = IntroSection.trackHeight(context);
         if (ScrollOffsetScope.of(context) < introEnd) {
           return const SizedBox.shrink();
         }
