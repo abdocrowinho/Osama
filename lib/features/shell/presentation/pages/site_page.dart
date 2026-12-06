@@ -139,6 +139,11 @@ class _TopLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<ShellCubit, ShellState>(builder: (context, state) {
+        final viewportHeight = MediaQuery.sizeOf(context).height;
+        final introEnd = IntroSection.trackHeight(context) - viewportHeight;
+        if (ScrollOffsetScope.of(context) < introEnd) {
+          return const SizedBox.shrink();
+        }
         final height = MediaQuery.sizeOf(context).height;
         return SizedBox(
           height: state.isMenuOpen ? height : 76,
