@@ -174,9 +174,10 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final paragraph = widget.paragraph.replaceAll(RegExp(r'\\s+'), ' ').trim();
 
     return VisibilityDetector(
-      key: const ValueKey('galala-about-card-visibility'),
+      key: const ValueKey('galaxy-about-card-visibility'),
       onVisibilityChanged: _onVisibilityChanged,
       child: AnimatedBuilder(
         animation: _motion,
@@ -187,16 +188,16 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
               height: Layout.isMobile(context) ? 500 : 520,
               width: double.infinity,
               child: Material(
-                elevation: 14,
-                shadowColor: Colors.black.withValues(alpha: .24),
+                color: context.palette.surface,
                 borderRadius: BorderRadius.circular(22),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
+                    // Keep the complete original marble image visible; never crop it.
                     Image.asset(
-                      'assets/images/glala.png',
-                      fit: BoxFit.cover,
+                      'assets/images/galaxy.png',
+                      fit: BoxFit.contain,
                       alignment: Alignment.center,
                     ),
                     Padding(
@@ -206,14 +207,36 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
                       ),
                       child: Align(
                         alignment: Alignment.center,
-                        child: Text(
-                          widget.paragraph,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.right,
-                          style: AppText.body(
-                            Layout.isMobile(context) ? 15 : 17,
-                            color: Colors.black,
-                          ).copyWith(height: 1.95),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // A light outline keeps the black lettering readable
+                            // on both light and dark areas of the marble.
+                            Text(
+                              paragraph,
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.right,
+                              style: AppText.body(
+                                Layout.isMobile(context) ? 15 : 17,
+                                color: Colors.white,
+                              ).copyWith(
+                                height: 1.95,
+                                foreground: Paint()
+                                  ..style = PaintingStyle.stroke
+                                  ..strokeWidth = 3.2
+                                  ..color = Colors.white,
+                              ),
+                            ),
+                            Text(
+                              paragraph,
+                              textDirection: TextDirection.rtl,
+                              textAlign: TextAlign.right,
+                              style: AppText.body(
+                                Layout.isMobile(context) ? 15 : 17,
+                                color: Colors.black,
+                              ).copyWith(height: 1.95),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -227,7 +250,7 @@ class _GalalaAboutCardState extends State<_GalalaAboutCard>
           final t = reduceMotion
               ? (_visible ? 1.0 : 0.0)
               : Curves.easeOutCubic.transform(_motion.value);
-          // Transform the parent card, not its text or image independently.
+          // Move and rotate the entire card as one unit.
           return Opacity(
             opacity: t,
             child: Transform.translate(
