@@ -118,9 +118,9 @@ class IntroBookends {
           duration: Duration(milliseconds: reduceMotion ? 0 : 700 + i * 70),
           curve: Curves.easeOutCubic,
           builder: (context, value, child) => Opacity(
-            opacity: value * (1 - exit),
+            opacity: value,
             child: Transform.translate(
-              offset: Offset(0, 60 * (1 - value) - exit * 40),
+              offset: Offset(0, 60 * (1 - value)),
               child: child,
             ),
           ),
