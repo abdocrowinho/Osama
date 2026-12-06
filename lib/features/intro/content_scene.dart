@@ -23,7 +23,7 @@ class ContentScene extends StatelessWidget {
     final mobile = Layout.isMobile(context);
     final phase = IntroPhase.fromProgress(progress);
     final isMachine = index == 3;
-    final marbleLeft = index.isEven;
+    final marbleLeft = index.isOdd;
     final direction = marbleLeft ? -1.0 : 1.0;
     final imageHeight = size.height * (mobile ? .5 : .78);
     final imageWidth = isMachine
@@ -36,12 +36,11 @@ class ContentScene extends StatelessWidget {
     final rotation = direction *
         ((1 - phase.enter) * 10 + phase.exit * 10) *
         mathPiOver180;
-    final textWidth = mobile ? size.width * .86 : (size.width * .46).clamp(0.0, 560.0);
+    final textWidth = mobile ? size.width * .86 : (size.width * .46).clamp(0.0, 560.0).toDouble();
 
     return Stack(children: [
       if (mobile)
         _mobileImage(
-          context,
           imageHeight,
           imageWidth,
           phase,
@@ -56,7 +55,6 @@ class ContentScene extends StatelessWidget {
           phase,
           dx,
           rotation,
-          direction,
           isMachine,
         ),
       _copy(context, mobile, textWidth, phase),
@@ -69,7 +67,6 @@ class ContentScene extends StatelessWidget {
     IntroPhase phase,
     double dx,
     double rotation,
-    double direction,
     bool isMachine,
   ) {
     final side = index.isEven ? 0.06 * size.width : null;
@@ -93,7 +90,6 @@ class ContentScene extends StatelessWidget {
   }
 
   Widget _mobileImage(
-    BuildContext context,
     double height,
     double width,
     IntroPhase phase,
@@ -108,17 +104,30 @@ class ContentScene extends StatelessWidget {
       left: (size.width - width) / 2,
       width: width,
       height: height,
-      child: Transform.translate(
-        offset: Offset(
-          (index.isEven ? -1 : 1) * ((1 - phase.enter) + phase.exit) *
-              size.width * 1.1 + (isMachine ? machineShift : 0),
-          0,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Transform.translate(
+          offset: Offset(
+            (index.isOdd ? -1 : 1) * ((1 - phase.enter) + phase.exit) *
+                size.width * 1.1 + (isMachine ? machineShift : 0),
+            0,
+          ),
+          child: Transform.rotate(
+            angle: rotation,
+            child: _marbleImage(height, isMachine),
+          ),
         ),
-        child: Transform.rotate(
-          angle: rotation,
-          child: _marbleImage(height, isMachine),
-        ),
-      ),
+        if (scene.secondaryImage != null)
+          Positioned(
+            left: width * .56,
+            top: height * .2,
+            width: width * .6,
+            height: height * .6,
+            child: Transform.translate(
+              offset: Offset(size.width * ((1 - phase.enter) + phase.exit), 0),
+              child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain),
+            ),
+          ),
+      ]),
     );
   }
 
@@ -151,7 +160,6 @@ class ContentScene extends StatelessWidget {
     final alignment = mobile
         ? Alignment.bottomCenter
         : (index.isEven ? Alignment.centerRight : Alignment.centerLeft);
-    final dx = mobile ? 0.0 : 0.0;
     final dy = mobile
         ? 0.0
         : (1 - phase.enter) * 60 - phase.exit * 60;
