@@ -9,10 +9,10 @@ abstract final class Layout {
       MediaQuery.sizeOf(context).width < mobileBreakpoint;
 
   static double horizontalPadding(BuildContext context) =>
-      isMobile(context) ? 24 : 64;
+      isMobile(context) ? 22 : 64;
 
   static double sectionSpacing(BuildContext context) =>
-      isMobile(context) ? 104 : 184;
+      isMobile(context) ? 76 : 128;
 
   static bool reduceMotion(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context);
