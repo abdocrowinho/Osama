@@ -51,9 +51,9 @@ class _ContactCardState extends State<ContactCard> {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           constraints: BoxConstraints.tightFor(
-            height: mobile ? 178 : 204,
+            height: mobile ? 138 : 158,
           ),
-          padding: EdgeInsets.all(mobile ? 14 : 18),
+          padding: EdgeInsets.all(mobile ? 10 : 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             gradient: LinearGradient(
@@ -95,14 +95,14 @@ class _ContactCardState extends State<ContactCard> {
                     turned: _hovered,
                     primary: widget.primary,
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 7),
                   Expanded(
                     child: Text(
                       widget.label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.label(color: palette.muted).copyWith(
-                        fontSize: mobile ? 10 : 11,
+                        fontSize: mobile ? 9 : 10,
                       ),
                     ),
                   ),
@@ -114,17 +114,17 @@ class _ContactCardState extends State<ContactCard> {
                 maxLines: widget.showMap ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.body(
-                  mobile ? 12 : 14,
+                  mobile ? 11 : 12,
                   color: hasValue ? palette.textPrimary : palette.muted,
                   weight: FontWeight.w500,
                 ).copyWith(height: 1.4),
               ),
               if (widget.showMap) ...[
-                SizedBox(height: mobile ? 8 : 10),
-                MapTile(height: mobile ? 34 : 42),
+                SizedBox(height: mobile ? 5 : 6),
+                MapTile(height: mobile ? 24 : 28),
               ],
               if (widget.primary) ...[
-                SizedBox(height: mobile ? 8 : 10),
+                SizedBox(height: mobile ? 5 : 6),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: _WhatsAppPill(
@@ -164,8 +164,8 @@ class _Ring extends StatelessWidget {
       curve: Curves.easeOutCubic,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        width: 36,
-        height: 36,
+        width: 29,
+        height: 29,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: palette.brass.withValues(
@@ -177,7 +177,7 @@ class _Ring extends StatelessWidget {
             ),
           ),
         ),
-        child: Center(child: ChannelIcon(channel: channel, size: 17)),
+        child: Center(child: ChannelIcon(channel: channel, size: 14)),
       ),
     );
   }
@@ -194,7 +194,7 @@ class _WhatsAppPill extends StatelessWidget {
     final palette = context.palette;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: palette.brass.withValues(alpha: hovered ? 1 : 0.88),
         borderRadius: BorderRadius.circular(7),
@@ -202,12 +202,12 @@ class _WhatsAppPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.arrow_outward, size: 12, color: palette.panel),
-          const SizedBox(width: 5),
+          Icon(Icons.arrow_outward, size: 10, color: palette.panel),
+          const SizedBox(width: 4),
           Text(
             'افتح $label',
             style: AppText.body(
-              11,
+              10,
               color: palette.panel,
               weight: FontWeight.w500,
             ).copyWith(height: 1.2),
