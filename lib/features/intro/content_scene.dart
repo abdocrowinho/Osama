@@ -43,7 +43,7 @@ class ContentScene extends StatelessWidget {
         _mobileImage(
           imageHeight,
           imageWidth,
-          phase,
+          dx,
           rotation,
           isMachine,
         )
@@ -62,6 +62,7 @@ class ContentScene extends StatelessWidget {
   Widget _desktopImage(
     double height,
     double width,
+    double dx,
     double rotation,
     bool isMachine,
   ) {
