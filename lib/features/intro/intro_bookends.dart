@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
-import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 
 class IntroBookends {
@@ -39,7 +38,7 @@ class IntroBookends {
     double progress,
     bool reduceMotion,
   ) {
-    final height = size.height * (Layout.isMobileSize(size) ? .5 : .78);
+    final height = size.height * (_isMobileSize(size) ? .5 : .78);
     final width = height * .75;
     final side = index.isEven ? -1.0 : 1.0;
     final travel = side * size.width * .45 * (index + 1) / 2;
@@ -212,8 +211,6 @@ class IntroBookends {
   }
 }
 
-extension on Layout {
-  static bool isMobileSize(Size size) => size.width < 860;
-}
+bool _isMobileSize(Size size) => size.width < 860;
 
 const double mathPiOver180 = 0.017453292519943295;
