@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
@@ -68,23 +69,8 @@ class _AboutCopy extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Reveal(
-            child: LivingMarbleCard(
-              padding: EdgeInsets.symmetric(
-                horizontal: Layout.isMobile(context) ? 18 : 24,
-                vertical: Layout.isMobile(context) ? 18 : 22,
-              ),
-              child: Text(
-                _aboutParagraph,
-                textDirection: TextDirection.rtl,
-                style: AppText.body(
-                  Layout.isMobile(context) ? 15 : 17,
-                  color: context.palette.isDark
-                      ? const Color(0xFFF1F0ED)
-                      : const Color(0xFF30302E),
-                ).copyWith(height: 1.9),
-              ),
-            ),
+          _GalalaAboutCard(
+            paragraph: _aboutParagraph,
           ),
           const SizedBox(height: 24),
           Reveal(
@@ -141,6 +127,155 @@ class _AboutCopy extends StatelessWidget {
           ),
         ],
       );
+}
+
+
+class _GalalaAboutCard extends StatefulWidget {
+  const _GalalaAboutCard({required this.paragraph});
+
+  final String paragraph;
+
+  @override
+  State<_GalalaAboutCard> createState() => _GalalaAboutCardState();
+}
+
+class _GalalaAboutCardState extends State<_GalalaAboutCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breathing;
+  bool _visible = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _breathing = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 5200),
+      lowerBound: 0,
+      upperBound: 1,
+    );
+  }
+
+  void _onVisibilityChanged(VisibilityInfo info) {
+    final nextVisible = info.visibleFraction >= .14;
+    if (nextVisible == _visible) return;
+    setState(() => _visible = nextVisible);
+    if (nextVisible && !MediaQuery.of(context).disableAnimations) {
+      _breathing.repeat(reverse: true);
+    } else {
+      _breathing.stop();
+      _breathing.value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _breathing.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return VisibilityDetector(
+      key: const ValueKey('galala-about-card-visibility'),
+      onVisibilityChanged: _onVisibilityChanged,
+      child: AnimatedOpacity(
+        opacity: _visible ? 1 : 0,
+        duration: const Duration(milliseconds: 650),
+        curve: Curves.easeOutCubic,
+        child: AnimatedSlide(
+          offset: _visible ? Offset.zero : const Offset(0, .075),
+          duration: const Duration(milliseconds: 750),
+          curve: Curves.easeOutCubic,
+          child: AnimatedBuilder(
+            animation: _breathing,
+            builder: (context, child) {
+              final breath = reduceMotion || !_visible
+                  ? 0.0
+                  : Curves.easeInOutSine.transform(_breathing.value);
+              return Transform.translate(
+                offset: Offset(0, -2.2 * breath),
+                child: Transform.scale(
+                  scale: 1 + .003 * breath,
+                  child: child,
+                ),
+              );
+            },
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 285),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: context.palette.isDark ? .34 : .19,
+                    ),
+                    blurRadius: 34,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 19),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(22),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/images/glala.png',
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.black.withValues(alpha: .58),
+                            Colors.black.withValues(alpha: .28),
+                            Colors.black.withValues(alpha: .66),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: Layout.isMobile(context) ? 22 : 34,
+                        vertical: Layout.isMobile(context) ? 26 : 34,
+                      ),
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text(
+                          widget.paragraph,
+                          textDirection: TextDirection.rtl,
+                          textAlign: TextAlign.right,
+                          style: AppText.body(
+                            Layout.isMobile(context) ? 15 : 17,
+                            color: Colors.white,
+                          ).copyWith(
+                            height: 1.95,
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withValues(alpha: .42),
+                                blurRadius: 10,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _AboutImage extends StatelessWidget {
