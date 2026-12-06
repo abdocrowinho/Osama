@@ -1,18 +1,18 @@
-// Breakpoints and page padding shared by every section.
+// Shared editorial grid and responsive rhythm.
 import 'package:flutter/widgets.dart';
 
 abstract final class Layout {
   static const double mobileBreakpoint = 860;
-  static const double maxContentWidth = 1240;
+  static const double maxContentWidth = 1380;
 
   static bool isMobile(BuildContext context) =>
       MediaQuery.sizeOf(context).width < mobileBreakpoint;
 
   static double horizontalPadding(BuildContext context) =>
-      isMobile(context) ? 22 : 64;
+      isMobile(context) ? 22 : 72;
 
   static double sectionSpacing(BuildContext context) =>
-      isMobile(context) ? 76 : 128;
+      isMobile(context) ? 76 : 116;
 
   static bool reduceMotion(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context);
@@ -27,11 +27,11 @@ class PageWidth extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: Layout.maxContentWidth),
+          constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
           child: Padding(
             padding: EdgeInsets.symmetric(
-                horizontal: Layout.horizontalPadding(context)),
+              horizontal: Layout.horizontalPadding(context),
+            ),
             child: child,
           ),
         ),
