@@ -48,19 +48,19 @@ class _ServicesSectionState extends State<ServicesSection> {
                     title: 'من الحجر إلى التسليم',
                   ),
                 ),
-                const SizedBox(height: 76),
+                const SizedBox(height: 52),
                 if (mobile || items.isEmpty)
                   list
                 else
                   Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(flex: 6, child: list),
-                    const SizedBox(width: 80),
+                    const SizedBox(width: 64),
                     Expanded(
                       flex: 4,
                       child: _Preview(item: items[_hovered % items.length]),
                     ),
                   ]),
-                const SizedBox(height: 64),
+                const SizedBox(height: 44),
                 Reveal(
                   delay: const Duration(milliseconds: 200),
                   child: _ScopeStrip(items: state.content.scope),
@@ -138,7 +138,7 @@ class _ServiceRow extends StatelessWidget {
         onEnter: (_) => onHover(index),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 36),
+          padding: const EdgeInsets.symmetric(vertical: 26),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: context.palette.hairline)),
           ),
@@ -151,7 +151,7 @@ class _ServiceRow extends StatelessWidget {
                   child: Image.asset(Assets.work(item.photoNumber),
                       fit: BoxFit.cover, width: double.infinity),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
               ],
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 SizedBox(
@@ -191,7 +191,7 @@ class _ScopeStrip extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 48),
+      padding: const EdgeInsets.only(top: 36),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: context.palette.hairline)),
       ),
