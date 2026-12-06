@@ -105,7 +105,6 @@ class _WorkCollageState extends State<WorkCollage> {
       child: _BoardPolaroid(
         key: ValueKey(item.number),
         item: item,
-        width: cardWidth,
         imageHeight: imageHeight,
         rotation: position.rotation,
         pinColor: _pinColors[index % _pinColors.length],
@@ -177,7 +176,6 @@ class _BoardPolaroid extends StatefulWidget {
   const _BoardPolaroid({
     super.key,
     required this.item,
-    required this.width,
     required this.imageHeight,
     required this.rotation,
     required this.pinColor,
@@ -189,7 +187,6 @@ class _BoardPolaroid extends StatefulWidget {
   });
 
   final WorkItem item;
-  final double width;
   final double imageHeight;
   final double rotation;
   final Color pinColor;
@@ -206,9 +203,11 @@ class _BoardPolaroid extends StatefulWidget {
 class _BoardPolaroidState extends State<_BoardPolaroid> {
   final Key _visibilityKey = UniqueKey();
   bool _revealed = false;
+  bool _revealScheduled = false;
 
   Future<void> _reveal(VisibilityInfo info) async {
-    if (widget.reduceMotion || _revealed || info.visibleFraction < .04) return;
+    if (widget.reduceMotion || _revealed || _revealScheduled || info.visibleFraction < .04) return;
+    _revealScheduled = true;
     await Future<void>.delayed(widget.revealDelay);
     if (mounted) setState(() => _revealed = true);
   }
@@ -283,7 +282,9 @@ class _BoardPolaroidState extends State<_BoardPolaroid> {
         opacity: visible ? 1 : 0,
         duration: const Duration(milliseconds: 350),
         child: AnimatedSlide(
-          offset: visible ? Offset.zero : const Offset(0, -.08),
+          offset: visible
+              ? Offset.zero
+              : Offset(0, -40 / (widget.imageHeight + 50)),
           duration: const Duration(milliseconds: 700),
           curve: Curves.easeOutCubic,
           child: AnimatedRotation(
