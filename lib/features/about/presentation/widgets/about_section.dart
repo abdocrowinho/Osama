@@ -59,36 +59,33 @@ class AboutSection extends StatelessWidget {
 class _AboutCopy extends StatelessWidget {
   const _AboutCopy();
 
-  static const _paragraphs = [
-    'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.',
-    'أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات، من أول اختيار الخامة حتى آخر تفصيلة في المكان.',
-    'وفي كل عناصر المكان: الحوائط والأرضيات والسلالم والمطابخ والدفايات والشلالات.',
-  ];
+  static const _aboutParagraph =
+      'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.\\n\\n'
+      'أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات، من أول اختيار الخامة حتى آخر تفصيلة في المكان.\\n\\n'
+      'وفي كل عناصر المكان: الحوائط والأرضيات والسلالم والمطابخ والدفايات والشلالات.';
 
   @override
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (var i = 0; i < _paragraphs.length; i++) ...[
-            if (i > 0) const SizedBox(height: 14),
-            Reveal(
-              delay: Duration(milliseconds: 70 * i),
-              child: LivingMarbleCard(
-                padding: EdgeInsets.symmetric(
-                  horizontal: Layout.isMobile(context) ? 18 : 24,
-                  vertical: Layout.isMobile(context) ? 18 : 22,
-                ),
-                child: Text(
-                  _paragraphs[i],
-                  textDirection: TextDirection.rtl,
-                  style: AppText.body(
-                    Layout.isMobile(context) ? 15 : 17,
-                    color: context.palette.textPrimary,
-                  ).copyWith(height: 1.9),
-                ),
+          Reveal(
+            child: LivingMarbleCard(
+              padding: EdgeInsets.symmetric(
+                horizontal: Layout.isMobile(context) ? 18 : 24,
+                vertical: Layout.isMobile(context) ? 18 : 22,
+              ),
+              child: Text(
+                _aboutParagraph,
+                textDirection: TextDirection.rtl,
+                style: AppText.body(
+                  Layout.isMobile(context) ? 15 : 17,
+                  color: context.palette.isDark
+                      ? const Color(0xFFF1F0ED)
+                      : const Color(0xFF30302E),
+                ).copyWith(height: 1.9),
               ),
             ),
-          ],
+          ),
           const SizedBox(height: 24),
           Reveal(
             delay: const Duration(milliseconds: 220),
