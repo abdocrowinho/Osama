@@ -6,6 +6,7 @@ import 'package:osama_marble/core/constants/placeholders.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/animated_count.dart';
 import 'package:osama_marble/core/widgets/lazy_photo.dart';
+import 'package:osama_marble/core/widgets/living_marble_card.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 
@@ -72,11 +73,18 @@ class _AboutCopy extends StatelessWidget {
             if (i > 0) const SizedBox(height: 14),
             Reveal(
               delay: Duration(milliseconds: 70 * i),
-              child: Text(
-                _paragraphs[i],
-                style: AppText.body(
-                  Layout.isMobile(context) ? 15 : 17,
-                  color: context.palette.textSecondary,
+              child: LivingMarbleCard(
+                padding: EdgeInsets.symmetric(
+                  horizontal: Layout.isMobile(context) ? 18 : 24,
+                  vertical: Layout.isMobile(context) ? 18 : 22,
+                ),
+                child: Text(
+                  _paragraphs[i],
+                  textDirection: TextDirection.rtl,
+                  style: AppText.body(
+                    Layout.isMobile(context) ? 15 : 17,
+                    color: context.palette.textPrimary,
+                  ).copyWith(height: 1.9),
                 ),
               ),
             ),
@@ -108,25 +116,27 @@ class _AboutCopy extends StatelessWidget {
           const SizedBox(height: 22),
           Reveal(
             delay: const Duration(milliseconds: 280),
-            child: Container(
-              padding: const EdgeInsetsDirectional.only(
-                start: 14,
-                top: 2,
-                bottom: 2,
-              ),
-              decoration: BoxDecoration(
-                border: BorderDirectional(
-                  start: BorderSide(color: context.palette.brass, width: 2),
-                ),
-              ),
+            child: LivingMarbleCard(
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('رحلة إنجلترا', style: AppText.display(22)),
-                  const SizedBox(height: 5),
+                  Text(
+                    'رحلة إنجلترا',
+                    textDirection: TextDirection.rtl,
+                    style: AppText.display(
+                      22,
+                      color: context.palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 9),
                   Text(
                     Placeholders.englandTrip,
-                    style: AppText.body(13, color: context.palette.muted),
+                    textDirection: TextDirection.rtl,
+                    style: AppText.body(
+                      13,
+                      color: context.palette.textSecondary,
+                    ).copyWith(height: 1.85),
                   ),
                 ],
               ),
