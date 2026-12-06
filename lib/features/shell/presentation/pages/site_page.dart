@@ -130,8 +130,7 @@ class _SitePageState extends State<SitePage> {
           _section(SiteSection.contact, const ContactSection()),
           const SiteFooter(),
         ]),
-      ),
-      );
+      ); 
 }
 
 class _TopLayer extends StatelessWidget {
