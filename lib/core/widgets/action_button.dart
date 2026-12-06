@@ -65,7 +65,7 @@ class _ActionButtonState extends State<ActionButton> {
           curve: Curves.easeOutCubic,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 260),
-            padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 15),
             decoration: BoxDecoration(
               color: _solid ? _background(palette) : palette.glassFill,
               border: Border.all(
@@ -88,7 +88,7 @@ class _ActionButtonState extends State<ActionButton> {
             child: Text(
               widget.label,
               style: AppText.body(15,
-                  color: _foreground(palette), weight: FontWeight.w500),
+                  color: _foreground(palette), weight: FontWeight.w600),
             ),
           ),
         ),
