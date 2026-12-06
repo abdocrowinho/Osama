@@ -1,8 +1,9 @@
-// Short optional form: name, phone, service, message. Sends via WhatsApp.
+// Compact contact form card. Keeps the existing WhatsApp submission flow.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/action_button.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
@@ -15,39 +16,75 @@ class ContactFormView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ContactCubit>();
+    final palette = context.palette;
+    final mobile = Layout.isMobile(context);
     return Reveal(
-      delay: const Duration(milliseconds: 150),
-      child: BlocBuilder<ContactCubit, ContactState>(
-        builder: (context, state) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _Field(
-              label: 'الاسم',
-              error: state.showErrors ? state.errors.name : null,
-              onChanged: (v) => cubit.onIntent(NameChanged(v)),
-            ),
-            _Field(
-              label: 'رقم الهاتف',
-              error: state.showErrors ? state.errors.phone : null,
-              keyboardType: TextInputType.phone,
-              onChanged: (v) => cubit.onIntent(PhoneChanged(v)),
-            ),
-            _ServicePicker(
-              options: state.info.serviceOptions,
-              value: state.form.service,
-              onChanged: (v) => cubit.onIntent(ServiceChanged(v)),
-            ),
-            _Field(
-              label: 'رسالتك',
-              maxLines: 3,
-              onChanged: (v) => cubit.onIntent(MessageChanged(v)),
-            ),
-            const SizedBox(height: 28),
-            ActionButton(
-              label: 'أرسل عبر واتساب',
-              onTap: () => cubit.onIntent(const FormSubmitted()),
+      delay: const Duration(milliseconds: 120),
+      child: Container(
+        padding: EdgeInsets.all(mobile ? 18 : 24),
+        decoration: BoxDecoration(
+          color: palette.panel,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: palette.hairline),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.045),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
             ),
           ],
+        ),
+        child: BlocBuilder<ContactCubit, ContactState>(
+          builder: (context, state) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 34,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: palette.brass,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text('خلّينا نتكلم', style: AppText.display(mobile ? 23 : 27)),
+              const SizedBox(height: 5),
+              Text(
+                'احكيلنا عن طلبك وهنرجع نتواصل معاك.',
+                style: AppText.body(13, color: palette.muted),
+              ),
+              const SizedBox(height: 22),
+              _Field(
+                label: 'الاسم',
+                error: state.showErrors ? state.errors.name : null,
+                onChanged: (v) => cubit.onIntent(NameChanged(v)),
+              ),
+              _Field(
+                label: 'رقم الهاتف',
+                error: state.showErrors ? state.errors.phone : null,
+                keyboardType: TextInputType.phone,
+                onChanged: (v) => cubit.onIntent(PhoneChanged(v)),
+              ),
+              _ServicePicker(
+                options: state.info.serviceOptions,
+                value: state.form.service,
+                onChanged: (v) => cubit.onIntent(ServiceChanged(v)),
+              ),
+              _Field(
+                label: 'رسالتك',
+                maxLines: 3,
+                onChanged: (v) => cubit.onIntent(MessageChanged(v)),
+              ),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: double.infinity,
+                child: ActionButton(
+                  label: 'أرسل عبر واتساب',
+                  onTap: () => cubit.onIntent(const FormSubmitted()),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -71,14 +108,41 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 22),
+    padding: const EdgeInsets.only(bottom: 12),
     child: TextField(
       onChanged: onChanged,
       maxLines: maxLines,
       keyboardType: keyboardType,
       cursorColor: context.palette.textPrimary,
-      style: AppText.body(17),
-      decoration: _decoration(context.palette, label, error),
+      style: AppText.body(14, color: context.palette.textPrimary),
+      decoration: InputDecoration(
+        hintText: label,
+        errorText: error,
+        hintStyle: AppText.body(13, color: context.palette.muted),
+        filled: true,
+        fillColor: context.palette.surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: BorderSide(color: context.palette.hairline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: BorderSide(color: context.palette.hairline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: BorderSide(color: context.palette.brass, width: 1.2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: const BorderSide(color: Color(0xFF8C3B2E)),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: const BorderSide(color: Color(0xFF8C3B2E)),
+        ),
+      ),
     ),
   );
 }
@@ -96,15 +160,15 @@ class _ServicePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 28),
+    padding: const EdgeInsets.only(bottom: 14),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('نوع الخدمة', style: AppText.body(15, color: context.palette.muted)),
-        const SizedBox(height: 12),
+        Text('نوع الخدمة', style: AppText.body(13, color: context.palette.muted)),
+        const SizedBox(height: 9),
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: 7,
+          runSpacing: 7,
           children: [
             for (final option in options)
               _ServiceChip(
@@ -136,10 +200,11 @@ class _ServiceChip extends StatelessWidget {
     child: GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? context.palette.textPrimary : Colors.transparent,
+          color: selected ? context.palette.textPrimary : context.palette.surface,
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(
             color: selected ? context.palette.textPrimary : context.palette.hairline,
           ),
@@ -147,7 +212,7 @@ class _ServiceChip extends StatelessWidget {
         child: Text(
           label,
           style: AppText.body(
-            14,
+            11,
             color: selected ? context.palette.onPanel : context.palette.textPrimary,
           ),
         ),
@@ -155,22 +220,3 @@ class _ServiceChip extends StatelessWidget {
     ),
   );
 }
-
-InputDecoration _decoration(AppPalette palette, String label, String? error) => InputDecoration(
-  labelText: label,
-  errorText: error,
-  labelStyle: AppText.body(15, color: palette.muted),
-  errorStyle: AppText.body(13, color: const Color(0xFF8C3B2E)),
-  enabledBorder: UnderlineInputBorder(
-    borderSide: BorderSide(color: palette.hairline),
-  ),
-  focusedBorder: UnderlineInputBorder(
-    borderSide: BorderSide(color: palette.textPrimary),
-  ),
-  errorBorder: const UnderlineInputBorder(
-    borderSide: BorderSide(color: Color(0xFF8C3B2E)),
-  ),
-  focusedErrorBorder: const UnderlineInputBorder(
-    borderSide: BorderSide(color: Color(0xFF8C3B2E)),
-  ),
-);
