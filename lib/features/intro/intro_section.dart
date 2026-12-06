@@ -73,17 +73,16 @@ class _Stage extends StatelessWidget {
       );
 
   List<Widget> _sceneWidgets() {
-    final activeIndex =
-        sceneProgress.floor().clamp(0, IntroSection.sceneCount - 1).toInt();
-    final localProgress = sceneProgress - activeIndex;
     final layers = <Widget>[];
 
     if (_isSceneVisible(sceneProgress, 0)) {
       layers.add(Positioned.fill(
         child: IntroBookends.opening(
           size: size,
-          progress: localProgress,
-          exit: reduceMotion ? 0 : IntroPhase.fromProgress(localProgress).exit,
+          progress: clamp01(sceneProgress),
+          exit: reduceMotion
+              ? 0
+              : IntroPhase.fromProgress(clamp01(sceneProgress)).exit,
           reduceMotion: reduceMotion,
         ),
       ));
@@ -106,7 +105,7 @@ class _Stage extends StatelessWidget {
       layers.add(Positioned.fill(
         child: IntroBookends.closing(
           size: size,
-          progress: localProgress,
+          progress: clamp01(sceneProgress - 7),
           reduceMotion: reduceMotion,
         ),
       ));
