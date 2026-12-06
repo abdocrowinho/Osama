@@ -56,51 +56,81 @@ class ContentScene extends StatelessWidget {
   }
 
   Widget _finishingScene(bool mobile, IntroPhase phase) {
-    final machineWidth = size.width * (mobile ? .38 : .34);
-    final machineHeight = size.height * (mobile ? .38 : .52);
-    final machineTop = (size.height - machineHeight) / 2;
+    final machineWidth = size.width * (mobile ? .72 : .48);
+    final machineHeight = size.height * (mobile ? .42 : .76);
+    final machineTop = mobile ? size.height * .04 : (size.height - machineHeight) / 2;
     final sweep = clamp01((progress - .25) / .5);
     final machineShift = reduceMotion ? 0.0 : (sweep - .5) * size.width * .025;
-    final copyWidth = size.width * (mobile ? .88 : .62);
+    final copyWidth = size.width * (mobile ? .9 : .44);
     final titleSize = mobile ? 32.0 : 48.0;
     final descriptionSize = mobile ? 14.0 : 17.0;
 
-    Widget machine({required bool mirrored}) => Opacity(
-          opacity: phase.opacity,
-          child: Transform.translate(
-            offset: Offset(mirrored ? -machineShift : machineShift, 0),
-            child: Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.diagonal3Values(mirrored ? -1 : 1, 1, 1),
-              child: Image.asset(scene.image, fit: BoxFit.contain),
+    final machine = Opacity(
+      opacity: phase.opacity,
+      child: Transform.translate(
+        offset: Offset(
+          machineShift - (1 - phase.enter) * size.width * .12 + phase.exit * size.width * .12,
+          0,
+        ),
+        child: Image.asset(scene.image, fit: BoxFit.contain),
+      ),
+    );
+
+    if (mobile) {
+      return Stack(
+        children: [
+          Positioned(
+            top: machineTop,
+            left: (size.width - machineWidth) / 2,
+            width: machineWidth,
+            height: machineHeight,
+            child: machine,
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: size.height * .09),
+              child: Opacity(
+                opacity: phase.opacity,
+                child: Transform.translate(
+                  offset: Offset(0, (1 - phase.enter) * 30 - phase.exit * 30),
+                  child: SizedBox(
+                    width: copyWidth,
+                    child: _copyContent(true, titleSize, descriptionSize),
+                  ),
+                ),
+              ),
             ),
           ),
-        );
+        ],
+      );
+    }
 
     return Stack(
-      alignment: Alignment.center,
       children: [
         Positioned(
-          left: mobile ? -size.width * .035 : size.width * .015,
+          left: size.width * .035,
           top: machineTop,
           width: machineWidth,
           height: machineHeight,
-          child: machine(mirrored: true),
+          child: machine,
         ),
-        Positioned(
-          right: mobile ? -size.width * .035 : size.width * .015,
-          top: machineTop,
-          width: machineWidth,
-          height: machineHeight,
-          child: machine(mirrored: false),
-        ),
-        Opacity(
-          opacity: phase.opacity,
-          child: Transform.translate(
-            offset: Offset(0, (1 - phase.enter) * 30 - phase.exit * 30),
-            child: SizedBox(
-              width: copyWidth,
-              child: _copyContent(true, titleSize, descriptionSize),
+        Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: EdgeInsets.only(right: size.width * .06),
+            child: Opacity(
+              opacity: phase.opacity,
+              child: Transform.translate(
+                offset: Offset(
+                  (1 - phase.enter) * 40 - phase.exit * 40,
+                  0,
+                ),
+                child: SizedBox(
+                  width: copyWidth,
+                  child: _copyContent(false, titleSize, descriptionSize),
+                ),
+              ),
             ),
           ),
         ),
