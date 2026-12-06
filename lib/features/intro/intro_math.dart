@@ -11,7 +11,7 @@ double easeInOutCubic(double value) {
   final t = clamp01(value);
   return t < .5
       ? 4 * t * t * t
-      : 1 - math.pow(-2 * t + 2, 3) / 2;
+      : (1 - math.pow(-2 * t + 2, 3) / 2).toDouble();
 }
 
 double easeOutCubic(double value) =>
