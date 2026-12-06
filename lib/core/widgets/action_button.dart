@@ -1,6 +1,4 @@
-// Rectangular button with a hairline border. No rounded "app" look.
-import 'dart:ui';
-
+// Architectural rectangular button with a precise brass detail.
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
@@ -39,12 +37,13 @@ class _ActionButtonState extends State<ActionButton> {
 
   Color _background(AppPalette palette) {
     final accent = _accent(palette);
-    if (_solid) return _hovered ? accent.withValues(alpha: 0.88) : accent;
-    return _hovered ? accent.withValues(alpha: 0.1) : Colors.transparent;
+    if (_solid) return _hovered ? palette.brass : accent;
+    return _hovered ? accent.withValues(alpha: 0.09) : Colors.transparent;
   }
 
   Color _foreground(AppPalette palette) {
-    if (!_solid) return _accent(palette);
+    if (!_solid) return _hovered ? palette.brass : _accent(palette);
+    if (_hovered) return palette.panel;
     return _onDarkBackground ? palette.panel : palette.background;
   }
 
@@ -60,35 +59,41 @@ class _ActionButtonState extends State<ActionButton> {
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,
         child: AnimatedSlide(
-          offset: _hovered ? const Offset(0, -0.06) : Offset.zero,
-          duration: const Duration(milliseconds: 260),
+          offset: _hovered ? const Offset(0, -0.045) : Offset.zero,
+          duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 260),
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 15),
+            duration: const Duration(milliseconds: 280),
+            padding: const EdgeInsetsDirectional.fromSTEB(25, 15, 19, 15),
             decoration: BoxDecoration(
               color: _solid ? _background(palette) : palette.glassFill,
               border: Border.all(
                 color: _solid
-                    ? accent
-                    : accent.withValues(alpha: _hovered ? 0.9 : 0.55),
+                    ? (_hovered ? palette.brass : accent)
+                    : accent.withValues(alpha: _hovered ? 0.9 : 0.58),
                 width: 1,
               ),
-              gradient: _solid
-                  ? null
-                  : LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        palette.glassHighlight.withValues(alpha: 0.22),
-                        palette.glassFill.withValues(alpha: 0.06),
-                      ],
-                    ),
             ),
-            child: Text(
-              widget.label,
-              style: AppText.body(15,
-                  color: _foreground(palette), weight: FontWeight.w600),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.label,
+                  style: AppText.body(
+                    14,
+                    color: _foreground(palette),
+                    weight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(width: 18),
+                Icon(
+                  Icons.arrow_outward_rounded,
+                  size: 16,
+                  color: _solid && !_hovered
+                      ? _foreground(palette)
+                      : palette.brass,
+                ),
+              ],
             ),
           ),
         ),
