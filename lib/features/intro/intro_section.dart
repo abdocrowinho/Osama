@@ -77,7 +77,7 @@ class _Stage extends StatelessWidget {
             child: IntroBookends.opening(
               size: size,
               progress: localProgress,
-              exit: IntroPhase.fromProgress(localProgress).exit,
+              exit: reduceMotion ? 0 : IntroPhase.fromProgress(localProgress).exit,
               reduceMotion: reduceMotion,
             ),
           ),
@@ -89,6 +89,7 @@ class _Stage extends StatelessWidget {
                 index: i,
                 progress: clamp01(sceneProgress - (i + 1)),
                 size: size,
+                reduceMotion: reduceMotion,
               ),
             ),
         if (showClosing)
