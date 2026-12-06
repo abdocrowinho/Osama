@@ -42,6 +42,56 @@ class _LazyPhotoState extends State<LazyPhoto> {
               child: child,
             ),
           ),
+        IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: context.palette.brass.withValues(alpha: 0.42),
+                width: 1,
+              ),
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: Container(
+                    width: 30,
+                    height: 2,
+                    color: context.palette.brass,
+                  ),
+                ),
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: Container(
+                    width: 2,
+                    height: 30,
+                    color: context.palette.brass,
+                  ),
+                ),
+                Positioned(
+                  right: 10,
+                  bottom: 10,
+                  child: Container(
+                    width: 30,
+                    height: 2,
+                    color: context.palette.brass,
+                  ),
+                ),
+                Positioned(
+                  right: 10,
+                  bottom: 10,
+                  child: Container(
+                    width: 2,
+                    height: 30,
+                    color: context.palette.brass,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     ),
   );
