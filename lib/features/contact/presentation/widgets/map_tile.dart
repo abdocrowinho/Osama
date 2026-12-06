@@ -1,6 +1,3 @@
-// A small stylised map: quiet streets, one brass pin. Taps through to the map.
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 
@@ -13,7 +10,7 @@ class MapTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(8),
       child: SizedBox(
         height: height,
         width: double.infinity,
@@ -49,12 +46,14 @@ class _MapPainter extends CustomPainter {
       ..color = street
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
+
     for (final y in [h * 0.28, h * 0.62, h * 0.9]) {
       canvas.drawLine(Offset(0, y), Offset(w, y), line);
     }
     for (final x in [w * 0.18, w * 0.44, w * 0.72, w * 0.92]) {
       canvas.drawLine(Offset(x, 0), Offset(x, h), line);
     }
+
     final diagonal = Path()
       ..moveTo(w * 0.05, h)
       ..lineTo(w * 0.5, h * 0.1);
@@ -63,7 +62,7 @@ class _MapPainter extends CustomPainter {
     final pinCenter = Offset(w * 0.44, h * 0.46);
     canvas.drawCircle(
       pinCenter,
-      11,
+      10,
       Paint()..color = pin.withValues(alpha: 0.16),
     );
     final head = Path()
@@ -81,11 +80,11 @@ class _MapPainter extends CustomPainter {
       1.8,
       Paint()..color = const Color(0xFFFFFFFF),
     );
-    canvas.save();
-    canvas.rotate(math.pi / 6);
   }
 
   @override
   bool shouldRepaint(covariant _MapPainter oldDelegate) =>
-      oldDelegate.pin != pin || oldDelegate.street != street;
+      oldDelegate.pin != pin ||
+      oldDelegate.street != street ||
+      oldDelegate.block != block;
 }

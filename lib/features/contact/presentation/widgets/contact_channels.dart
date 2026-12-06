@@ -1,4 +1,3 @@
-// Four contact cards side by side on desktop, a 2x2 grid on phones.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
@@ -15,99 +14,98 @@ class ContactChannels extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocBuilder<ContactCubit, ContactState>(
-    builder: (context, state) {
-      final info = state.info;
-      void open(ContactChannel channel) =>
-          context.read<ContactCubit>().onIntent(ChannelPressed(channel));
+        builder: (context, state) {
+          final info = state.info;
+          void open(ContactChannel channel) =>
+              context.read<ContactCubit>().onIntent(ChannelPressed(channel));
 
-      final cards = <Widget>[
-        ContactCard(
-          channel: ContactChannel.whatsapp,
-          label: 'واتساب',
-          value: info.whatsapp,
-          placeholder: Placeholders.whatsapp,
-          primary: true,
-          onTap: () => open(ContactChannel.whatsapp),
-        ),
-        ContactCard(
-          channel: ContactChannel.call,
-          label: 'اتصال',
-          value: info.phone,
-          placeholder: Placeholders.phone,
-          onTap: () => open(ContactChannel.call),
-        ),
-        ContactCard(
-          channel: ContactChannel.map,
-          label: 'العنوان',
-          value: info.address,
-          placeholder: Placeholders.address,
-          showMap: true,
-          onTap: () => open(ContactChannel.map),
-        ),
-        ContactCard(
-          channel: ContactChannel.email,
-          label: 'البريد',
-          value: info.email,
-          placeholder: Placeholders.email,
-          onTap: () => open(ContactChannel.email),
-        ),
-      ];
+          final cards = <Widget>[
+            ContactCard(
+              channel: ContactChannel.whatsapp,
+              label: 'واتساب',
+              value: info.whatsapp,
+              placeholder: Placeholders.whatsapp,
+              primary: true,
+              onTap: () => open(ContactChannel.whatsapp),
+            ),
+            ContactCard(
+              channel: ContactChannel.call,
+              label: 'اتصال',
+              value: info.phone,
+              placeholder: Placeholders.phone,
+              onTap: () => open(ContactChannel.call),
+            ),
+            ContactCard(
+              channel: ContactChannel.map,
+              label: 'العنوان',
+              value: info.address,
+              placeholder: Placeholders.address,
+              showMap: true,
+              onTap: () => open(ContactChannel.map),
+            ),
+            ContactCard(
+              channel: ContactChannel.email,
+              label: 'البريد',
+              value: info.email,
+              placeholder: Placeholders.email,
+              onTap: () => open(ContactChannel.email),
+            ),
+          ];
 
-      if (Layout.isMobile(context)) {
-        return Column(
-          children: [
-            _pair(cards[0], cards[1], 0),
-            const SizedBox(height: 12),
-            _pair(cards[2], cards[3], 2),
-          ],
-        );
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(flex: 13, child: _card(cards[0], 0, 0)),
-          const SizedBox(width: 18),
-          Expanded(flex: 10, child: _card(cards[1], 1, 26)),
-          const SizedBox(width: 18),
-          Expanded(flex: 10, child: _card(cards[2], 2, 0)),
-          const SizedBox(width: 18),
-          Expanded(flex: 10, child: _card(cards[3], 3, 26)),
-        ],
+          if (Layout.isMobile(context)) {
+            return Column(
+              children: [
+                _pair(cards[0], cards[1], 0),
+                const SizedBox(height: 12),
+                _pair(cards[2], cards[3], 2),
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(width: 14),
+                Expanded(child: _card(cards[i], i)),
+              ],
+            ],
+          );
+        },
       );
-    },
-  );
 
   Widget _pair(Widget a, Widget b, int index) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(child: _card(a, index, 0)),
-      const SizedBox(width: 12),
-      Expanded(child: _card(b, index + 1, 0)),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _card(a, index)),
+          const SizedBox(width: 12),
+          Expanded(child: _card(b, index + 1)),
+        ],
+      );
 
-  Widget _card(Widget card, int index, double drop) => Padding(
-    padding: EdgeInsets.only(top: drop),
-    child: Reveal(
-      delay: Duration(milliseconds: 90 * index),
-      child: card,
-    ),
-  );
+  Widget _card(Widget card, int index) => Reveal(
+        delay: Duration(milliseconds: 65 * index),
+        rise: 0.025,
+        scaleFrom: 0.995,
+        duration: const Duration(milliseconds: 500),
+        child: card,
+      );
 }
 
-/// A quiet divider drawn under the cards, so the block closes itself.
 class ContactTail extends StatelessWidget {
   const ContactTail({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 1,
-    margin: const EdgeInsets.only(top: 44),
-    decoration: BoxDecoration(
-      gradient: LinearGradient(colors: [
-        context.palette.hairline,
-        context.palette.hairline.withValues(alpha: 0),
-      ]),
-    ),
-  );
+        height: 1,
+        margin: const EdgeInsets.only(top: 34),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              context.palette.hairline,
+              context.palette.hairline.withValues(alpha: 0),
+            ],
+          ),
+        ),
+      );
 }
