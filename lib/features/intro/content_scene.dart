@@ -11,17 +11,21 @@ class ContentScene extends StatelessWidget {
     required this.index,
     required this.progress,
     required this.size,
+    required this.reduceMotion,
   });
 
   final IntroSceneData scene;
   final int index;
   final double progress;
   final Size size;
+  final bool reduceMotion;
 
   @override
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
-    final phase = IntroPhase.fromProgress(progress);
+    final phase = reduceMotion
+        ? const IntroPhase(enter: 1, exit: 0)
+        : IntroPhase.fromProgress(progress);
     final isMachine = index == 3;
     final marbleLeft = index.isOdd;
     final direction = marbleLeft ? -1.0 : 1.0;
@@ -162,11 +166,7 @@ class ContentScene extends StatelessWidget {
     );
   }
 
-  Widget _copy(
-    bool mobile,
-    double width,
-    IntroPhase phase,
-  ) {
+  Widget _copy(bool mobile, double width, IntroPhase phase) {
     final alignment = mobile
         ? Alignment.bottomCenter
         : (index.isEven ? Alignment.centerLeft : Alignment.centerRight);
@@ -190,42 +190,49 @@ class ContentScene extends StatelessWidget {
             opacity: phase.opacity,
             child: SizedBox(
               width: width,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment:
-                    mobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    scene.tag,
-                    textAlign: mobile ? TextAlign.center : TextAlign.start,
-                    style: const TextStyle(
-                      color: introGold,
-                      fontFamily: 'Plex',
-                      fontSize: 11,
-                      letterSpacing: 4,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  _title(titleSize, mobile),
-                  const SizedBox(height: 14),
-                  Text(
-                    scene.description,
-                    textAlign: mobile ? TextAlign.center : TextAlign.start,
-                    style: AppText.body(descriptionSize, color: introText.withValues(alpha: .8)),
-                  ),
-                  if (scene.quote != null) ...[
-                    const SizedBox(height: 18),
-                    _quote(mobile),
-                  ],
-                ],
-              ),
+              child: _copyContent(mobile, titleSize, descriptionSize),
             ),
           ),
         ),
       ),
     );
   }
+
+
+  Widget _copyContent(bool mobile, double titleSize, double descriptionSize) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment:
+            mobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        children: [
+          Text(
+            scene.tag,
+            textAlign: mobile ? TextAlign.center : TextAlign.start,
+            style: const TextStyle(
+              color: introGold,
+              fontFamily: 'Plex',
+              fontSize: 11,
+              letterSpacing: 4,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 18),
+          _title(titleSize, mobile),
+          const SizedBox(height: 14),
+          Text(
+            scene.description,
+            textAlign: mobile ? TextAlign.center : TextAlign.start,
+            style: AppText.body(
+              descriptionSize,
+              color: introText.withValues(alpha: .8),
+            ),
+          ),
+          if (scene.quote != null) ...[
+            const SizedBox(height: 18),
+            _quote(mobile),
+          ],
+        ],
+      );
 
   Widget _title(double size, bool mobile) => RichText(
         textAlign: mobile ? TextAlign.center : TextAlign.start,
