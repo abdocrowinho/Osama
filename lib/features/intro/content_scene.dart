@@ -59,9 +59,11 @@ class ContentScene extends StatelessWidget {
     final sweep = clamp01((progress - .25) / .5);
     final titleSize = mobile ? 32.0 : 48.0;
     final descriptionSize = mobile ? 14.0 : 17.0;
-    final machineWidth = size.width * (mobile ? .86 : .48);
+    final machineWidth = size.width * (mobile ? .86 : .42);
     final machineHeight = size.height * (mobile ? .38 : .70);
-    final machineLeft = mobile ? (size.width - machineWidth) / 2 : size.width * .04;
+    final machineLeft = mobile
+        ? (size.width - machineWidth) / 2
+        : size.width * .28 - machineWidth / 2;
     final machineTop = mobile ? size.height * .035 : (size.height - machineHeight) / 2;
     final machineShift = reduceMotion ? 0.0 : (sweep - .5) * machineWidth * .3;
     final phaseShift = ((1 - phase.enter) + phase.exit) * size.width * 1.1;
