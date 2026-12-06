@@ -6,7 +6,7 @@ abstract final class AppText {
       TextStyle(
         fontFamily: 'Amiri',
         fontSize: size,
-        height: 1.3,
+        height: 1.22,
         color: color,
         fontWeight: FontWeight.w400,
       );
@@ -16,7 +16,7 @@ abstract final class AppText {
       TextStyle(
         fontFamily: 'Plex',
         fontSize: size,
-        height: 1.8,
+        height: 1.68,
         color: color,
         fontWeight: weight,
       );
@@ -25,7 +25,7 @@ abstract final class AppText {
       TextStyle(
         fontFamily: 'Ruqaa',
         fontSize: size,
-        height: 2.0,
+        height: 1.9,
         color: color,
         fontWeight: FontWeight.w400,
       );
