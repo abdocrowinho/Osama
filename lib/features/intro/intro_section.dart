@@ -30,6 +30,25 @@ class IntroSection extends StatelessWidget {
     return SizedBox(
       height: track,
       child: Stack(children: [
+        if (progress > .88)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 220,
+            child: Opacity(
+              opacity: clamp01((progress - .88) / .12),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [introBackground.withValues(alpha: 0), context.palette.background],
+                  ),
+                ),
+              ),
+            ),
+          ),
         Positioned(
           top: pinnedOffset,
           left: 0,
@@ -107,25 +126,6 @@ class _Stage extends StatelessWidget {
           height: 3,
           child: const ColoredBox(color: introGold),
         ),
-        if (progress > .88)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 220,
-            child: Opacity(
-              opacity: clamp01((progress - .88) / .12),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [introBackground.withValues(alpha: 0), context.palette.background],
-                  ),
-                ),
-              ),
-            ),
-          ),
       ]),
     );
   }
