@@ -6,11 +6,12 @@ enum SiteSection {
   works('أعمالنا'),
   process('طريقة العمل'),
   pricing('الأسعار'),
+  marbleCatalog('كتالوج الرخام'),
   contact('تواصل معنا');
 
   const SiteSection(this.title);
   final String title;
 
   /// Sections shown as links in the navigation bar.
-  static const navigation = [home, about, services, works, contact];
+  static const navigation = [home, about, services, works, marbleCatalog, contact];
 }
