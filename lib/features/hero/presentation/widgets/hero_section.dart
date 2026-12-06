@@ -1,15 +1,11 @@
-// Cinematic opening: full-bleed stone imagery with an editorial title lockup.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/action_button.dart';
-import 'package:osama_marble/core/widgets/loop_video.dart';
-import 'package:osama_marble/core/widgets/motion.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
@@ -19,176 +15,167 @@ import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dar
 class HeroSection extends StatelessWidget {
   const HeroSection({super.key});
 
-  static const _nightGrade = ColorFilter.matrix(<double>[
-    0.42, 0, 0, 0, 0,
-    0, 0.40, 0, 0, 0,
-    0, 0, 0.46, 0, 0,
-    0, 0, 0, 1, 0,
-  ]);
-
-  @override
-  Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height.clamp(680.0, 1040.0);
-    final dark = context.palette.isDark;
-    const video = LoopVideo(asset: Assets.heroVideo, poster: Assets.heroPoster);
-    return SizedBox(
-      height: height,
-      child: Stack(fit: StackFit.expand, children: [
-        SlowZoom(
-          child: dark
-              ? const ColorFiltered(colorFilter: _nightGrade, child: video)
-              : video,
-        ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.black.withValues(alpha: 0.26),
-                Colors.black.withValues(alpha: 0.10),
-                Colors.black.withValues(alpha: 0.76),
-              ],
-              stops: const [0, 0.34, 1],
-            ),
-          ),
-        ),
-        if (dark)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  context.palette.brass.withValues(alpha: 0.10),
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.20),
-                ],
-              ),
-            ),
-          ),
-        const Positioned.fill(child: LightSweep()),
-        Align(
-          alignment: AlignmentDirectional.bottomStart,
-          child: PageWidth(child: _HeroText(bottomPadding: height * 0.105)),
-        ),
-        PositionedDirectional(
-          end: Layout.horizontalPadding(context),
-          bottom: 38,
-          child: _VerticalIndex(color: AppColors.beige),
-        ),
-      ]),
-    );
-  }
-}
-
-class _HeroText extends StatelessWidget {
-  const _HeroText({required this.bottomPadding});
-  final double bottomPadding;
-
   @override
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomPadding),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return Container(
+      color: context.palette.background,
+      child: PageWidth(
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: mobile ? 98 : 112,
+            bottom: mobile ? 44 : 58,
+          ),
+          child: mobile
+              ? const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _HeroCopy(),
+                    SizedBox(height: 26),
+                    _HeroImage(),
+                  ],
+                )
+              : ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.sizeOf(context).height - 170,
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(flex: 11, child: _HeroCopy()),
+                      SizedBox(width: 52),
+                      Expanded(flex: 9, child: _HeroImage()),
+                    ],
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroCopy extends StatelessWidget {
+  const _HeroCopy();
+
+  @override
+  Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Reveal(child: _Signature()),
-          const SizedBox(height: 24),
-          MaskedReveal(
-            delay: const Duration(milliseconds: 150),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1050),
-              child: Text(
-                'الرخام…\nحين تصبح التفاصيل فنّاً',
-                style: AppText.display(
-                  mobile ? 43 : 86,
-                  color: AppColors.ivory,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Reveal(
-            delay: const Duration(milliseconds: 420),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 570),
-              child: Text(
-                'نختار الحجر بعناية، ونصنع منه مساحة تحمل طابعك وتعيش معك.',
-                style: AppText.body(
-                  mobile ? 15 : 18,
-                  color: AppColors.beige,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 30),
-          const Reveal(
-            delay: Duration(milliseconds: 650),
-            child: _HeroButtons(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Signature extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 42, height: 1, color: context.palette.brass),
-          const SizedBox(width: 14),
-          Text(
-            'أسامة غريب  /  أعمال الرخام',
-            style: AppText.label(color: AppColors.beige),
+          Reveal(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: context.palette.brass,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'خبرة في أعمال الرخام والتشطيب',
+                  style: AppText.label(color: context.palette.muted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+          Reveal(
+            delay: const Duration(milliseconds: 100),
+            child: Text(
+              'الرخام…\nحين تصبح التفاصيل فنّاً',
+              style: AppText.display(
+                Layout.isMobile(context) ? 38 : 52,
+                color: context.palette.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Reveal(
+            delay: const Duration(milliseconds: 180),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Text(
+                'نختار الحجر بعناية، وننفّذ كل تفصيلة لتعيش معك وتليق بمكانك.',
+                style: AppText.body(
+                  Layout.isMobile(context) ? 15 : 17,
+                  color: context.palette.textSecondary,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 26),
+          Reveal(
+            delay: const Duration(milliseconds: 260),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                ActionButton(
+                  label: 'شاهد أعمالنا',
+                  style: ActionButtonStyle.solidDark,
+                  onTap: () => context
+                      .read<ShellCubit>()
+                      .onIntent(const SectionRequested(SiteSection.works)),
+                ),
+                ActionButton(
+                  label: 'اطلب معاينة',
+                  style: ActionButtonStyle.outlineDark,
+                  onTap: () => context.read<ContactCubit>().onIntent(
+                      const ChannelPressed(ContactChannel.whatsapp)),
+                ),
+              ],
+            ),
           ),
         ],
       );
 }
 
-class _HeroButtons extends StatelessWidget {
-  const _HeroButtons();
+class _HeroImage extends StatelessWidget {
+  const _HeroImage();
 
   @override
-  Widget build(BuildContext context) => Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: [
-          ActionButton(
-            label: 'اكتشف أعمالنا',
-            style: ActionButtonStyle.solidLight,
-            onTap: () => context
-                .read<ShellCubit>()
-                .onIntent(const SectionRequested(SiteSection.works)),
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: AspectRatio(
+          aspectRatio: Layout.isMobile(context) ? 16 / 10 : 1.12,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(Assets.heroPoster, fit: BoxFit.cover),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.42),
+                    ],
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                start: 18,
+                bottom: 16,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.42),
+                    borderRadius: BorderRadius.circular(7),
+                  ),
+                  child: Text(
+                    'تفاصيل تصنع الفرق',
+                    style: AppText.label(color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
           ),
-          ActionButton(
-            label: 'اطلب معاينة',
-            style: ActionButtonStyle.outlineLight,
-            onTap: () => context
-                .read<ContactCubit>()
-                .onIntent(const ChannelPressed(ContactChannel.whatsapp)),
-          ),
-        ],
+        ),
       );
-  }
-
-class _VerticalIndex extends StatelessWidget {
-  const _VerticalIndex({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    if (Layout.isMobile(context)) return const SizedBox.shrink();
-    return RotatedBox(
-      quarterTurns: 1,
-      child: Text(
-        'EST. 1978     •     MARBLE CRAFT',
-        style: AppText.label(color: color),
-      ),
-    );
-  }
 }

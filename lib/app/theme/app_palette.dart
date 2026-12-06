@@ -1,4 +1,3 @@
-// The two palettes of the site: daylight stone and black galaxy marble.
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_colors.dart';
 
@@ -38,41 +37,39 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color glassBorder;
   final Color glassHighlight;
 
-  /// Warm ivory stone, charcoal panels, quiet brass.
   static const light = AppPalette(
     isDark: false,
     background: AppColors.ivory,
     surface: AppColors.paper,
     panel: AppColors.charcoal,
-    onPanel: AppColors.ivory,
+    onPanel: Color(0xFFF4F5F2),
     textPrimary: AppColors.ink,
-    textSecondary: Color(0xFF3A3733),
+    textSecondary: Color(0xFF4B5750),
     muted: AppColors.stone,
     soft: AppColors.beige,
     brass: AppColors.brass,
     hairline: AppColors.hairline,
     hairlineOnPanel: AppColors.hairlineLight,
-    glassFill: Color(0x8CFAF7F1),
-    glassBorder: Color(0x33FFFFFF),
-    glassHighlight: Color(0x99FFFFFF),
+    glassFill: Color(0xF5FFFFFF),
+    glassBorder: Color(0x1F202A25),
+    glassHighlight: Color(0x66FFFFFF),
   );
 
-  /// Black galaxy: near-black stone with gold in the veins.
   static const dark = AppPalette(
     isDark: true,
-    background: Color(0xFF07070A),
-    surface: Color(0xFF101014),
-    panel: Color(0xFF050507),
-    onPanel: Color(0xFFF0E9DC),
-    textPrimary: Color(0xFFF2ECE1),
-    textSecondary: Color(0xFFD5CEC1),
-    muted: Color(0xFF9A948A),
-    soft: Color(0xFFBDB2A0),
-    brass: Color(0xFFC9A96B),
+    background: Color(0xFF151B18),
+    surface: Color(0xFF1D2521),
+    panel: Color(0xFF0F1512),
+    onPanel: Color(0xFFF1F4F0),
+    textPrimary: Color(0xFFF1F4F0),
+    textSecondary: Color(0xFFD0D8D1),
+    muted: Color(0xFF9BA79E),
+    soft: Color(0xFFBAC6BC),
+    brass: Color(0xFFA6B5A8),
     hairline: Color(0x2EFFFFFF),
-    hairlineOnPanel: Color(0x2EFFFFFF),
-    glassFill: Color(0x14FFFFFF),
-    glassBorder: Color(0x24FFFFFF),
+    hairlineOnPanel: Color(0x26FFFFFF),
+    glassFill: Color(0xE61D2521),
+    glassBorder: Color(0x26FFFFFF),
     glassHighlight: Color(0x1AFFFFFF),
   );
 
@@ -135,7 +132,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
   }
 }
 
-/// Reads the palette from the theme, falling back to daylight stone.
 extension PaletteScope on BuildContext {
   AppPalette get palette =>
       Theme.of(this).extension<AppPalette>() ?? AppPalette.light;

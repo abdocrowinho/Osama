@@ -1,4 +1,3 @@
-// Portfolio: cinematic film frame followed by an asymmetric project gallery.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
@@ -17,10 +16,8 @@ class WorksSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: context.palette.background,
-        padding: EdgeInsets.symmetric(
-          vertical: Layout.sectionSpacing(context),
-        ),
+        color: context.palette.surface,
+        padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
         child: PageWidth(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,55 +29,36 @@ class WorksSection extends StatelessWidget {
                   title: 'حجرٌ يترك أثره في المكان',
                 ),
               ),
-              const SizedBox(height: 38),
-              const Reveal(child: _Showcase()),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'من تفاصيل الخامة إلى الصورة الأخيرة',
-                    style: AppText.label(color: context.palette.muted),
-                  ),
-                  Text(
-                    '01 — 06',
-                    style: AppText.label(color: context.palette.brass),
-                  ),
-                ],
+              const SizedBox(height: 26),
+              BlocBuilder<WorksCubit, WorksState>(
+                builder: (context, state) =>
+                    WorkCollage(items: state.works),
               ),
-              const SizedBox(height: 58),
-              const _Gallery(),
+              const SizedBox(height: 34),
+              Reveal(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'من تفاصيل الخامة إلى الصورة الأخيرة',
+                      style: AppText.label(color: context.palette.muted),
+                    ),
+                    const SizedBox(height: 14),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 920),
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: const LoopVideo(
+                          asset: Assets.showcaseVideo,
+                          poster: Assets.showcasePoster,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       );
-}
-
-class _Showcase extends StatelessWidget {
-  const _Showcase();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          border: Border.all(color: context.palette.brass.withValues(alpha: 0.55)),
-        ),
-        child: AspectRatio(
-          aspectRatio: Layout.isMobile(context) ? 4 / 3 : 16 / 8.5,
-          child: const LoopVideo(
-            asset: Assets.showcaseVideo,
-            poster: Assets.showcasePoster,
-          ),
-        ),
-      );
-}
-
-class _Gallery extends StatelessWidget {
-  const _Gallery();
-
-  @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<WorksCubit, WorksState>(builder: (context, state) {
-        return WorkCollage(items: state.works);
-      });
 }

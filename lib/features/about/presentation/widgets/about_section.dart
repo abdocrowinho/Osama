@@ -1,4 +1,3 @@
-// About: the craft, the years behind it, and the person behind the work.
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
@@ -30,22 +29,22 @@ class AboutSection extends StatelessWidget {
                 title: 'خبرة تعرف قيمة كل حجر',
               ),
             ),
-            const SizedBox(height: 42),
+            const SizedBox(height: 28),
             if (mobile)
               const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _AboutCopy(),
-                  SizedBox(height: 34),
+                  SizedBox(height: 24),
                   _AboutImage(),
                 ],
               )
             else
               const Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(flex: 6, child: _AboutCopy()),
-                  SizedBox(width: 74),
+                  SizedBox(width: 48),
                   Expanded(flex: 5, child: _AboutImage()),
                 ],
               ),
@@ -70,34 +69,34 @@ class _AboutCopy extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (var i = 0; i < _paragraphs.length; i++) ...[
-            if (i > 0) const SizedBox(height: 20),
+            if (i > 0) const SizedBox(height: 14),
             Reveal(
-              delay: Duration(milliseconds: 100 * i),
+              delay: Duration(milliseconds: 70 * i),
               child: Text(
                 _paragraphs[i],
                 style: AppText.body(
-                  Layout.isMobile(context) ? 16 : 19,
+                  Layout.isMobile(context) ? 15 : 17,
                   color: context.palette.textSecondary,
                 ),
               ),
             ),
           ],
-          const SizedBox(height: 38),
+          const SizedBox(height: 24),
           Reveal(
-            delay: const Duration(milliseconds: 300),
+            delay: const Duration(milliseconds: 220),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 AnimatedCount(
                   value: 46,
-                  style: AppText.display(72, color: context.palette.brass),
+                  style: AppText.display(58, color: context.palette.brass),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     'عاماً من الخبرة\nفي صناعة الرخام',
                     style: AppText.body(
-                      15,
+                      14,
                       color: context.palette.muted,
                       weight: FontWeight.w500,
                     ),
@@ -106,11 +105,15 @@ class _AboutCopy extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 34),
+          const SizedBox(height: 22),
           Reveal(
-            delay: const Duration(milliseconds: 400),
+            delay: const Duration(milliseconds: 280),
             child: Container(
-              padding: const EdgeInsetsDirectional.only(start: 18, top: 3, bottom: 3),
+              padding: const EdgeInsetsDirectional.only(
+                start: 14,
+                top: 2,
+                bottom: 2,
+              ),
               decoration: BoxDecoration(
                 border: BorderDirectional(
                   start: BorderSide(color: context.palette.brass, width: 2),
@@ -119,11 +122,11 @@ class _AboutCopy extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('رحلة إنجلترا', style: AppText.display(25)),
-                  const SizedBox(height: 7),
+                  Text('رحلة إنجلترا', style: AppText.display(22)),
+                  const SizedBox(height: 5),
                   Text(
                     Placeholders.englandTrip,
-                    style: AppText.body(14, color: context.palette.muted),
+                    style: AppText.body(13, color: context.palette.muted),
                   ),
                 ],
               ),
@@ -138,15 +141,10 @@ class _AboutImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Reveal(
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: context.palette.brass.withValues(alpha: 0.62),
-            ),
-          ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
           child: AspectRatio(
-            aspectRatio: 4 / 5,
+            aspectRatio: 1.24,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -154,22 +152,22 @@ class _AboutImage extends StatelessWidget {
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: Container(
-                    height: 110,
+                    height: 78,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
                           Colors.transparent,
-                          Colors.black.withValues(alpha: 0.42),
+                          Colors.black.withValues(alpha: 0.38),
                         ],
                       ),
                     ),
                   ),
                 ),
                 PositionedDirectional(
-                  start: 22,
-                  bottom: 20,
+                  start: 16,
+                  bottom: 14,
                   child: Text(
                     'حرفة • دقة • ثقة',
                     style: AppText.label(color: Colors.white),

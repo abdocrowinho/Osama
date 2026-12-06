@@ -1,5 +1,3 @@
-// A photo that only downloads when it is about to be seen. The card keeps its
-// shape from the first frame, so nothing jumps when the image arrives.
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -23,76 +21,25 @@ class _LazyPhotoState extends State<LazyPhoto> {
   }
 
   @override
-  Widget build(BuildContext context) => VisibilityDetector(
-    key: _key,
-    onVisibilityChanged: _onVisibility,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        ColoredBox(color: context.palette.surface),
-        if (_load)
-          Image.asset(
-            widget.asset,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
-              opacity: sync || frame != null ? 1 : 0,
-              duration: const Duration(milliseconds: 420),
-              curve: Curves.easeOut,
-              child: child,
-            ),
-          ),
-        IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: context.palette.brass.withValues(alpha: 0.42),
-                width: 1,
-              ),
-            ),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Container(
-                    width: 30,
-                    height: 2,
-                    color: context.palette.brass,
+  Widget build(BuildContext context) => ColoredBox(
+        color: context.palette.background,
+        child: VisibilityDetector(
+          key: _key,
+          onVisibilityChanged: _onVisibility,
+          child: _load
+              ? Image.asset(
+                  widget.asset,
+                  fit: BoxFit.cover,
+                  gaplessPlayback: true,
+                  errorBuilder: (_, __, ___) => const SizedBox.expand(),
+                  frameBuilder: (context, child, frame, sync) =>
+                      AnimatedOpacity(
+                    opacity: sync || frame != null ? 1 : 0,
+                    duration: const Duration(milliseconds: 220),
+                    child: child,
                   ),
-                ),
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Container(
-                    width: 2,
-                    height: 30,
-                    color: context.palette.brass,
-                  ),
-                ),
-                Positioned(
-                  right: 10,
-                  bottom: 10,
-                  child: Container(
-                    width: 30,
-                    height: 2,
-                    color: context.palette.brass,
-                  ),
-                ),
-                Positioned(
-                  right: 10,
-                  bottom: 10,
-                  child: Container(
-                    width: 2,
-                    height: 30,
-                    color: context.palette.brass,
-                  ),
-                ),
-              ],
-            ),
-          ),
+                )
+              : const SizedBox.expand(),
         ),
-      ],
-    ),
-  );
+      );
 }

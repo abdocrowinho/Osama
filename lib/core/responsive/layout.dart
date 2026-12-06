@@ -1,24 +1,26 @@
-// Shared editorial grid and responsive rhythm.
 import 'package:flutter/widgets.dart';
 
 abstract final class Layout {
   static const double mobileBreakpoint = 860;
-  static const double maxContentWidth = 1380;
+  static const double maxContentWidth = 1240;
 
   static bool isMobile(BuildContext context) =>
       MediaQuery.sizeOf(context).width < mobileBreakpoint;
 
-  static double horizontalPadding(BuildContext context) =>
-      isMobile(context) ? 22 : 72;
+  static double horizontalPadding(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width < 560) return 20;
+    if (width < mobileBreakpoint) return 32;
+    return 56;
+  }
 
   static double sectionSpacing(BuildContext context) =>
-      isMobile(context) ? 76 : 116;
+      isMobile(context) ? 58 : 82;
 
   static bool reduceMotion(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context);
 }
 
-/// Centers content and caps its width on very large screens.
 class PageWidth extends StatelessWidget {
   const PageWidth({super.key, required this.child});
 

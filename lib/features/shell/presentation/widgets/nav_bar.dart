@@ -1,9 +1,5 @@
-// Refined fixed masthead: transparent over the hero, warm glass on scroll.
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
@@ -18,54 +14,40 @@ class NavBar extends StatelessWidget {
   const NavBar({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<ShellCubit, ShellState>(
-      builder: (context, state) {
-        final solid = state.isScrolled || state.isMenuOpen;
-        final color = solid ? context.palette.textPrimary : AppColors.ivory;
-        final bar = AnimatedContainer(
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeOutCubic,
-          height: 84,
-          decoration: BoxDecoration(
-            color: solid
-                ? (context.palette.isDark
-                    ? const Color(0xE6090A0A)
-                    : const Color(0xF5FAF9F5))
-                : Colors.transparent,
-            border: Border(
-              bottom: BorderSide(
-                color: solid ? context.palette.glassBorder : Colors.transparent,
+  Widget build(BuildContext context) =>
+      BlocBuilder<ShellCubit, ShellState>(
+        builder: (context, state) {
+          final color = context.palette.textPrimary;
+          return Container(
+            height: 72,
+            decoration: BoxDecoration(
+              color: context.palette.surface,
+              border: Border(
+                bottom: BorderSide(color: context.palette.hairline),
               ),
             ),
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: Layout.horizontalPadding(context),
-          ),
-          child: Row(
-            children: [
-              _Logo(color: color),
-              const Spacer(),
-              if (Layout.isMobile(context))
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  ThemeToggle(onDark: !solid),
-                  _MenuButton(color: color, open: state.isMenuOpen),
-                ])
-              else
-                _Links(color: color, solid: solid),
-            ],
-          ),
-        );
-        if (!solid) return bar;
-        return ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: bar,
-          ),
-        );
-      },
-    );
-  }
+            padding: EdgeInsets.symmetric(
+              horizontal: Layout.horizontalPadding(context),
+            ),
+            child: Row(
+              children: [
+                _Logo(color: color),
+                const Spacer(),
+                if (Layout.isMobile(context))
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const ThemeToggle(onDark: false),
+                      _MenuButton(color: color, open: state.isMenuOpen),
+                    ],
+                  )
+                else
+                  _Links(color: color),
+              ],
+            ),
+          );
+        },
+      );
 }
 
 class _Logo extends StatelessWidget {
@@ -74,24 +56,30 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => context.read<ShellCubit>().onIntent(
-          const SectionRequested(SiteSection.home),
-        ),
+        onTap: () => context
+            .read<ShellCubit>()
+            .onIntent(const SectionRequested(SiteSection.home)),
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 26, height: 1, color: context.palette.brass),
-            const SizedBox(width: 12),
-            Text('أسامة غريب', style: AppText.display(29, color: color)),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 20,
+                height: 2,
+                color: context.palette.brass,
+              ),
+              const SizedBox(width: 10),
+              Text('أسامة غريب', style: AppText.display(25, color: color)),
+            ],
+          ),
         ),
       );
 }
 
 class _Links extends StatelessWidget {
-  const _Links({required this.color, required this.solid});
+  const _Links({required this.color});
   final Color color;
-  final bool solid;
 
   @override
   Widget build(BuildContext context) {
@@ -101,21 +89,19 @@ class _Links extends StatelessWidget {
       children: [
         for (final section in SiteSection.navigation)
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 27),
+            padding: const EdgeInsetsDirectional.only(start: 22),
             child: _NavLink(
               label: section.title,
               color: color,
               onTap: () => cubit.onIntent(SectionRequested(section)),
             ),
           ),
-        const SizedBox(width: 18),
-        ThemeToggle(onDark: !solid),
-        const SizedBox(width: 18),
+        const SizedBox(width: 14),
+        const ThemeToggle(onDark: false),
+        const SizedBox(width: 12),
         ActionButton(
           label: 'اطلب معاينة',
-          style: solid
-              ? ActionButtonStyle.outlineDark
-              : ActionButtonStyle.outlineLight,
+          style: ActionButtonStyle.outlineDark,
           onTap: () =>
               cubit.onIntent(const SectionRequested(SiteSection.contact)),
         ),
@@ -130,6 +116,7 @@ class _NavLink extends StatefulWidget {
     required this.color,
     required this.onTap,
   });
+
   final String label;
   final Color color;
   final VoidCallback onTap;
@@ -150,32 +137,14 @@ class _NavLinkState extends State<_NavLink> {
           onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    widget.label,
-                    textAlign: TextAlign.center,
-                    style: AppText.body(14, color: widget.color),
-                  ),
-                  const SizedBox(height: 7),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: _hovered ? 1 : 0),
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, child) => Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: FractionallySizedBox(
-                        widthFactor: value,
-                        child: child,
-                      ),
-                    ),
-                    child: Container(height: 1, color: context.palette.brass),
-                  ),
-                ],
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 150),
+              style: AppText.body(
+                13,
+                color: _hovered ? context.palette.brass : widget.color,
+                weight: _hovered ? FontWeight.w500 : FontWeight.w400,
               ),
+              child: Text(widget.label),
             ),
           ),
         ),
@@ -195,7 +164,7 @@ class _MenuButton extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           child: Text(
             open ? 'إغلاق' : 'القائمة',
-            style: AppText.body(15, color: color, weight: FontWeight.w500),
+            style: AppText.body(14, color: color, weight: FontWeight.w500),
           ),
         ),
       );

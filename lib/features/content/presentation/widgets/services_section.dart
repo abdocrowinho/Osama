@@ -1,5 +1,3 @@
-// Services as a typographic list. On wide screens a photo follows the row
-// under the pointer; on phones each row carries its own photo.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
@@ -27,7 +25,7 @@ class _ServicesSectionState extends State<ServicesSection> {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return Container(
-      color: context.palette.surface,
+      color: context.palette.background,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: BlocBuilder<ContentCubit, ContentState>(
@@ -38,6 +36,7 @@ class _ServicesSectionState extends State<ServicesSection> {
               showPhotos: mobile,
               onHover: (i) => setState(() => _hovered = i),
             );
+
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -48,21 +47,27 @@ class _ServicesSectionState extends State<ServicesSection> {
                     title: 'من الحجر إلى التسليم',
                   ),
                 ),
-                const SizedBox(height: 52),
+                const SizedBox(height: 28),
                 if (mobile || items.isEmpty)
                   list
                 else
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Expanded(flex: 6, child: list),
-                    const SizedBox(width: 64),
-                    Expanded(
-                      flex: 4,
-                      child: _Preview(item: items[_hovered % items.length]),
-                    ),
-                  ]),
-                const SizedBox(height: 44),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(flex: 6, child: list),
+                      const SizedBox(width: 36),
+                      Expanded(
+                        flex: 4,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxHeight: 310),
+                          child: _Preview(item: items[_hovered % items.length]),
+                        ),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 30),
                 Reveal(
-                  delay: const Duration(milliseconds: 200),
+                  delay: const Duration(milliseconds: 160),
                   child: _ScopeStrip(items: state.content.scope),
                 ),
               ],
@@ -80,15 +85,18 @@ class _Preview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AspectRatio(
-        aspectRatio: 4 / 5,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 600),
-          child: Image.asset(
-            Assets.work(item.photoNumber),
-            key: ValueKey(item.photoNumber),
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
+        aspectRatio: 1.18,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            child: Image.asset(
+              Assets.work(item.photoNumber),
+              key: ValueKey(item.photoNumber),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            ),
           ),
         ),
       );
@@ -109,7 +117,7 @@ class _ServiceList extends StatelessWidget {
   Widget build(BuildContext context) => Column(children: [
         for (var i = 0; i < items.length; i++)
           Reveal(
-            delay: Duration(milliseconds: 80 * i),
+            delay: Duration(milliseconds: 50 * i),
             child: _ServiceRow(
               index: i,
               item: items[i],
@@ -138,46 +146,45 @@ class _ServiceRow extends StatelessWidget {
         onEnter: (_) => onHover(index),
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 26),
+          padding: const EdgeInsets.symmetric(vertical: 15),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: context.palette.hairline)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
+              SizedBox(
+                width: 34,
+                child: Text(
+                  arabicNumber(index + 1),
+                  style: AppText.label(color: context.palette.brass),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                  item.title,
+                  style: AppText.display(
+                    Layout.isMobile(context) ? 23 : 29,
+                    color: context.palette.textPrimary,
+                  ),
+                ),
+              ),
               if (showPhoto) ...[
-                AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: Image.asset(Assets.work(item.photoNumber),
-                      fit: BoxFit.cover, width: double.infinity),
+                const SizedBox(width: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 76,
+                    height: 62,
+                    child: Image.asset(
+                      Assets.work(item.photoNumber),
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 16),
               ],
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(
-                  width: 56,
-                  child: Text(arabicNumber(index + 1),
-                      style: AppText.label(color: context.palette.brass)),
-                ),
-                Expanded(child: _ServiceText(item: item)),
-              ]),
             ],
           ),
         ),
-      );
-}
-
-class _ServiceText extends StatelessWidget {
-  const _ServiceText({required this.item});
-  final ServiceItem item;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(item.title,
-              style: AppText.display(Layout.isMobile(context) ? 28 : 38)),
-        ],
       );
 }
 
@@ -191,20 +198,24 @@ class _ScopeStrip extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 36),
+      padding: const EdgeInsets.only(top: 24),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: context.palette.hairline)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('نعمل في كل عناصر المكان',
-              style: AppText.label(color: context.palette.brass)),
-          const SizedBox(height: 18),
+          Text(
+            'نعمل في كل عناصر المكان',
+            style: AppText.label(color: context.palette.muted),
+          ),
+          const SizedBox(height: 14),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [for (final item in items) _ScopeChip(label: item)],
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in items) _ScopeChip(label: item),
+            ],
           ),
         ],
       ),
@@ -219,11 +230,15 @@ class _ScopeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: context.palette.background,
+          color: context.palette.surface,
+          borderRadius: BorderRadius.circular(7),
           border: Border.all(color: context.palette.hairline),
         ),
-        child: Text(label, style: AppText.body(15)),
+        child: Text(
+          label,
+          style: AppText.body(13, color: context.palette.textSecondary),
+        ),
       );
 }
