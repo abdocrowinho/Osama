@@ -52,70 +52,14 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
   @override
   Widget build(BuildContext context) {
     final visible = widget.reduceMotion || _revealed;
-    final rotation = widget.rotation / 360;
-    final hover = widget.hovered && !widget.reduceMotion;
-    final card = MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => widget.onHover(true),
-      onExit: (_) => widget.onHover(false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: hover ? 1.35 : 1,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
-          child: AnimatedRotation(
-            turns: hover ? 0 : rotation,
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOutCubic,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF3EFE8),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0x73000000),
-                    blurRadius: hover ? 30 : 14,
-                    offset: Offset(0, hover ? 18 : 6),
-                  ),
-                ],
-              ),
-              padding: const EdgeInsets.fromLTRB(7, 7, 7, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    height: widget.imageHeight,
-                    child: LazyPhoto(asset: Assets.work(widget.item.number)),
-                  ),
-                  const SizedBox(height: 6),
-                  SizedBox(
-                    width: double.infinity,
-                    child: Text(
-                      widget.item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF1B1A18),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
     return VisibilityDetector(
       key: _visibilityKey,
       onVisibilityChanged: _reveal,
-      child: AnimatedOpacity(
+      child: _entrance(visible, _polaroid(widget.hovered && !widget.reduceMotion)),
+    );
+  }
+
+  Widget _entrance(bool visible, Widget child) => AnimatedOpacity(
         opacity: visible ? 1 : 0,
         duration: const Duration(milliseconds: 350),
         child: AnimatedSlide(
@@ -128,12 +72,72 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
             turns: visible ? 0 : 10 / 360,
             duration: const Duration(milliseconds: 700),
             curve: Curves.easeOutCubic,
-            child: _Pin(color: widget.pinColor, child: card),
+            child: _Pin(color: widget.pinColor, child: child),
           ),
         ),
-      ),
-    );
-  }
+      );
+
+  Widget _polaroid(bool hover) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => widget.onHover(true),
+        onExit: (_) => widget.onHover(false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: hover ? 1.35 : 1,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+            child: AnimatedRotation(
+              turns: hover ? 0 : widget.rotation / 360,
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              child: _cardSurface(hover),
+            ),
+          ),
+        ),
+      );
+
+  Widget _cardSurface(bool hover) => AnimatedContainer(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3EFE8),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x73000000),
+              blurRadius: hover ? 30 : 14,
+              offset: Offset(0, hover ? 18 : 6),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.fromLTRB(7, 7, 7, 24),
+        child: _photoDetails(),
+      );
+
+  Widget _photoDetails() => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            height: widget.imageHeight,
+            child: LazyPhoto(asset: Assets.work(widget.item.number)),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: double.infinity,
+            child: Text(
+              widget.item.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF1B1A18),
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      );
 }
 
 class _Pin extends StatelessWidget {
