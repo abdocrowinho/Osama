@@ -5,6 +5,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'about_cards.dart';
 import 'england_flag.dart';
 import 'england_route_painter.dart';
+import 'experience_count.dart';
 
 class EnglandJourney extends StatefulWidget {
   const EnglandJourney({
@@ -83,7 +84,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
         children: [
           GalalaAboutCard(paragraph: widget.galalaParagraph),
           const SizedBox(height: 14),
-          _ExperienceCount(),
+          ExperienceCount(),
           const SizedBox(height: 2),
           SizedBox(
             height: 100,
