@@ -48,7 +48,8 @@ WorksLayoutResult desktopWorksLayout({
   }
   final columns = _desktopColumns(count, windowWidth, windowHeight, cardWidth);
   final rows = (count / columns).ceil();
-  final worldHeight = math.max(windowHeight * 1.25, rows * cardHeight * 1.5);
+  final worldHeight =
+      math.max(windowHeight * 1.25, rows * cardHeight * 1.5).toDouble();
   final centers = _desktopCenters(
     count, columns, windowWidth, worldHeight, cardWidth, cardHeight,
   );
@@ -84,8 +85,9 @@ int _desktopColumns(
   double cardWidth,
 ) {
   final shapeColumns = (math.sqrt(count * width / height)).ceil();
-  final maxColumns = math.max(2, (width / (cardWidth * 1.3)).floor());
-  return math.min(shapeColumns, maxColumns);
+  final maxColumns =
+      math.max(2, (width / (cardWidth * 1.3)).floor()).toInt();
+  return math.min(shapeColumns, maxColumns).toInt();
 }
 
 List<WorkPoint> _desktopCenters(
@@ -167,7 +169,7 @@ double ease(double value) {
   final t = clamp01(value);
   return t < .5
       ? 4 * t * t * t
-      : 1 - math.pow(-2 * t + 2, 3) / 2;
+      : (1 - math.pow(-2 * t + 2, 3) / 2).toDouble();
 }
 
 double lerp(double a, double b, double t) => a + (b - a) * t;
