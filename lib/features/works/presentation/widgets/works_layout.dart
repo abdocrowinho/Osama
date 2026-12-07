@@ -147,7 +147,7 @@ WorksLayoutResult mobileStaticWorksLayout({
   final centers = List.generate(
     count,
     (index) => WorkPoint(
-      index.isOdd ? windowWidth * .7 : windowWidth * .3,
+      index.isOdd ? windowWidth * .69 : windowWidth * .31,
       cardHeight * .72 + index * cardHeight * 1.35,
     ),
   );
