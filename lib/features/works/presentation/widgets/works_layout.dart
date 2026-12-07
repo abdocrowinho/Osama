@@ -31,7 +31,7 @@ const workRotations = <double>[
 double _frac(double value) => value - value.truncateToDouble();
 
 double _signedHash(int index, double frequency, double multiplier) =>
-    _frac(math.sin(index * frequency) * multiplier) * 2 - 1;
+    _frac(math.sin(index * frequency) * multiplier);
 
 double workRotation(int index, {required bool mobile}) =>
     mobile ? (index.isEven ? -5 : 5) : workRotations[index % workRotations.length];
@@ -121,3 +121,28 @@ double ease(double value) {
 }
 
 double lerp(double a, double b, double t) => a + (b - a) * t;
+
+WorksLayoutResult mobileStaticWorksLayout({
+  required int count,
+  required double windowWidth,
+}) {
+  final cardWidth = windowWidth * .56;
+  final cardHeight = (cardWidth - 12) / 1.18 + 28;
+  final centers = <WorkPoint>[];
+  final rotations = <double>[];
+  for (var index = 0; index < count; index++) {
+    centers.add(WorkPoint(
+      index.isOdd ? windowWidth * .7 : windowWidth * .3,
+      cardHeight * .72 + index * cardHeight * 1.35,
+    ));
+    rotations.add(workRotation(index, mobile: true));
+  }
+  return WorksLayoutResult(
+    worldWidth: windowWidth,
+    worldHeight: count == 0 ? 0 : cardHeight * (count * 1.35 + .25),
+    cardWidth: cardWidth,
+    cardHeight: cardHeight,
+    centers: centers,
+    rotations: rotations,
+  );
+}
