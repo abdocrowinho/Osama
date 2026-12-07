@@ -16,11 +16,13 @@ double ease(double t) {
 }
 
 class IntroPose {
-  const IntroPose({required this.topOffset, required this.underOffset, required this.scale, required this.shade, required this.rotateX, required this.rotateY, required this.shadowOffset});
+  const IntroPose({required this.topOffset, required this.underOffset, required this.scale, required this.shade, required this.rotateX, required this.rotateY, required this.shadowOffset, required this.bgOffsetTop, required this.bgOffsetUnder});
   final Offset topOffset;
   final Offset underOffset;
   final double scale, shade, rotateX, rotateY;
   final Offset shadowOffset;
+  final Offset bgOffsetTop;
+  final Offset bgOffsetUnder;
 }
 
 IntroPose introPose({required int incoming, required double progress, required Size size, required bool forward}) {
@@ -34,5 +36,7 @@ IntroPose introPose({required int incoming, required double progress, required S
     rotateX: d.dy * (1 - p) * 6 * math.pi / 180,
     rotateY: -d.dx * (1 - p) * 7 * math.pi / 180,
     shadowOffset: Offset(-d.dx * 40, -d.dy * 40),
+    bgOffsetTop: Offset(-d.dx * (1 - p) * size.width * .20, -d.dy * (1 - p) * size.height * .20),
+    bgOffsetUnder: Offset(d.dx * p * size.width * .10, d.dy * p * size.height * .10),
   );
 }
