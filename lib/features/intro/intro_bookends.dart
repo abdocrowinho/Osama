@@ -28,7 +28,7 @@ class IntroBookends {
   }) => Stack(children: [
     for (var i = 0; i < _openingImages.length; i++)
       _openingMarble(i, size, cacheWidth, exit, reduceMotion),
-    _openingTitle(size, cacheWidth, exit, reduceMotion),
+    _openingTitle(size, exit, reduceMotion),
   ]);
 
   static Widget _openingMarble(
@@ -80,7 +80,6 @@ class IntroBookends {
 
   static Widget _openingTitle(
     Size size,
-    int cacheWidth,
     ValueListenable<double> exit,
     bool reduceMotion,
   ) {
