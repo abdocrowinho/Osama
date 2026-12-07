@@ -170,8 +170,10 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   Widget build(BuildContext context) => BlocProvider.value(
     value: _cubit,
     child: BlocBuilder<IntroCubit, IntroState>(
-      builder: (context, state) => Offstage(
-        offstage: state.phase == IntroPhase.released,
+      builder: (context, state) => TickerMode(
+        enabled: state.phase != IntroPhase.released,
+        child: Offstage(
+          offstage: state.phase == IntroPhase.released,
         child: Focus(
           focusNode: _focus,
           autofocus: true,
@@ -203,6 +205,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
               ),
             ),
           ),
+        ),
         ),
         ),
       ),
