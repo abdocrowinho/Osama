@@ -67,10 +67,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     _configureDurations(Layout.reduceMotion(context), false);
     _cubit.onIntent(const IntroReenterHome());
     widget.onReentered?.call();
-    _release.reverse(from: 1).then((_) {
-      widget.onReleased?.call(false);
-      _reenterAnimation = false;
-    });
+    widget.onReleased?.call(false);
+    _release.reverse(from: 1).then((_) => _reenterAnimation = false);
   }
 
   void reenterLast() {
@@ -78,6 +76,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     _reenterAnimation = true;
     _configureDurations(Layout.reduceMotion(context), false);
     _cubit.onIntent(const IntroReenter(0));
+    widget.onReleased?.call(false);
     _release.reverse(from: 1);
   }
 
@@ -98,7 +97,6 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       _releaseAnimation = false;
     } else if (status == AnimationStatus.dismissed && _reenterAnimation) {
       if (_cubit.state.reentering) _cubit.onIntent(const IntroAnimationFinished());
-      widget.onReleased?.call(false);
       _reenterAnimation = false;
       _releaseAnimation = false;
     }
@@ -138,11 +136,11 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       case LogicalKeyboardKey.arrowDown:
       case LogicalKeyboardKey.pageDown:
       case LogicalKeyboardKey.space:
-        _step(true);
+        if (_inputGate.consume(7, busy: _cubit.state.busy || isReleased)) _step(true);
         return KeyEventResult.handled;
       case LogicalKeyboardKey.arrowUp:
       case LogicalKeyboardKey.pageUp:
-        _step(false);
+        if (_inputGate.consume(-7, busy: _cubit.state.busy || isReleased)) _step(false);
         return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
@@ -192,15 +190,20 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
                 child: Stack(fit: StackFit.expand, children: [
                   AnimatedBuilder(
                     animation: _release,
-                    builder: (context, child) => Layout.reduceMotion(context)
-                        ? Opacity(opacity: 1 - _release.value, child: child)
-                        : Transform.translate(
-                            offset: Offset(0, -MediaQuery.sizeOf(context).height * _release.value),
-                            child: child,
-                          ),
-                    child: _buildSlides(context, state, Layout.reduceMotion(context)),
+                    builder: (context, child) {
+                      final progress = const Cubic(.76, 0, .24, 1).transform(_release.value);
+                      return Layout.reduceMotion(context)
+                          ? Opacity(opacity: 1 - progress, child: child)
+                          : Transform.translate(
+                              offset: Offset(0, -MediaQuery.sizeOf(context).height * progress),
+                              child: child,
+                            );
+                    },
+                    child: Stack(fit: StackFit.expand, children: [
+                      _buildSlides(context, state, Layout.reduceMotion(context)),
+                      IntroIndicators(index: state.index, target: state.target, busy: state.busy, size: MediaQuery.sizeOf(context)),
+                    ]),
                   ),
-                  IntroIndicators(index: state.index, target: state.target, busy: state.busy, size: MediaQuery.sizeOf(context)),
                 ]),
               ),
             ),
