@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
-import 'package:osama_marble/features/intro/intro_slide.dart';
 import 'package:osama_marble/features/intro/presentation/state/intro_state.dart';
 
 Widget composeIntroSlides({
