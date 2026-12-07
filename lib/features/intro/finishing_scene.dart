@@ -6,13 +6,13 @@ import 'package:osama_marble/features/intro/intro_staggered_copy.dart';
 import 'package:osama_marble/features/intro/intro_idle_motion.dart';
 
 class FinishingScene extends StatelessWidget {
-  const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion, this.parallax = Offset.zero, this.live = true});
+  const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion, this.live = true, this.visible = true});
   final IntroSceneData scene;
   final Size size;
   final double progress;
   final bool reduceMotion;
-  final Offset parallax;
   final bool live;
+  final bool visible;
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +24,14 @@ class FinishingScene extends StatelessWidget {
     final sweep = clamp01((progress - .25) / .5);
     final drift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
     final machine = Transform.translate(
-      offset: Offset(drift + parallax.dx, parallax.dy),
+      offset: Offset(drift, 0),
       child: Transform.rotate(
-        angle: (reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180) + ((parallax.dx / size.width + parallax.dy / size.height) * 9 * mathPiOver180),
+        angle: reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180,
         child: IntroIdleMotion(
           machine: true,
           width: width,
           enabled: !reduceMotion,
-          child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height),
+          child: RepaintBoundary(child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
         ),
       ),
     );
@@ -43,11 +43,9 @@ class FinishingScene extends StatelessWidget {
           alignment: mobile ? Alignment.center : Alignment.centerRight,
           child: Padding(
             padding: EdgeInsetsDirectional.only(end: mobile ? size.width * .07 : size.width * .06),
-            child: SizedBox(
+            child: RepaintBoundary(child: SizedBox(
               width: mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble(),
-              child: Transform.translate(
-            offset: Offset(parallax.dx * .5, parallax.dy * .5),
-            child: IntroStaggeredCopy(live: live, reduceMotion: reduceMotion, children: [
+              child: IntroStaggeredCopy(live: live, visible: visible, reduceMotion: reduceMotion, children: [
                   Padding(padding: const EdgeInsets.only(bottom: 18), child: const Text('FINISHING', style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4))),
                   Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(scene.title, style: AppText.display(mobile ? 38 : 84, color: introText), textDirection: TextDirection.rtl)),
                   Padding(padding: const EdgeInsets.only(bottom: 22), child: Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start, style: AppText.body(mobile ? 15 : 22, color: introText.withValues(alpha: .8)))),
@@ -58,7 +56,7 @@ class FinishingScene extends StatelessWidget {
                       child: Text(scene.quote!, style: AppText.display(mobile ? 16 : 22, color: introGold)),
                     ),
               ]),
-              ),
+            )),
             ),
           ),
         ),
