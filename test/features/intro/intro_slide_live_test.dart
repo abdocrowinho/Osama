@@ -63,6 +63,14 @@ void main() {
       expect(opacity(tester), 1);
     });
 
+    testWidgets('copy does not fade back when covered mid-stagger', (tester) async {
+      await tester.pumpWidget(app(live: true, visible: true));
+      await tester.pump(const Duration(milliseconds: 240));
+      await tester.pumpWidget(app(live: false, visible: true));
+      await tester.pump();
+      expect(opacity(tester), 1);
+    });
+
     testWidgets('copy resets only after hidden and replays when visible again', (tester) async {
       await tester.pumpWidget(app(live: true, visible: true));
       await tester.pump(const Duration(milliseconds: 950));
