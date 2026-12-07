@@ -24,7 +24,6 @@ class IntroBookends {
     required double exit,
     required bool reduceMotion,
   }) {
-    final x = easeInOutCubic(clamp01(progress / .9));
     final spread = easeInOutCubic(clamp01(exit));
     return Stack(children: [
       for (var i = 0; i < _openingImages.length; i++)
