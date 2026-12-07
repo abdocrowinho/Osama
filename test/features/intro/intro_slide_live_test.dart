@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:osama_marble/features/intro/intro_slide_live.dart';
+import 'package:osama_marble/features/intro/intro_staggered_copy.dart';
+import 'package:osama_marble/features/intro/presentation/state/intro_state.dart';
+
+void main() {
+  group('slide live state', () {
+    test('forward slide becomes live after its reveal threshold', () {
+      const state = IntroState(index: 0, from: 0, target: 1, phase: IntroPhase.animating);
+      expect(isSlideLive(index: 1, state: state, progress: .55), isFalse);
+      expect(isSlideLive(index: 1, state: state, progress: .56), isTrue);
+      expect(isSlideLive(index: 0, state: state, progress: .44), isTrue);
+      expect(isSlideLive(index: 0, state: state, progress: .46), isFalse);
+    });
+
+    test('reverse slide becomes live as progress moves below .45', () {
+      const state = IntroState(index: 1, from: 1, target: 0, phase: IntroPhase.animating);
+      expect(isSlideLive(index: 0, state: state, progress: .45), isFalse);
+      expect(isSlideLive(index: 0, state: state, progress: .44), isTrue);
+      expect(isSlideLive(index: 1, state: state, progress: .56), isTrue);
+      expect(isSlideLive(index: 1, state: state, progress: .54), isFalse);
+    });
+
+    test('idle and released current slides remain live', () {
+      const idle = IntroState(index: 4);
+      const released = IntroState(index: 7, phase: IntroPhase.released);
+      expect(isSlideLive(index: 4, state: idle, progress: 0), isTrue);
+      expect(isSlideLive(index: 7, state: released, progress: 0), isTrue);
+      expect(isSlideLive(index: 3, state: idle, progress: 1), isFalse);
+    });
+  });
+
+  group('staggered copy visibility', () {
+    const opacityKey = ValueKey('intro-copy-opacity-0');
+
+    Widget app({required bool live, required bool visible}) => MaterialApp(
+      home: Scaffold(
+        body: IntroStaggeredCopy(
+          key: const ValueKey('copy'),
+          live: live,
+          visible: visible,
+          children: const [Text('Slide copy')],
+        ),
+      ),
+    );
+
+    double opacity(WidgetTester tester) =>
+        tester.widget<Opacity>(find.byKey(opacityKey)).opacity;
+
+    testWidgets('copy stays visible after a completed forward or reverse transition', (tester) async {
+      await tester.pumpWidget(app(live: true, visible: true));
+      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump();
+      expect(opacity(tester), 1);
+
+      await tester.pumpWidget(app(live: false, visible: true));
+      await tester.pump();
+      expect(opacity(tester), 1);
+
+      await tester.pumpWidget(app(live: true, visible: true));
+      await tester.pump();
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('copy resets only after hidden and replays when visible again', (tester) async {
+      await tester.pumpWidget(app(live: true, visible: true));
+      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump();
+      expect(opacity(tester), 1);
+
+      await tester.pumpWidget(app(live: false, visible: false));
+      await tester.pump();
+      await tester.pumpWidget(app(live: true, visible: true));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump();
+      expect(opacity(tester), 1);
+    });
+
+    testWidgets('release and reenter keep the current visible copy mounted', (tester) async {
+      await tester.pumpWidget(app(live: true, visible: true));
+      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump();
+      await tester.pumpWidget(app(live: true, visible: true));
+      await tester.pump();
+      expect(opacity(tester), 1);
+    });
+  });
+}
