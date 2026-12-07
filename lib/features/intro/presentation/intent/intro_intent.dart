@@ -5,3 +5,5 @@ class IntroAnimationFinished extends IntroIntent { const IntroAnimationFinished(
 class IntroReleaseFinished extends IntroIntent { const IntroReleaseFinished(); }
 class IntroReenter extends IntroIntent { const IntroReenter(this.offset); final double offset; }
 class IntroReenterHome extends IntroIntent { const IntroReenterHome(); }
+
+class IntroForceReleased extends IntroIntent { const IntroForceReleased(); }
