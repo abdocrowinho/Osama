@@ -3,8 +3,7 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
-import 'package:osama_marble/features/works/presentation/widgets/works_camera.dart';
-import 'package:osama_marble/features/works/presentation/widgets/works_heading.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_stage_frame.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_world.dart';
 
@@ -193,14 +192,14 @@ class _WorksStageState extends State<WorksStage> {
           children: [
             ValueListenableBuilder<double>(
               valueListenable: _pinnedTop,
-              child: _stageFrame(
-                context,
-                viewport,
-                mobile,
-                windowTop,
-                windowHeight,
-                layout,
-                world,
+              child: WorksStageFrame(
+                viewport: viewport,
+                mobile: mobile,
+                windowTop: windowTop,
+                windowHeight: windowHeight,
+                layout: layout,
+                world: world,
+                progress: _progress,
               ),
               builder: (context, top, child) => Positioned(
                 top: top,
@@ -216,100 +215,4 @@ class _WorksStageState extends State<WorksStage> {
     );
   }
 
-  Widget _stageFrame(
-    BuildContext context,
-    Size viewport,
-    bool mobile,
-    double windowTop,
-    double windowHeight,
-    WorksLayoutResult layout,
-    Widget world,
-  ) =>
-      ClipRect(
-        child: ColoredBox(
-          color: context.palette.background,
-          child: Stack(
-            children: [
-              Positioned(
-                top: viewport.height * .055,
-                left: Layout.horizontalPadding(context),
-                right: Layout.horizontalPadding(context),
-                child: WorksHeading(width: viewport.width),
-              ),
-              _imageWindow(
-                viewport,
-                mobile,
-                windowTop,
-                windowHeight,
-                layout,
-                world,
-              ),
-            ],
-          ),
-        ),
-      );
-
-  Widget _imageWindow(
-    Size viewport,
-    bool mobile,
-    double windowTop,
-    double windowHeight,
-    WorksLayoutResult layout,
-    Widget world,
-  ) =>
-      Positioned(
-        top: viewport.height * windowTop,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        child: ClipRect(
-          child: ValueListenableBuilder<double>(
-            valueListenable: _progress,
-            child: world,
-            builder: (context, progress, child) => _cameraWindow(
-              progress,
-              viewport,
-              mobile,
-              windowHeight,
-              layout,
-              child!,
-            ),
-          ),
-        ),
-      );
-
-  Widget _cameraWindow(
-    double progress,
-    Size viewport,
-    bool mobile,
-    double windowHeight,
-    WorksLayoutResult layout,
-    Widget world,
-  ) {
-    final camera = mobile
-        ? mobileWorksCamera(
-            progress: progress,
-            windowWidth: viewport.width,
-            windowHeight: windowHeight,
-            centers: layout.centers,
-          )
-        : desktopWorksCamera(
-            progress: progress,
-            windowWidth: viewport.width,
-            windowHeight: windowHeight,
-            worldWidth: layout.worldWidth,
-            worldHeight: layout.worldHeight,
-          );
-    return IgnorePointer(
-      ignoring: !mobile && camera.scale <= .95,
-      child: Transform.translate(
-        offset: Offset(camera.translateX, camera.translateY),
-        child: Transform.scale(
-          alignment: Alignment.topLeft,
-          scale: camera.scale,
-          child: world,
-        ),
-      ),
-    );
-  }
 }
