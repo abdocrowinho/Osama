@@ -222,11 +222,13 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
         final top = IntroSlide(index: incoming, size: size,
           openingExit: incoming == 0 ? p : 0,
           parallax: reduced ? Offset.zero : Offset(mouse.dx * size.width * .14, mouse.dy * size.height * .14),
-          reduceMotion: reduced);
+          reduceMotion: reduced,
+          live: forward && p > .55);
         final base = IntroSlide(index: under, size: size,
           openingExit: under == 0 ? p : 0,
           parallax: reduced ? Offset.zero : Offset(-mouse.dx * size.width * .06, -mouse.dy * size.height * .06),
-          reduceMotion: reduced);
+          reduceMotion: reduced,
+          live: !forward && p < .45);
 
         if (!moving) {
           final current = state.target == 8 ? 7 : state.index;
