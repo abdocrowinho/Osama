@@ -17,7 +17,7 @@ class IntroSlide extends StatelessWidget {
     child: ColoredBox(
       color: introSlideColors[index],
       child: Stack(children: [
-        if (index == 0) IntroBookends.opening(size: size, progress: 0, exit: openingExit, reduceMotion: reduceMotion),
+        if (index == 0) IntroBookends.opening(size: size, exit: openingExit, reduceMotion: reduceMotion),
         if (index > 0 && index < 7)
           ContentScene(
               scene: introScenes[index - 1],
