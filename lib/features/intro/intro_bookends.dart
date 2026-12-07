@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
+import 'package:osama_marble/features/intro/intro_delayed_reveal.dart';
 
 class IntroBookends {
   static const _openingImages = [
@@ -90,14 +91,14 @@ class IntroBookends {
                   ),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'MARBLE · GRANITE · STONE',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: introGold,
-                    fontFamily: 'Plex',
-                    fontSize: 12,
-                    letterSpacing: 8,
+                IntroDelayedReveal(
+                  delay: const Duration(milliseconds: 1200),
+                  duration: const Duration(milliseconds: 450),
+                  reduceMotion: reduceMotion,
+                  child: const Text(
+                    'MARBLE · GRANITE · STONE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 8),
                   ),
                 ),
               ],
@@ -112,17 +113,12 @@ class IntroBookends {
     const name = 'OSAMA GHAREEB';
     return [
       for (var i = 0; i < name.length; i++)
-        TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: Duration(milliseconds: reduceMotion ? 0 : 1000 + i * 70),
-          curve: Curves.easeOutCubic,
-          builder: (context, value, child) => Opacity(
-            opacity: value,
-            child: Transform.translate(
-              offset: Offset(0, 60 * (1 - value)),
-              child: child,
-            ),
-          ),
+        IntroDelayedReveal(
+          key: ValueKey('opening-letter-$i'),
+          delay: Duration(milliseconds: reduceMotion ? 0 : i * 70),
+          duration: const Duration(milliseconds: 1000),
+          beginY: 60,
+          reduceMotion: reduceMotion,
           child: Text(
             name[i],
             style: const TextStyle(
