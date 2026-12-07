@@ -3,6 +3,7 @@ import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
 import 'package:osama_marble/features/intro/intro_staggered_copy.dart';
+import 'package:osama_marble/features/intro/intro_idle_motion.dart';
 
 class FinishingScene extends StatelessWidget {
   const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion, this.parallax = Offset.zero, this.live = true});
@@ -26,7 +27,12 @@ class FinishingScene extends StatelessWidget {
       offset: Offset(drift + parallax.dx, parallax.dy),
       child: Transform.rotate(
         angle: reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180,
-        child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height),
+        child: IntroIdleMotion(
+          machine: true,
+          width: width,
+          enabled: !reduceMotion,
+          child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height),
+        ),
       ),
     );
     return Stack(children: [
