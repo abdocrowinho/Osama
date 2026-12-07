@@ -32,32 +32,30 @@ class WorksZoomStage extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Transform.translate(
-              offset: Offset(cameraX, cameraY),
-              child: Transform.rotate(
-                angle: rotation,
-                child: Transform.scale(
-                  scale: scale,
-                  alignment: Alignment.center,
-                  child: WorkCollage(
-                    items: items,
-                    fullStage: true,
-                    reveal: progress > .05,
-                    interactive: interactive,
-                    showPins: true,
-                    showMobileMore: false,
-                    boardRadius: 14 * (1 - zoomProgress),
-                    borderOpacity: .15 * (1 - zoomProgress),
+            IgnorePointer(
+              ignoring: !interactive,
+              child: Transform.translate(
+                offset: Offset(cameraX, cameraY),
+                child: Transform.rotate(
+                  angle: rotation,
+                  child: Transform.scale(
+                    scale: scale,
+                    alignment: Alignment.center,
+                    child: WorkCollage(
+                      items: items,
+                      fullStage: true,
+                      reveal: progress > .05,
+                      interactive: interactive,
+                      showPins: true,
+                      boardRadius: 14 * (1 - zoomProgress),
+                      borderOpacity: .15 * (1 - zoomProgress),
+                    ),
                   ),
                 ),
               ),
             ),
             _topScrim(zoomProgress, size.height),
             WorksTitleOverlay(progress: zoomProgress, size: size),
-            if (!interactive)
-              const Positioned.fill(
-                child: IgnorePointer(child: ColoredBox(color: Colors.transparent)),
-              ),
           ],
         ),
       ),
@@ -81,7 +79,6 @@ class WorksZoomStage extends StatelessWidget {
                     Color(0xFF0C0B0A),
                     Color(0x000C0B0A),
                   ],
-                  stops: [0, 1],
                 ),
               ),
             ),
@@ -91,5 +88,5 @@ class WorksZoomStage extends StatelessWidget {
 
   double _easeInOutCubic(double value) => value < .5
       ? 4 * value * value * value
-      : 1 - math.pow(-2 * value + 2, 3) / 2;
+      : (1 - math.pow(-2 * value + 2, 3) / 2).toDouble();
 }
