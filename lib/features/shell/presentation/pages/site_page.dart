@@ -1,12 +1,12 @@
 // The single page: all sections in order, fixed navigation on top, lightbox
 // and phone menu above. Owns the scroll controller and the section keys.
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/mvi/event_listener.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
-import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/about/presentation/widgets/about_section.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/event/contact_event.dart';
