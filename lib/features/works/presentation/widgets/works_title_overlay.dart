@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_wall_palette.dart';
 
 class WorksTitleOverlay extends StatelessWidget {
   const WorksTitleOverlay({
@@ -14,33 +15,44 @@ class WorksTitleOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = size.width < 860;
-    final top = size.height * (.16 - .105 * progress);
-    final startSize = mobile ? 31.0 : 44.0;
-    final endSize = mobile ? 40.0 : 72.0;
-    final titleSize = startSize + (endSize - startSize) * progress;
-    final color = const Color(0xFFF3ECE1);
+    final titleSize = mobile ? 32.0 : 56.0;
     return Positioned(
-      top: top,
-      left: 20,
-      right: 20,
+      top: size.height * .07,
+      left: 16,
+      right: 16,
       child: IgnorePointer(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              progress < .5 ? '٠٣  ·  أعمالنا' : '٠٣  ·  معرض الأعمال',
+              '٠٣  ·  أعمالنا',
               textAlign: TextAlign.center,
-              style: AppText.label(color: const Color(0xFFC9A96A)).copyWith(
+              style: AppText.label(color: WorksWallPalette.gold).copyWith(
+                fontSize: mobile ? 11 : 13,
                 shadows: _shadows,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
-              progress < .5 ? 'حجرٌ يترك أثره في المكان' : 'أعمالنا',
+              'حجرٌ يترك أثره في المكان',
               textAlign: TextAlign.center,
-              style: AppText.display(titleSize, color: color).copyWith(
-                height: 1.08,
-                shadows: _shadows,
+              maxLines: 1,
+              softWrap: false,
+              style: AppText.display(
+                titleSize,
+                color: WorksWallPalette.title,
+              ).copyWith(height: 1.08, shadows: _shadows),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              width: mobile ? 34 : 48,
+              height: 2,
+              decoration: BoxDecoration(
+                color: WorksWallPalette.gold,
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x66C9A96A), blurRadius: 8),
+                ],
               ),
             ),
           ],
