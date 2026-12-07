@@ -22,17 +22,19 @@ class IntroBookends {
 
   static Widget opening({
     required Size size,
+    required int cacheWidth,
     required ValueListenable<double> exit,
     required bool reduceMotion,
   }) => Stack(children: [
     for (var i = 0; i < _openingImages.length; i++)
-      _openingMarble(i, size, exit, reduceMotion),
-    _openingTitle(size, exit, reduceMotion),
+      _openingMarble(i, size, cacheWidth, exit, reduceMotion),
+    _openingTitle(size, cacheWidth, exit, reduceMotion),
   ]);
 
   static Widget _openingMarble(
     int index,
     Size size,
+    int cacheWidth,
     ValueListenable<double> exit,
     bool reduceMotion,
   ) {
@@ -43,7 +45,7 @@ class IntroBookends {
     final angle = side * 7 * mathPiOver180;
     final image = RepaintBoundary(
       child: Image.asset(_openingImages[index], fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium, gaplessPlayback: true),
+        cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true),
     );
     return Positioned(
       left: size.width * (.10 + index * .22),
@@ -78,6 +80,7 @@ class IntroBookends {
 
   static Widget _openingTitle(
     Size size,
+    int cacheWidth,
     ValueListenable<double> exit,
     bool reduceMotion,
   ) {
@@ -146,6 +149,7 @@ class IntroBookends {
 
   static Widget closing({
     required Size size,
+    required int cacheWidth,
     required ValueListenable<double> progress,
     required bool reduceMotion,
   }) {
@@ -170,7 +174,7 @@ class IntroBookends {
     );
     return Stack(children: [
       for (var i = 0; i < _closingImages.length; i++)
-        _closingMarble(i, size, progress, reduceMotion),
+        _closingMarble(i, size, cacheWidth, progress, reduceMotion),
       Center(
         child: ValueListenableBuilder<double>(
           valueListenable: progress,
@@ -187,6 +191,7 @@ class IntroBookends {
   static Widget _closingMarble(
     int index,
     Size size,
+    int cacheWidth,
     ValueListenable<double> progress,
     bool reduceMotion,
   ) {
@@ -202,7 +207,7 @@ class IntroBookends {
       child: ValueListenableBuilder<double>(
         valueListenable: progress,
         child: RepaintBoundary(child: Image.asset(_closingImages[index],
-          fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
+          fit: BoxFit.contain, cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
         builder: (context, value, child) {
           final enter = reduceMotion ? 1.0 : easeInOutCubic(clamp01(value));
           return Transform.translate(
