@@ -21,10 +21,12 @@ class IntroSection extends StatefulWidget {
   State<IntroSection> createState() => IntroSectionState();
 }
 
-class IntroSectionState extends State<IntroSection> with TickerProviderStateMixin {
+class IntroSectionState extends State<IntroSection> with TickerProviderStateMixin, WidgetsBindingObserver {
   late final IntroCubit _cubit;
   late final AnimationController _motion;
   late final AnimationController _release;
+  late final AnimationController _backgroundTicker;
+  bool _appVisible = true;
   final FocusNode _focus = FocusNode();
   final ValueNotifier<Offset> _mouse = ValueNotifier(Offset.zero);
   final IntroInputGate _inputGate = IntroInputGate();
@@ -35,16 +37,34 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   bool get isReleased => _cubit.state.phase == IntroPhase.released;
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _appVisible = state == AppLifecycleState.resumed;
+    _syncBackgroundTicker(isReleased || Layout.reduceMotion(context));
+  }
+
+  void _syncBackgroundTicker(bool disabled) {
+    if (disabled || !_appVisible) {
+      if (_backgroundTicker.isAnimating) _backgroundTicker.stop();
+    } else if (!_backgroundTicker.isAnimating) {
+      _backgroundTicker.repeat();
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _cubit = IntroCubit();
     _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..addStatusListener(_onMotionStatus);
     _release = AnimationController(vsync: this, duration: const Duration(milliseconds: 950))..addStatusListener(_onReleaseStatus);
+    _backgroundTicker = AnimationController(vsync: this, duration: const Duration(seconds: 60))..repeat();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _inputGate.dispose();
+    _backgroundTicker.dispose();
     _motion.dispose();
     _release.dispose();
     _focus.dispose();
@@ -168,7 +188,10 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   Widget build(BuildContext context) => BlocProvider.value(
     value: _cubit,
     child: BlocBuilder<IntroCubit, IntroState>(
-      builder: (context, state) => TickerMode(
+      builder: (context, state) {
+        final reduced = Layout.reduceMotion(context);
+        _syncBackgroundTicker(state.phase == IntroPhase.released || reduced);
+        return TickerMode(
         enabled: state.phase != IntroPhase.released,
         child: Offstage(
           offstage: state.phase == IntroPhase.released,
@@ -210,7 +233,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
           ),
         ),
         ),
-      ),
+      );
+      },
     ),
   );
 
@@ -270,6 +294,9 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       parallax: reduced ? Offset.zero : Offset(mouse.dx * size.width * .14, mouse.dy * size.height * .14),
       reduceMotion: reduced,
       live: forward && p > .55,
+      backgroundTicker: _backgroundTicker,
+      mouse: _mouse,
+      bgOffset: reduced ? Offset.zero : pose.bgOffsetTop,
       closingProgress: incoming == 7 && forward ? p : 1,
     );
     final base = IntroSlide(
@@ -279,6 +306,9 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       parallax: reduced ? Offset.zero : Offset(-mouse.dx * size.width * .06, -mouse.dy * size.height * .06),
       reduceMotion: reduced,
       live: !forward && p < .45,
+      backgroundTicker: _backgroundTicker,
+      mouse: _mouse,
+      bgOffset: reduced ? Offset.zero : pose.bgOffsetUnder,
     );
     return composeIntroSlides(state: state, size: size, reduced: reduced, moving: moving, progress: p, pose: pose, top: top, under: base);
   }
