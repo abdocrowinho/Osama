@@ -41,6 +41,7 @@ class _SitePageState extends State<SitePage> {
   final ScrollController _scroll = ScrollController();
   final GlobalKey<IntroSectionState> _introKey = GlobalKey<IntroSectionState>();
   bool _introReleased = false;
+  double? _touchStartY;
   final Map<SiteSection, GlobalKey> _keys = {
     for (final s in SiteSection.values) s: GlobalKey(),
   };
@@ -90,6 +91,18 @@ class _SitePageState extends State<SitePage> {
     if (released && _scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
+  void _onPointerDown(PointerDownEvent event) {
+    if (event.kind == PointerDeviceKind.touch) _touchStartY = event.position.dy;
+  }
+
+  void _onPointerUp(PointerUpEvent event) {
+    final start = _touchStartY;
+    _touchStartY = null;
+    if (event.kind == PointerDeviceKind.touch && start != null && _introReleased && _scroll.offset <= 2 && event.position.dy - start > 45) {
+      _introKey.currentState?.reenterLast();
+    }
+  }
+
   void _onPointerPanZoom(PointerPanZoomUpdateEvent event) {
     if (_introReleased && _scroll.offset <= 2 && event.panDelta.dy < 0) _introKey.currentState?.reenterLast();
   }
@@ -124,6 +137,8 @@ class _SitePageState extends State<SitePage> {
         child: Scaffold(
           backgroundColor: context.palette.background,
           body: Listener(
+            onPointerDown: _onPointerDown,
+            onPointerUp: _onPointerUp,
             onPointerSignal: _onPointerSignal,
             onPointerPanZoomUpdate: _onPointerPanZoom,
             child: Stack(children: [
