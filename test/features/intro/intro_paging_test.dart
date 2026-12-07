@@ -16,14 +16,19 @@ void main() {
       expect(start.underOffset, Offset.zero);
       expect(start.scale, 1);
       expect(start.shade, 0);
+      expect(start.rotateX, 0);
+      expect(start.rotateY, closeTo(-7 * 0.017453292519943295, 1e-9));
+      expect(start.shadowOffset, const Offset(-40, 0));
       expect(middle.topOffset, const Offset(500, 0));
       expect(middle.underOffset.dx, -120);
       expect(middle.scale, .965);
       expect(middle.shade, .31);
+      expect(middle.rotateY, closeTo(-3.5 * 0.017453292519943295, 1e-9));
       expect(end.topOffset, Offset.zero);
       expect(end.underOffset.dx, -240);
       expect(end.scale, closeTo(.93, 1e-9));
       expect(end.shade, .62);
+      expect(end.rotateY, 0);
     });
 
     test('reverse pose uses the same pose values while p runs backward', () {
@@ -32,9 +37,13 @@ void main() {
       final end = introPose(incoming: 6, progress: 0, size: const Size(1000, 800), forward: false);
       expect(start.topOffset, Offset.zero);
       expect(start.underOffset.dy, 192);
+      expect(start.rotateX, 0);
+      expect(start.shadowOffset, const Offset(0, 40));
       expect(middle.topOffset.dy, -400);
+      expect(middle.rotateX, closeTo(-3 * 0.017453292519943295, 1e-9));
       expect(end.topOffset.dy, -800);
       expect(end.underOffset, Offset.zero);
+      expect(end.rotateX, closeTo(-6 * 0.017453292519943295, 1e-9));
     });
   });
 
