@@ -207,7 +207,6 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
           ),
         ),
         ),
-        ),
       ),
     ),
   );
