@@ -22,7 +22,7 @@ class IntroSlide extends StatelessWidget {
   Widget build(BuildContext context) => RepaintBoundary(
     child: Stack(children: [
         if (backgroundTicker != null && mouse != null)
-          IntroBackground(index: index, size: size, ticker: backgroundTicker!, mouse: mouse!, bgOffset: bgOffset, reduceMotion: reduceMotion)
+          IntroBackground(key: ValueKey('intro-background-$index'), index: index, size: size, ticker: backgroundTicker!, mouse: mouse!, bgOffset: bgOffset, reduceMotion: reduceMotion)
         else
           Positioned.fill(child: ColoredBox(color: introSlideColors[index])),
         if (index == 0) IntroBookends.opening(size: size, exit: openingExit, reduceMotion: reduceMotion),
