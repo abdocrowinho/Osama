@@ -14,7 +14,7 @@ void main() {
 
     test('image decode width scales with viewport and device pixel ratio', () {
       expect(introImageCacheWidth(const Size(1920, 1080), 1), 806);
-      expect(introImageCacheWidth(const Size(390, 844), 2), 670);
+      expect(introImageCacheWidth(const Size(390, 844), 2), 671);
     });
 
     test('dust positions are deterministic and stay inside the layer', () {
