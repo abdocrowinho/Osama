@@ -28,7 +28,7 @@ class MarbleTextCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              Positioned.fill(child: _material(context, mobile)),
+              Positioned.fill(child: _material(mobile)),
               if (anchorKey != null)
                 Positioned(
                   top: 0,
@@ -52,7 +52,7 @@ class MarbleTextCard extends StatelessWidget {
     );
   }
 
-  Widget _material(BuildContext context, bool mobile) => Material(
+  Widget _material(bool mobile) => Material(
         elevation: 14,
         shadowColor: Colors.black.withValues(alpha: .24),
         borderRadius: BorderRadius.circular(22),
