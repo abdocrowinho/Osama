@@ -41,7 +41,6 @@ class _SitePageState extends State<SitePage> {
   final ScrollController _scroll = ScrollController();
   final GlobalKey<IntroSectionState> _introKey = GlobalKey<IntroSectionState>();
   bool _introReleased = false;
-  final ValueNotifier<double> _offset = ValueNotifier<double>(0);
   final Map<SiteSection, GlobalKey> _keys = {
     for (final s in SiteSection.values) s: GlobalKey(),
   };
@@ -50,14 +49,12 @@ class _SitePageState extends State<SitePage> {
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      _offset.value = _scroll.offset;
       context.read<ShellCubit>().onIntent(ScrollOffsetChanged(_scroll.offset));
     });
   }
 
   @override
   void dispose() {
-    _offset.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -100,7 +97,6 @@ class _SitePageState extends State<SitePage> {
   void _onPointerSignal(PointerSignalEvent event) {
     if (!_introReleased || _scroll.offset > 2) return;
     if (event is PointerScrollEvent && event.scrollDelta.dy < 0) _introKey.currentState?.reenterLast();
-    if (event is PointerPanZoomUpdateEvent && event.panDelta.dy < 0) _introKey.currentState?.reenterLast();
   }
 
   Future<void> _onContactEvent(ContactEvent event) async {
@@ -127,18 +123,15 @@ class _SitePageState extends State<SitePage> {
         onEvent: _onContactEvent,
         child: Scaffold(
           backgroundColor: context.palette.background,
-          body: ScrollOffsetScope(
-            offset: _offset,
-            child: Listener(
-              onPointerSignal: _onPointerSignal,
-              onPointerPanZoomUpdate: _onPointerPanZoom,
-              child: Stack(children: [
-                _buildScroll(),
-                Positioned.fill(child: IntroSection(key: _introKey, onReleased: _onIntroReleased)),
-                const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
-                const Positioned.fill(child: Lightbox()),
-              ]),
-            ),
+          body: Listener(
+            onPointerSignal: _onPointerSignal,
+            onPointerPanZoomUpdate: _onPointerPanZoom,
+            child: Stack(children: [
+              _buildScroll(),
+              Positioned.fill(child: IntroSection(key: _introKey, onReleased: _onIntroReleased)),
+              const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
+              const Positioned.fill(child: Lightbox()),
+            ]),
           ),
         ),
       ),
@@ -152,7 +145,7 @@ class _SitePageState extends State<SitePage> {
           _section(
             SiteSection.home,
             const Column(
-              children: [IntroSection(), HeroSection()],
+              children: [HeroSection()],
             ),
           ),
           _section(SiteSection.about, const AboutSection()),
