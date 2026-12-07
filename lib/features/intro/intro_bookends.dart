@@ -70,7 +70,7 @@ class IntroBookendScene extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Image.asset(
-              'assets/images/$name.png',
+              'assets/images/webp/$name.webp',
               fit: BoxFit.cover,
               width: double.infinity,
               height: double.infinity,

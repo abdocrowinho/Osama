@@ -73,7 +73,7 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
       child: AnimatedBuilder(
         animation: Listenable.merge([_entrance, _breath]),
         child: MarbleTextCard(
-          asset: 'assets/images/glala.png',
+          asset: 'assets/images/webp/glala.webp',
           paragraph: widget.paragraph,
         ),
         builder: (context, child) {
@@ -154,7 +154,7 @@ class _CalacattaAboutCardState extends State<CalacattaAboutCard>
     return AnimatedBuilder(
       animation: _breath,
       child: MarbleTextCard(
-        asset: 'assets/images/calacatta.png',
+        asset: 'assets/images/webp/calacatta.webp',
         paragraph: widget.paragraph,
         anchorKey: widget.anchorKey,
         overlay: widget.flag,

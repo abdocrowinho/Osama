@@ -40,10 +40,10 @@ class _ContactCardState extends State<ContactCard> {
       };
 
   String _marbleAsset() => switch (widget.channel) {
-        ContactChannel.whatsapp => 'assets/images/indian_green.png',
-        ContactChannel.call => 'assets/images/calacatta.png',
-        ContactChannel.map => 'assets/images/glala.png',
-        ContactChannel.email => 'assets/images/galaxy.png',
+        ContactChannel.whatsapp => 'assets/images/webp/indian_green.webp',
+        ContactChannel.call => 'assets/images/webp/calacatta.webp',
+        ContactChannel.map => 'assets/images/webp/glala.webp',
+        ContactChannel.email => 'assets/images/webp/galaxy.webp',
       };
 
   @override

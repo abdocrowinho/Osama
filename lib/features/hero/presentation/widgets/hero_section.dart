@@ -115,14 +115,14 @@ class _HeroCopy extends StatelessWidget {
               children: [
                 _MarbleHeroButton(
                   label: 'شاهد أعمالنا',
-                  image: 'assets/images/galaxy.png',
+                  image: 'assets/images/webp/galaxy.webp',
                   onTap: () => context
                       .read<ShellCubit>()
                       .onIntent(const SectionRequested(SiteSection.works)),
                 ),
                 _MarbleHeroButton(
                   label: 'اطلب معاينة',
-                  image: 'assets/images/calacatta.png',
+                  image: 'assets/images/webp/calacatta.webp',
                   onTap: () => context.read<ContactCubit>().onIntent(
                       const ChannelPressed(ContactChannel.whatsapp)),
                 ),

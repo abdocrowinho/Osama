@@ -30,12 +30,12 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   late final AnimationController _release;
   bool _didPrecacheImages = false;
   static const _introImages = [
-    'assets/images/galaxy.png',
-    'assets/images/glala.png',
-    'assets/images/indian_green.png',
-    'assets/images/calacatta.png',
-    'assets/images/honey_onyx.png',
-    'assets/images/floor_polisher.png',
+    'assets/images/webp/galaxy.webp',
+    'assets/images/webp/glala.webp',
+    'assets/images/webp/indian_green.webp',
+    'assets/images/webp/calacatta.webp',
+    'assets/images/webp/honey_onyx.webp',
+    'assets/images/webp/floor_polisher.webp',
   ];
   final FocusNode _focus = FocusNode();
   final ValueNotifier<Offset> _mouse = ValueNotifier(Offset.zero);
