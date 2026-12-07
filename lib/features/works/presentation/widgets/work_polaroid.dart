@@ -7,28 +7,20 @@ class WorkPolaroid extends StatefulWidget {
   const WorkPolaroid({
     super.key,
     required this.item,
-    required this.imageHeight,
+    required this.width,
     required this.rotation,
     required this.pinColor,
-    required this.revealDelay,
-    required this.reveal,
-    required this.revealImmediately,
     required this.interactive,
     required this.showPin,
-    required this.hoverScale,
     required this.onTap,
   });
 
   final WorkItem item;
-  final double imageHeight;
+  final double width;
   final double rotation;
   final Color pinColor;
-  final Duration revealDelay;
-  final bool reveal;
-  final bool revealImmediately;
   final bool interactive;
   final bool showPin;
-  final double hoverScale;
   final VoidCallback onTap;
 
   @override
@@ -36,127 +28,103 @@ class WorkPolaroid extends StatefulWidget {
 }
 
 class _WorkPolaroidState extends State<WorkPolaroid> {
-  bool _revealed = false;
-  bool _revealScheduled = false;
-  bool _hovered = false;
-
-  @override
-  void initState() {
-    super.initState();
-    debugPrint('WorkPolaroid init: ${widget.item.number}');
-    _scheduleReveal();
-  }
+  final ValueNotifier<bool> _hovered = ValueNotifier(false);
 
   @override
   void didUpdateWidget(covariant WorkPolaroid oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.reveal && !oldWidget.reveal) _scheduleReveal();
-    if (!widget.interactive && _hovered) _hovered = false;
-  }
-
-  void _scheduleReveal() {
-    if (!widget.reveal || _revealed || _revealScheduled) return;
-    _revealScheduled = true;
-    Future<void>.delayed(widget.revealDelay, () {
-      if (mounted) setState(() => _revealed = true);
-    });
-  }
-
-  void _setHovered(bool value) {
-    if (_hovered == value || !widget.interactive) return;
-    setState(() => _hovered = value);
+    if (!widget.interactive) _hovered.value = false;
   }
 
   @override
-  Widget build(BuildContext context) {
-    final visible = _revealed || widget.revealImmediately;
-    return AnimatedOpacity(
-      opacity: visible ? 1 : 0,
-      duration: const Duration(milliseconds: 350),
-      child: AnimatedSlide(
-        offset: visible ? Offset.zero : const Offset(0, -.22),
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeOutCubic,
-        child: AnimatedRotation(
-          turns: visible ? 0 : 10 / 360,
-          duration: const Duration(milliseconds: 700),
-          curve: Curves.easeOutCubic,
-          child: widget.showPin
-              ? _Pin(color: widget.pinColor, child: _polaroid(visible))
-              : _polaroid(visible),
-        ),
-      ),
-    );
+  void dispose() {
+    _hovered.dispose();
+    super.dispose();
   }
 
-  Widget _polaroid(bool visible) => IgnorePointer(
-        ignoring: !widget.interactive || !visible,
-        child: AnimatedScale(
-          scale: _hovered ? widget.hoverScale : 1,
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-          child: AnimatedRotation(
-            turns: _hovered ? 0 : widget.rotation / 360,
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              onEnter: (_) => _setHovered(true),
-              onExit: (_) => _setHovered(false),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: widget.onTap,
-                child: _cardSurface(),
+  void _setHovered(bool value) {
+    if (widget.interactive && _hovered.value != value) {
+      _hovered.value = value;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: _hovered,
+        builder: (context, hovered, _) {
+          return Transform.rotate(
+            angle: (hovered ? 0 : widget.rotation) * 0.017453292519943295,
+            child: widget.showPin
+                ? _Pin(color: widget.pinColor, child: _card(hovered))
+                : _card(hovered),
+          );
+        },
+      );
+
+  Widget _card(bool hovered) => AnimatedScale(
+        scale: hovered ? 1.3 : 1,
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+        child: MouseRegion(
+          cursor: widget.interactive
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
+          onEnter: (_) => _setHovered(true),
+          onExit: (_) => _setHovered(false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
+              width: widget.width,
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 22),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1EDE5),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xD9000000),
+                    blurRadius: hovered ? 36 : 18,
+                    offset: Offset(0, hovered ? 22 : 8),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AspectRatio(
+                    aspectRatio: 1.18,
+                    child: SizedBox.expand(
+                      child: LazyPhoto(asset: Assets.work(widget.item.number)),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 22,
+                    width: double.infinity,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        widget.item.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFF1B1A18),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-        ),
-      );
-
-  Widget _cardSurface() => AnimatedContainer(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3EFE8),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0x73000000),
-              blurRadius: _hovered ? 30 : 14,
-              offset: Offset(0, _hovered ? 18 : 6),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.fromLTRB(7, 7, 7, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: double.infinity,
-              height: widget.imageHeight,
-              child: LazyPhoto(asset: Assets.work(widget.item.number)),
-            ),
-            const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              child: Text(
-                widget.item.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Color(0xFF1B1A18),
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
         ),
       );
 }
 
 class _Pin extends StatelessWidget {
   const _Pin({required this.color, required this.child});
-
   final Color color;
   final Widget child;
 
@@ -167,10 +135,10 @@ class _Pin extends StatelessWidget {
         children: [
           child,
           Positioned(
-            top: -5.5,
+            top: -6,
             child: Container(
-              width: 11,
-              height: 11,
+              width: 12,
+              height: 12,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
