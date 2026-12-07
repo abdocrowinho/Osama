@@ -1,13 +1,12 @@
 # works
 
-Finished-work gallery with a scroll-driven zoom stage and the existing full-screen lightbox.
+Finished-work gallery displayed as Polaroid photographs on a seamless warm stone wall, with the existing scroll-driven zoom and Lightbox interaction.
 
-- `WorksSection` measures its track's document position after layout and maps page scroll progress to a 2.6-viewport pinned track, including after viewport resizing.
-- `WorksZoomStage` eases the board from a centered 0.36 scale to a full-stage board by 75% progress, then holds it for interaction.
-- `WorksTitleOverlay` animates the section heading into the large ivory title over a subtle dark scrim.
-- Cards keep normalized positions and rotations from `works_board_layout.dart`; mobile starts with eight compact cards and offers the remaining works below the released stage.
-- `WorkPolaroid` owns hover state locally. Its scaled MouseRegion follows the enlarged card, while the keyed `Positioned` preserves each card's State during stack updates.
-- Reveal staggering starts once after 5% scroll progress with a 60ms per-card delay; it is independent of later scroll and hover rebuilds.
-- Cards ignore pointer input until 90% progress, then dispatch the existing `WorkOpened` intent to the unchanged Lightbox/Cubit flow.
-- `Layout.reduceMotion` bypasses the pinned zoom and pins, showing the regular static gallery instead.
+- `WorksZoomStage` retains the existing 2.6-viewport pinned track, easing, camera movement, 75% zoom completion, 25% hold, and 90% interaction threshold.
+- The stage uses a radial wall gradient (`#2E2724` center to `#120F0E` edges), a subtle vignette, and deterministic texture below 4% opacity.
+- `WorkCollage` is transparent and has no board container, border, radius, or separate background; cards sit directly on the wall.
+- `WorksTitleOverlay` is part of the transformed wall content, centered near the top at 7%, so it scales with the photos. It keeps the gold label, ivory Amiri display line, soft shadow, and short gold rule.
+- Desktop and compact mobile layouts leave a clear title band; mobile still begins with eight cards and offers the rest below the released stage.
+- Card reveal staggering, local hover state, keyed Positioned children, and the existing `WorkOpened` to Lightbox flow are unchanged.
+- `Layout.reduceMotion` continues to bypass the pinned zoom and pins, showing the same wall, heading, and static gallery.
 - No new packages; existing entities, use cases, cubit, state, and Lightbox behavior remain unchanged.
