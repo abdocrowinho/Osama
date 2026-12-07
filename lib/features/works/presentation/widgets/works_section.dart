@@ -90,17 +90,16 @@ class _WorksSectionState extends State<WorksSection> {
     return Container(
       color: context.palette.surface,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
-      child: Column(
-        children: [
-          Padding(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
+          child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: Layout.horizontalPadding(context),
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                   const SectionHeading(
                     number: '٠٣',
                     label: 'أعمالنا',
@@ -118,11 +117,10 @@ class _WorksSectionState extends State<WorksSection> {
                     const SizedBox(height: 18),
                     _moreButton(),
                   ],
-                ],
-              ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
