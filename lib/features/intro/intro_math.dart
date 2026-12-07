@@ -5,6 +5,13 @@ const introBackground = Color(0xFF0C0B0A);
 const introText = Color(0xFFF3ECE1);
 const introGold = Color(0xFFC9A96A);
 
+int introImageCacheWidth(Size size, double devicePixelRatio) {
+  final logicalWidth = size.width < 860
+      ? size.width * .86
+      : math.max(size.height * .585, size.width * .42);
+  return math.max(1, (logicalWidth * devicePixelRatio).round());
+}
+
 double clamp01(double value) => value.clamp(0.0, 1.0).toDouble();
 
 double easeInOutCubic(double value) {
