@@ -65,8 +65,10 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
           final active = widget.forceHovered || hovered;
           return Opacity(
             opacity: hovered && !widget.forceHovered ? 0 : 1,
-            child: Transform.rotate(
-              angle: (active ? 0 : widget.rotation) * 0.017453292519943295,
+            child: AnimatedRotation(
+              turns: active ? 0 : widget.rotation / 360,
+              duration: const Duration(milliseconds: 350),
+              curve: Curves.easeOutCubic,
               child: widget.showPin
                   ? _Pin(color: widget.pinColor, child: _card(active))
                   : _card(active),
@@ -102,7 +104,9 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
           color: const Color(0xFFF1EDE5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xD9000000),
+              color: hovered
+                  ? const Color(0xA6000000)
+                  : const Color(0x88000000),
               blurRadius: hovered ? 36 : 18,
               offset: Offset(0, hovered ? 22 : 8),
             ),
