@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
-import 'package:osama_marble/core/widgets/page_width.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
@@ -33,13 +32,14 @@ class _WorksSectionState extends State<WorksSection> {
 
     return BlocBuilder<WorksCubit, WorksState>(
       builder: (context, state) {
-        if (reduceMotion) return _staticSection(state.works);
+        if (reduceMotion) return _staticSection(context, state.works);
         _scheduleMeasure(offset);
         final trackHeight = size.height * 2.6;
         final maxPinned = trackHeight - size.height;
         final localOffset = offset - _sectionStart;
-        final pinned = localOffset.clamp(0.0, maxPinned);
-        final progress = (localOffset / maxPinned).clamp(0.0, 1.0);
+        final pinned = localOffset.clamp(0.0, maxPinned).toDouble();
+        final progress =
+            (localOffset / maxPinned).clamp(0.0, 1.0).toDouble();
         return Column(
           children: [
             SizedBox(
@@ -85,29 +85,47 @@ class _WorksSectionState extends State<WorksSection> {
     });
   }
 
-  Widget _staticSection(List<WorkItem> items) => Container(
-        color: context.palette.surface,
-        padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
-        child: PageWidth(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SectionHeading(
-                number: '٠٣',
-                label: 'أعمالنا',
-                title: 'حجرٌ يترك أثره في المكان',
+  Widget _staticSection(BuildContext context, List<WorkItem> items) {
+    final mobile = Layout.isMobile(context);
+    return Container(
+      color: context.palette.surface,
+      padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: Layout.horizontalPadding(context),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SectionHeading(
+                    number: '٠٣',
+                    label: 'أعمالنا',
+                    title: 'حجرٌ يترك أثره في المكان',
+                  ),
+                  const SizedBox(height: 26),
+                  WorkCollage(
+                    items: items,
+                    revealImmediately: true,
+                    interactive: true,
+                    showPins: false,
+                    forceAll: mobile && _showAllMobile,
+                  ),
+                  if (mobile && items.length > 8) ...[
+                    const SizedBox(height: 18),
+                    _moreButton(),
+                  ],
+                ],
               ),
-              const SizedBox(height: 26),
-              WorkCollage(
-                items: items,
-                reveal: false,
-                interactive: true,
-                showPins: false,
-              ),
-            ],
+            ),
           ),
-        ),
-      );
+        ],
+      ),
+    );
+  }
 
   Widget _mobileAfterStage(List<WorkItem> items) {
     if (items.length <= 8) return const SizedBox.shrink();
@@ -115,42 +133,40 @@ class _WorksSectionState extends State<WorksSection> {
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 48),
       child: Column(
         children: [
-          GestureDetector(
-            onTap: () => setState(() => _showAllMobile = !_showAllMobile),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(color: const Color(0xFFC9A96A)),
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 11,
-                ),
-                child: Text(
-                  _showAllMobile ? 'عرض أقل' : 'شاهد المزيد',
-                  style: const TextStyle(
-                    color: Color(0xFFC9A96A),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ),
-          ),
+          _moreButton(),
           if (_showAllMobile) ...[
             const SizedBox(height: 20),
             WorkCollage(
               items: items,
               forceAll: true,
               showPins: false,
-              reveal: false,
+              revealImmediately: true,
               interactive: true,
-              showMobileMore: false,
             ),
           ],
         ],
       ),
     );
   }
+
+  Widget _moreButton() => GestureDetector(
+        onTap: () => setState(() => _showAllMobile = !_showAllMobile),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: const Color(0xFFC9A96A)),
+            borderRadius: BorderRadius.circular(30),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+            child: Text(
+              _showAllMobile ? 'عرض أقل' : 'شاهد المزيد',
+              style: const TextStyle(
+                color: Color(0xFFC9A96A),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      );
 }
