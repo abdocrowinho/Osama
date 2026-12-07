@@ -23,6 +23,7 @@ class WorksStage extends StatefulWidget {
 class _WorksStageState extends State<WorksStage> {
   final GlobalKey _trackKey = GlobalKey();
   final ValueNotifier<double> _progress = ValueNotifier(0);
+  final ValueNotifier<double> _scrollPosition = ValueNotifier(0);
   ValueNotifier<double>? _scrollNotifier;
   double _scrollOffset = 0;
   double _sectionStart = 0;
@@ -52,11 +53,13 @@ class _WorksStageState extends State<WorksStage> {
   void dispose() {
     _scrollNotifier?.removeListener(_handleScroll);
     _progress.dispose();
+    _scrollPosition.dispose();
     super.dispose();
   }
 
   void _handleScroll() {
     _scrollOffset = _scrollNotifier?.value ?? 0;
+    _scrollPosition.value = _scrollOffset;
     _updateProgress();
   }
 
@@ -68,6 +71,7 @@ class _WorksStageState extends State<WorksStage> {
       if (!_hasMeasured || (nextStart - _sectionStart).abs() > .5) {
         _sectionStart = nextStart;
         _hasMeasured = true;
+        _scrollPosition.value = _scrollOffset;
         _updateProgress();
       }
     });
@@ -138,11 +142,8 @@ class _WorksStageState extends State<WorksStage> {
         height: trackHeight,
         child: Stack(
           children: [
-            Positioned(
-              top: _pinnedOffset(viewport.height, trackHeight),
-              left: 0,
-              right: 0,
-              height: viewport.height,
+            ValueListenableBuilder<double>(
+              valueListenable: _scrollPosition,
               child: ClipRect(
                 child: ColoredBox(
                   color: context.palette.background,
@@ -200,16 +201,24 @@ class _WorksStageState extends State<WorksStage> {
                   ),
                 ),
               ),
+              builder: (context, scroll, child) {
+                final maxOffset = trackHeight - viewport.height;
+                final pinned = (scroll - _sectionStart)
+                    .clamp(0.0, maxOffset)
+                    .toDouble();
+                return Positioned(
+                  top: pinned,
+                  left: 0,
+                  right: 0,
+                  height: viewport.height,
+                  child: child!,
+                );
+              },
             ),
           ],
         ),
       ),
     );
-  }
-
-  double _pinnedOffset(double height, double trackHeight) {
-    final maxOffset = trackHeight - height;
-    return (_scrollOffset - _sectionStart).clamp(0.0, maxOffset).toDouble();
   }
 
   Widget _buildWorld(
