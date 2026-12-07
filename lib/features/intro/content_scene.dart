@@ -4,6 +4,7 @@ import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
 import 'package:osama_marble/features/intro/finishing_scene.dart';
+import 'package:osama_marble/features/intro/intro_staggered_copy.dart';
 
 class ContentScene extends StatelessWidget {
   const ContentScene({
@@ -14,6 +15,7 @@ class ContentScene extends StatelessWidget {
     required this.size,
     required this.reduceMotion,
     this.parallax = Offset.zero,
+    this.live = true,
   });
 
   final IntroSceneData scene;
@@ -22,6 +24,7 @@ class ContentScene extends StatelessWidget {
   final Size size;
   final bool reduceMotion;
   final Offset parallax;
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +50,7 @@ class ContentScene extends StatelessWidget {
         mathPiOver180;
     final textWidth = mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble();
 
-    if (isMachine) return FinishingScene(scene: scene, size: size, progress: progress, reduceMotion: reduceMotion, parallax: parallax);
+    if (isMachine) return FinishingScene(scene: scene, size: size, progress: progress, reduceMotion: reduceMotion, parallax: parallax, live: live);
 
     return Stack(children: [
       if (mobile)
@@ -188,40 +191,17 @@ class ContentScene extends StatelessWidget {
   }
 
 
-  Widget _copyContent(bool mobile, double titleSize, double descriptionSize) =>
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment:
-            mobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-        children: [
-          Text(
-            scene.tag,
-            textAlign: mobile ? TextAlign.center : TextAlign.start,
-            style: const TextStyle(
-              color: introGold,
-              fontFamily: 'Plex',
-              fontSize: 11,
-              letterSpacing: 4,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 18),
-          _title(titleSize, mobile),
-          const SizedBox(height: 14),
-          Text(
-            scene.description,
-            textAlign: mobile ? TextAlign.center : TextAlign.start,
-            style: AppText.body(
-              descriptionSize,
-              color: introText.withValues(alpha: .8),
-            ),
-          ),
-          if (scene.quote != null) ...[
-            const SizedBox(height: 22),
-            _quote(mobile),
-          ],
-        ],
-      );
+  Widget _copyContent(bool mobile, double titleSize, double descriptionSize) {
+    final children = <Widget>[
+      Text(scene.tag, textAlign: mobile ? TextAlign.center : TextAlign.start,
+        style: const TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4, fontWeight: FontWeight.w500)),
+      _title(titleSize, mobile),
+      Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start,
+        style: AppText.body(descriptionSize, color: introText.withValues(alpha: .8))),
+      if (scene.quote != null) _quote(mobile),
+    ];
+    return IntroStaggeredCopy(live: live, children: children);
+  }
 
   Widget _title(double size, bool mobile) => RichText(
         textAlign: mobile ? TextAlign.center : TextAlign.start,
