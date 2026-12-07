@@ -31,6 +31,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   late final Ticker _backgroundTicker;
   final ValueNotifier<double> _backgroundTime = ValueNotifier(0);
   Duration _backgroundElapsed = Duration.zero;
+  Duration _backgroundLastTick = Duration.zero;
   bool _appVisible = true;
   final FocusNode _focus = FocusNode();
   final ValueNotifier<Offset> _mouse = ValueNotifier(Offset.zero);
@@ -50,7 +51,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void _syncBackgroundTicker(bool disabled) {
     if (disabled || !_appVisible) {
       if (_backgroundTicker.isActive) {
-        _backgroundElapsed += _backgroundTicker.lastElapsedDuration ?? Duration.zero;
+        _backgroundElapsed += _backgroundLastTick;
+        _backgroundLastTick = Duration.zero;
         _backgroundTicker.stop();
       }
     } else if (!_backgroundTicker.isActive) {
@@ -66,6 +68,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..addStatusListener(_onMotionStatus);
     _release = AnimationController(vsync: this, duration: const Duration(milliseconds: 950))..addStatusListener(_onReleaseStatus);
     _backgroundTicker = createTicker((elapsed) {
+      _backgroundLastTick = elapsed;
       _backgroundTime.value =
           (_backgroundElapsed + elapsed).inMicroseconds / Duration.microsecondsPerSecond;
     });
