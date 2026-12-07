@@ -98,13 +98,12 @@ class EnglandFlagPainter extends CustomPainter {
       final x = i * stripWidth;
       final wave = math.sin(phase + i * .35) * (i * 1.2);
       final rect = Rect.fromLTWH(x, 1 + wave, stripWidth + .6, 34);
-      _paintFlagStrip(canvas, rect, stripWidth);
+      _paintFlagStrip(canvas, rect);
     }
   }
 
-  void _paintFlagStrip(Canvas canvas, Rect rect, double stripWidth) {
+  void _paintFlagStrip(Canvas canvas, Rect rect) {
     canvas.drawRect(rect, Paint()..color = Colors.white);
-    final center = rect.left + stripWidth / 2;
     if (rect.left <= 30 && rect.right >= 30) {
       canvas.drawRect(
         Rect.fromLTWH(28.2, rect.top, 3.6, rect.height),
