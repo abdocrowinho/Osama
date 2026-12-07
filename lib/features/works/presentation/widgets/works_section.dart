@@ -9,6 +9,7 @@ import 'package:osama_marble/features/works/presentation/state/works_state.dart'
 import 'package:osama_marble/features/works/presentation/widgets/work_collage.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_title_overlay.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_wall_background.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_zoom_stage.dart';
 
 class WorksSection extends StatefulWidget {
   const WorksSection({super.key});
