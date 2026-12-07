@@ -82,15 +82,15 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
           duration: const Duration(milliseconds: 700),
           curve: Curves.easeOutCubic,
           child: widget.showPin
-              ? _Pin(color: widget.pinColor, child: _polaroid())
-              : _polaroid(),
+              ? _Pin(color: widget.pinColor, child: _polaroid(visible))
+              : _polaroid(visible),
         ),
       ),
     );
   }
 
-  Widget _polaroid() => IgnorePointer(
-        ignoring: !widget.interactive,
+  Widget _polaroid(bool visible) => IgnorePointer(
+        ignoring: !widget.interactive || !visible,
         child: AnimatedScale(
           scale: _hovered ? widget.hoverScale : 1,
           duration: const Duration(milliseconds: 280),
