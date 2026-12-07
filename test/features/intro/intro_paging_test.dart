@@ -22,7 +22,7 @@ void main() {
       expect(middle.shade, .31);
       expect(end.topOffset, Offset.zero);
       expect(end.underOffset.dx, -240);
-      expect(end.scale, .93);
+      expect(end.scale, closeTo(.93, 1e-9));
       expect(end.shade, .62);
     });
 
