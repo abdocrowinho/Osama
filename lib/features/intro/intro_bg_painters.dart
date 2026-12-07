@@ -6,7 +6,7 @@ class IntroBackgroundPainter extends CustomPainter {
   IntroBackgroundPainter({
     required this.index,
     required this.viewportSize,
-    required this.ticker,
+    required this.time,
     required this.mouse,
     required this.bgOffset,
     required this.reduceMotion,
@@ -17,11 +17,11 @@ class IntroBackgroundPainter extends CustomPainter {
        _sweep = _createSweep(viewportSize, introBackgroundHues[index]),
        _veinMetrics = _createVeins().map((path) => path.computeMetrics().toList()).toList(),
        _number = _createNumber(index, viewportSize, introBackgroundHues[index]),
-       super(repaint: Listenable.merge([ticker, mouse, bgOffset]));
+       super(repaint: Listenable.merge([time, mouse, bgOffset]));
 
   final int index;
   final Size viewportSize;
-  final Animation<double> ticker;
+  final ValueListenable<double> time;
   final ValueListenable<Offset> mouse;
   final ValueListenable<Offset> bgOffset;
   final bool reduceMotion;
@@ -84,7 +84,7 @@ class IntroBackgroundPainter extends CustomPainter {
         : Offset.lerp(_smoothedMouse, targetMouse, .08)!;
     final mx = _smoothedMouse.dx;
     final my = _smoothedMouse.dy;
-    final seconds = reduceMotion ? 0.0 : ticker.value * 60;
+    final seconds = reduceMotion ? 0.0 : time.value;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.translate(-size.width * .25 + bgOffset.value.dx - mx * 22,
@@ -190,6 +190,6 @@ class IntroBackgroundPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant IntroBackgroundPainter oldDelegate) =>
       oldDelegate.index != index || oldDelegate.bgOffset != bgOffset ||
-      oldDelegate.ticker != ticker || oldDelegate.mouse != mouse ||
+      oldDelegate.time != time || oldDelegate.mouse != mouse ||
       oldDelegate.reduceMotion != reduceMotion || oldDelegate.viewportSize != viewportSize;
 }
