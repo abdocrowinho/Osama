@@ -12,6 +12,8 @@ class WorkPolaroid extends StatefulWidget {
     required this.pinColor,
     required this.interactive,
     required this.hoverEnabled,
+    this.forceHovered = false,
+    this.onHoverChanged,
     required this.showPin,
     required this.onTap,
   });
@@ -22,6 +24,8 @@ class WorkPolaroid extends StatefulWidget {
   final Color pinColor;
   final bool interactive;
   final bool hoverEnabled;
+  final bool forceHovered;
+  final ValueChanged<bool>? onHoverChanged;
   final bool showPin;
   final VoidCallback onTap;
 
@@ -35,7 +39,10 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
   @override
   void didUpdateWidget(covariant WorkPolaroid oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.interactive || !widget.hoverEnabled) _hovered.value = false;
+    if ((!widget.interactive || !widget.hoverEnabled) && _hovered.value) {
+      _hovered.value = false;
+      widget.onHoverChanged?.call(false);
+    }
   }
 
   @override
@@ -47,18 +54,25 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
   void _setHovered(bool value) {
     if (widget.interactive && widget.hoverEnabled && _hovered.value != value) {
       _hovered.value = value;
+      widget.onHoverChanged?.call(value);
     }
   }
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: _hovered,
-        builder: (context, hovered, _) => Transform.rotate(
-          angle: (hovered ? 0 : widget.rotation) * 0.017453292519943295,
-          child: widget.showPin
-              ? _Pin(color: widget.pinColor, child: _card(hovered))
-              : _card(hovered),
-        ),
+        builder: (context, hovered, _) {
+          final active = widget.forceHovered || hovered;
+          return Opacity(
+            opacity: hovered && !widget.forceHovered ? 0 : 1,
+            child: Transform.rotate(
+              angle: (active ? 0 : widget.rotation) * 0.017453292519943295,
+              child: widget.showPin
+                  ? _Pin(color: widget.pinColor, child: _card(active))
+                  : _card(active),
+            ),
+          );
+        },
       );
 
   Widget _card(bool hovered) => AnimatedScale(
