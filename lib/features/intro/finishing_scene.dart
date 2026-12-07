@@ -48,19 +48,15 @@ class FinishingScene extends StatelessWidget {
               child: Transform.translate(
             offset: Offset(parallax.dx * .5, parallax.dy * .5),
             child: IntroStaggeredCopy(live: live, children: [
-                  const Text('FINISHING', style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4)),
-                  const SizedBox(height: 18),
-                  Text(scene.title, style: AppText.display(mobile ? 38 : 84, color: introText), textDirection: TextDirection.rtl),
-                  const SizedBox(height: 14),
-                  Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start, style: AppText.body(mobile ? 15 : 22, color: introText.withValues(alpha: .8))),
-                  if (scene.quote != null) ...[
-                    const SizedBox(height: 22),
+                  Padding(padding: const EdgeInsets.only(bottom: 18), child: const Text('FINISHING', style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4))),
+                  Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(scene.title, style: AppText.display(mobile ? 38 : 84, color: introText), textDirection: TextDirection.rtl)),
+                  Padding(padding: const EdgeInsets.only(bottom: 22), child: Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start, style: AppText.body(mobile ? 15 : 22, color: introText.withValues(alpha: .8)))),
+                  if (scene.quote != null)
                     Container(
                       padding: const EdgeInsetsDirectional.only(start: 16),
                       decoration: const BoxDecoration(border: BorderDirectional(start: BorderSide(color: introGold, width: 2))),
                       child: Text(scene.quote!, style: AppText.display(mobile ? 16 : 22, color: introGold)),
                     ),
-                  ],
               ]),
             ),
           ),
