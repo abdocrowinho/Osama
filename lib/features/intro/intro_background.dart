@@ -53,11 +53,6 @@ class _IntroBackgroundState extends State<IntroBackground> {
   );
 
   @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => Positioned.fill(
     child: RepaintBoundary(
       child: ClipRect(
