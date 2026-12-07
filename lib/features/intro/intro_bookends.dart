@@ -24,6 +24,7 @@ class IntroBookends {
     required int cacheWidth,
     required ValueListenable<double> exit,
     required bool reduceMotion,
+    required bool live,
   }) {
     final mobile = _isMobileSize(size);
     final indexes = mobile ? [3, 2] : [0, 1, 2, 3];
@@ -40,7 +41,7 @@ class IntroBookends {
             child: Row(children: [
               for (var slot = 0; slot < indexes.length; slot++)
                 _openingSlab(indexes[slot], slot, indexes.length, size, cacheWidth, exit,
-                  reduceMotion, gap: gap),
+                  reduceMotion, live: live, gap: gap),
             ]),
           ),
         ),
@@ -58,6 +59,7 @@ class IntroBookends {
     int cacheWidth,
     ValueListenable<double> exit,
     bool reduceMotion, {
+    required bool live,
     required double gap,
   }) => Expanded(
     child: Padding(
@@ -72,6 +74,7 @@ class IntroBookends {
           delay: Duration(milliseconds: slot * 170),
           offset: Offset(0, -size.height * .7),
           reduceMotion: reduceMotion,
+          active: live,
           child: _slab(_openingImages[imageIndex], cacheWidth),
         ),
       ),
@@ -86,9 +89,10 @@ class IntroBookends {
           child: Transform.translate(offset: Offset(0, -value * 28), child: child),
         ),
         child: _DelayedSlideIn(
-          delay: const Duration(milliseconds: 850),
+          delay: const Duration(milliseconds: 1450),
           offset: const Offset(0, 24),
           reduceMotion: reduceMotion,
+          active: true,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('أسامة غريب', textAlign: TextAlign.center,
               style: AppText.display(_isMobileSize(size) ? 48 : 76, color: introText)),
@@ -202,11 +206,12 @@ class IntroBookends {
 }
 
 class _DelayedSlideIn extends StatefulWidget {
-  const _DelayedSlideIn({required this.child, required this.delay, required this.offset, required this.reduceMotion});
+  const _DelayedSlideIn({required this.child, required this.delay, required this.offset, required this.reduceMotion, this.active = true});
   final Widget child;
   final Duration delay;
   final Offset offset;
   final bool reduceMotion;
+  final bool active;
 
   @override
   State<_DelayedSlideIn> createState() => _DelayedSlideInState();
@@ -224,11 +229,16 @@ class _DelayedSlideInState extends State<_DelayedSlideIn> with SingleTickerProvi
     super.initState();
     if (widget.reduceMotion) {
       _controller.value = 1;
-    } else {
-      _delay = Timer(widget.delay, () {
-        if (mounted) _controller.forward();
-      });
+    } else if (widget.active) {
+      _schedule();
     }
+  }
+
+  void _schedule() {
+    _delay?.cancel();
+    _delay = Timer(widget.delay, () {
+      if (mounted && widget.active) _controller.forward(from: 0);
+    });
   }
 
   @override
@@ -236,7 +246,19 @@ class _DelayedSlideInState extends State<_DelayedSlideIn> with SingleTickerProvi
     super.didUpdateWidget(oldWidget);
     if (widget.reduceMotion && !oldWidget.reduceMotion) {
       _delay?.cancel();
+      _controller.stop();
       _controller.value = 1;
+    } else if (!widget.reduceMotion && oldWidget.reduceMotion) {
+      _controller.reset();
+      if (widget.active) _schedule();
+    }
+    if (!widget.active && oldWidget.active) {
+      _delay?.cancel();
+      _controller.stop();
+      _controller.reset();
+    } else if (widget.active && !oldWidget.active && !widget.reduceMotion) {
+      _controller.reset();
+      _schedule();
     }
   }
 

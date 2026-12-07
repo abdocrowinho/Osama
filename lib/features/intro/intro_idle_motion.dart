@@ -27,8 +27,14 @@ class _IntroIdleMotionState extends State<IntroIdleMotion> with SingleTickerProv
   @override
   void didUpdateWidget(covariant IntroIdleMotion oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.enabled && !oldWidget.enabled) _controller.repeat(reverse: true);
-    if (!widget.enabled && oldWidget.enabled) _controller.stop();
+    if (!widget.enabled && oldWidget.enabled) {
+      _controller.stop();
+      _controller.reset();
+    }
+    if (widget.enabled && !oldWidget.enabled) {
+      _controller.reset();
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override

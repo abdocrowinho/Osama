@@ -78,7 +78,7 @@ class _IntroSlideState extends State<IntroSlide> with SingleTickerProviderStateM
       else
         Positioned.fill(child: ColoredBox(color: introSlideColors[widget.index])),
       if (widget.index == 0 && widget.openingExit != null)
-        IntroBookends.opening(size: widget.size, cacheWidth: cacheWidth, exit: widget.openingExit!, reduceMotion: widget.reduceMotion),
+        IntroBookends.opening(size: widget.size, cacheWidth: cacheWidth, exit: widget.openingExit!, reduceMotion: widget.reduceMotion, live: widget.live),
       if (widget.index > 0 && widget.index < 7)
         ContentScene(
           scene: introScenes[widget.index - 1],

@@ -48,7 +48,7 @@ void main() {
     double opacity(WidgetTester tester) =>
         tester.widget<Opacity>(find.byKey(opacityKey)).opacity;
 
-    testWidgets('copy stays visible after a completed forward or reverse transition', (tester) async {
+    testWidgets('copy remains visible while outgoing and replays when active again', (tester) async {
       await tester.pumpWidget(app(live: true, visible: true));
       await tester.pump(const Duration(milliseconds: 1200));
       await tester.pump();
@@ -60,6 +60,8 @@ void main() {
 
       await tester.pumpWidget(app(live: true, visible: true));
       await tester.pump();
+      expect(opacity(tester), 0);
+      await tester.pump(const Duration(milliseconds: 1200));
       expect(opacity(tester), 1);
     });
 
