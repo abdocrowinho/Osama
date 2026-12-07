@@ -17,7 +17,7 @@ class IntroBackground extends StatefulWidget {
   final Size size;
   final ValueListenable<double> time;
   final ValueListenable<Offset> mouse;
-  final Offset bgOffset;
+  final ValueListenable<Offset> bgOffset;
   final bool reduceMotion;
 
   @override
@@ -25,13 +25,11 @@ class IntroBackground extends StatefulWidget {
 }
 
 class _IntroBackgroundState extends State<IntroBackground> {
-  late final ValueNotifier<Offset> _offset;
   late IntroBackgroundPainter _painter;
 
   @override
   void initState() {
     super.initState();
-    _offset = ValueNotifier(widget.bgOffset);
     _painter = _createPainter();
   }
 
@@ -43,7 +41,6 @@ class _IntroBackgroundState extends State<IntroBackground> {
         oldWidget.reduceMotion != widget.reduceMotion) {
       _painter = _createPainter();
     }
-    if (oldWidget.bgOffset != widget.bgOffset) _offset.value = widget.bgOffset;
   }
 
   IntroBackgroundPainter _createPainter() => IntroBackgroundPainter(
@@ -51,13 +48,12 @@ class _IntroBackgroundState extends State<IntroBackground> {
     viewportSize: widget.size,
     time: widget.time,
     mouse: widget.mouse,
-    bgOffset: _offset,
+    bgOffset: widget.bgOffset,
     reduceMotion: widget.reduceMotion,
   );
 
   @override
   void dispose() {
-    _offset.dispose();
     super.dispose();
   }
 
