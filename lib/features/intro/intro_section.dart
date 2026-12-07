@@ -1,10 +1,10 @@
-import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
+import 'package:osama_marble/features/intro/intro_input_gate.dart';
 import 'package:osama_marble/features/intro/intro_slide.dart';
 import 'package:osama_marble/features/intro/presentation/cubit/intro_cubit.dart';
 import 'package:osama_marble/features/intro/presentation/intent/intro_intent.dart';
@@ -25,8 +25,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   late final AnimationController _release;
   final FocusNode _focus = FocusNode();
   final ValueNotifier<Offset> _mouse = ValueNotifier(Offset.zero);
-  Timer? _rearmTimer;
-  bool _armed = true;
+  final IntroInputGate _inputGate = IntroInputGate();
   double _dragDistance = 0;
   bool _releaseAnimation = false;
   bool _reenterAnimation = false;
@@ -43,7 +42,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
 
   @override
   void dispose() {
-    _rearmTimer?.cancel();
+    _inputGate.dispose();
     _motion.dispose();
     _release.dispose();
     _focus.dispose();
@@ -55,11 +54,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void releaseForNavigation(VoidCallback afterRelease) {
     if (isReleased) { afterRelease(); return; }
     _releaseAnimation = true;
-    _release.forward(from: 0).then((_) {
-      _cubit.onIntent(const IntroForceReleased());
-      widget.onReleased?.call(true);
-      afterRelease();
-    });
+    _release.forward(from: 0).then((_) => afterRelease());
   }
 
   void reenterHome() {
@@ -120,16 +115,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     if (forward) { _motion.forward(from: 0); } else { _motion.reverse(from: 1); }
   }
 
-  void _armAgain() {
-    _rearmTimer?.cancel();
-    _rearmTimer = Timer(const Duration(milliseconds: 170), () => _armed = true);
-  }
-
   void _consumeDelta(double dy) {
-    _armAgain();
-    if (dy.abs() <= 6 || !_armed || _cubit.state.busy || isReleased) return;
-    _armed = false;
-    _step(dy > 0);
+    if (_inputGate.consume(dy, busy: _cubit.state.busy || isReleased)) _step(dy > 0);
   }
 
   void _onPointerSignal(PointerSignalEvent event) {
@@ -195,10 +182,12 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
                 onHover: (event) => _onMouse(event, MediaQuery.sizeOf(context)),
                 child: AnimatedBuilder(
                   animation: _release,
-                  builder: (context, child) => Transform.translate(
-                    offset: Offset(0, -MediaQuery.sizeOf(context).height * _release.value),
-                    child: child,
-                  ),
+                  builder: (context, child) => Layout.reduceMotion(context)
+                      ? Opacity(opacity: 1 - _release.value, child: child)
+                      : Transform.translate(
+                          offset: Offset(0, -MediaQuery.sizeOf(context).height * _release.value),
+                          child: child,
+                        ),
                   child: _buildSlides(context, state, Layout.reduceMotion(context)),
                 ),
               ),
@@ -216,6 +205,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     final incoming = forward ? state.target : state.from;
     final under = forward ? state.from : state.target;
     final duration = reduced ? const Duration(milliseconds: 250) : const Duration(milliseconds: 1150);
+    final releaseDuration = reduced ? const Duration(milliseconds: 250) : const Duration(milliseconds: 950);
+    if (_release.duration != releaseDuration) _release.duration = releaseDuration;
     if (moving && _motion.duration != duration) _motion.duration = duration;
 
     return AnimatedBuilder(
