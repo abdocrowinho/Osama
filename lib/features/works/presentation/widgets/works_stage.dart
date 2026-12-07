@@ -23,6 +23,7 @@ class WorksStage extends StatefulWidget {
 class _WorksStageState extends State<WorksStage> {
   final GlobalKey _trackKey = GlobalKey();
   final ValueNotifier<double> _progress = ValueNotifier(0);
+  final ValueNotifier<double> _completeProgress = ValueNotifier(1);
   final ValueNotifier<double> _scrollPosition = ValueNotifier(0);
   ValueNotifier<double>? _scrollNotifier;
   double _scrollOffset = 0;
@@ -54,6 +55,7 @@ class _WorksStageState extends State<WorksStage> {
     _scrollNotifier?.removeListener(_handleScroll);
     _progress.dispose();
     _scrollPosition.dispose();
+    _completeProgress.dispose();
     super.dispose();
   }
 
@@ -97,7 +99,12 @@ class _WorksStageState extends State<WorksStage> {
     final reduceMotion = Layout.reduceMotion(context);
     final windowTop = mobile ? .25 : .31;
     final windowHeight = viewport.height * (1 - windowTop);
-    final layout = mobile
+    final layout = reduceMotion && mobile
+        ? mobileStaticWorksLayout(
+            count: widget.items.length,
+            windowWidth: viewport.width,
+          )
+        : mobile
         ? mobileWorksLayout(
             count: widget.items.length,
             windowWidth: viewport.width,
@@ -109,11 +116,16 @@ class _WorksStageState extends State<WorksStage> {
             windowHeight: windowHeight,
           );
     final world = RepaintBoundary(
-      child: _buildWorld(context, layout, mobile, reduceMotion),
+      child: _buildWorld(
+        context,
+        layout,
+        mobile,
+        reduceMotion,
+        reduceMotion ? _completeProgress : _progress,
+      ),
     );
 
     if (reduceMotion) {
-      _progress.value = 1;
       return ColoredBox(
         color: context.palette.background,
         child: Padding(
@@ -226,6 +238,7 @@ class _WorksStageState extends State<WorksStage> {
     WorksLayoutResult layout,
     bool mobile,
     bool reduceMotion,
+    ValueListenable<double> progress,
   ) {
     return SizedBox(
       width: layout.worldWidth,
@@ -237,7 +250,7 @@ class _WorksStageState extends State<WorksStage> {
             child: CustomPaint(
               painter: WorksThreadsPainter(
                 layout: layout,
-                progress: _progress,
+                progress: progress,
                 mobile: mobile,
               ),
             ),
