@@ -63,6 +63,36 @@ void main() {
       expect(opacity(tester), 1);
     });
 
+    testWidgets('forward and reverse transitions leave idle copy fully visible', (tester) async {
+      const forward = IntroState(index: 0, from: 0, target: 1, phase: IntroPhase.animating);
+      await tester.pumpWidget(app(
+        live: isSlideLive(index: 1, state: forward, progress: .56),
+        visible: true,
+      ));
+      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pumpWidget(app(
+        live: isSlideLive(index: 1, state: const IntroState(index: 1), progress: 1),
+        visible: true,
+      ));
+      expect(opacity(tester), 1);
+
+      const reverse = IntroState(index: 1, from: 1, target: 0, phase: IntroPhase.animating);
+      await tester.pumpWidget(app(
+        live: isSlideLive(index: 0, state: reverse, progress: 1),
+        visible: true,
+      ));
+      await tester.pumpWidget(app(
+        live: isSlideLive(index: 0, state: reverse, progress: .44),
+        visible: true,
+      ));
+      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pumpWidget(app(
+        live: isSlideLive(index: 0, state: const IntroState(index: 0), progress: 0),
+        visible: true,
+      ));
+      expect(opacity(tester), 1);
+    });
+
     testWidgets('copy does not fade back when covered mid-stagger', (tester) async {
       await tester.pumpWidget(app(live: true, visible: true));
       await tester.pump(const Duration(milliseconds: 240));
