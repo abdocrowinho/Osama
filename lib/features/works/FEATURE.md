@@ -1,11 +1,12 @@
 # works
 
-Gallery of finished-work photos presented as a pinned Polaroid board, with the existing full-screen lightbox.
+Finished-work gallery with a scroll-driven zoom stage and the existing full-screen lightbox.
 
-- `WorksSection` keeps the section heading and binds the current `WorksCubit` state to `WorkCollage`.
-- `WorkCollage` replaces the former responsive grid with a warm dark board and fixed, normalized layouts from `works_board_layout.dart`.
-- Desktop uses a layered scatter layout with stable rotations and z-order. Hover raises the selected Polaroid, straightens and scales it; tapping still dispatches `WorkOpened` to the existing cubit.
-- Mobile uses a two-column overlapping layout, initially showing up to eight works with a "شاهد المزيد" toggle.
-- Images use the existing compact `Assets.work(number)` WebP assets through `LazyPhoto`.
-- Cards reveal once with a 60ms stagger. `Layout.reduceMotion` disables entrance and hover motion.
-- `Lightbox`, entities, use cases, state, and cubit behavior remain unchanged.
+- `WorksSection` measures its stable document start and maps scroll progress to a 2.6-viewport pinned track.
+- `WorksZoomStage` eases the board from a centered 0.36 scale to a full-stage board by 75% progress, then holds it for interaction.
+- `WorksTitleOverlay` animates the section heading into the large ivory title over a subtle dark scrim.
+- Cards keep normalized positions and rotations from `works_board_layout.dart`; mobile starts with eight compact cards and offers the remaining works below the released stage.
+- `WorkPolaroid` owns hover state locally. The keyed `Positioned` preserves each card's State during layout changes, and reveal staggering is triggered once by scroll progress.
+- At 90% progress cards become interactive and continue dispatching the existing `WorkOpened` intent to the unchanged Lightbox/Cubit flow.
+- `Layout.reduceMotion` bypasses the pinned zoom and pins, showing the regular static gallery instead.
+- No new packages; existing entities, use cases, cubit, state, and Lightbox behavior remain unchanged.
