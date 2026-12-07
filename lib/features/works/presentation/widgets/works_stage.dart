@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
-import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
@@ -10,6 +9,7 @@ import 'package:osama_marble/features/works/presentation/intent/works_intent.dar
 import 'package:osama_marble/features/works/presentation/widgets/work_polaroid.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_camera.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_heading.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_threads_painter.dart';
 
 class WorksStage extends StatefulWidget {
@@ -140,7 +140,7 @@ class _WorksStageState extends State<WorksStage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _heading(context, viewport.width),
+              WorksHeading(width: viewport.width),
               const SizedBox(height: 28),
               SizedBox(height: layout.worldHeight, child: world),
             ],
@@ -289,33 +289,4 @@ class _WorksStageState extends State<WorksStage> {
     );
   }
 
-  Widget _heading(BuildContext context, double width) {
-    final size = (width * .054).clamp(34.0, 78.0).toDouble();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('٠٣', style: AppText.label(color: context.palette.brass)),
-            const SizedBox(width: 10),
-            Container(width: 24, height: 1, color: context.palette.brass),
-            const SizedBox(width: 10),
-            Text('أعمالنا', style: AppText.label(color: context.palette.muted)),
-          ],
-        ),
-        const SizedBox(height: 12),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerEnd,
-          child: Text(
-            'حجرٌ يترك أثره في المكان',
-            textAlign: TextAlign.right,
-            maxLines: 1,
-            style: AppText.display(size, color: context.palette.textPrimary),
-          ),
-        ),
-      ],
-    );
-  }
 }
