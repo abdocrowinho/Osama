@@ -5,8 +5,10 @@ The intro is a full-screen, eight-slide overlay. Input advances or reverses exac
 ## Structure
 - `intro_section.dart`: owns the slide and release animation controllers, pointer/trackpad/keyboard/touch input, mouse parallax, progress markers and the opening hint
 - `presentation/intent`, `presentation/state`, `presentation/cubit`: MVI step eligibility and the idle/animating/released phases; animation controllers and interpolation stay in the view
-- `intro_pose.dart`: slide directions, palette, easing and pure transition pose calculation
+- `intro_pose.dart` and `intro_slide_transition.dart`: slide directions, palette, easing, pose calculation and isolated layer transforms
 - `intro_input_gate.dart`: 170ms armed input gate that collapses trackpad momentum into one step
+- `intro_indicators.dart`: read-only eight-step marker and animated opening hint
+- `intro_staggered_copy.dart` and `intro_idle_motion.dart`: live text reveal and subtle idle movement
 - `intro_slide.dart`: one isolated slide layer
 - `content_scene.dart` and `finishing_scene.dart`: service slides and the floor-polisher scene
 - `intro_bookends.dart`: opening identity reveal and closing brand scene
