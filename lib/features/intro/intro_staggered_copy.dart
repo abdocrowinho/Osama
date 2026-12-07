@@ -30,6 +30,7 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
     if (!widget.visible && oldWidget.visible) _controller.reset();
     if (widget.visible && oldWidget.visible && oldWidget.live && !widget.live) {
       _controller.stop();
+      if (_controller.value > 0) _controller.value = 1;
     }
     if (widget.visible && !oldWidget.visible && widget.live && !widget.reduceMotion) {
       _controller.forward(from: 0);
