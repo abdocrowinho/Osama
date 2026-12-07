@@ -15,8 +15,8 @@ class ContentScene extends StatelessWidget {
     required this.progress,
     required this.size,
     required this.reduceMotion,
-    this.parallax = Offset.zero,
     this.live = true,
+    this.visible = true,
   });
 
   final IntroSceneData scene;
@@ -24,8 +24,8 @@ class ContentScene extends StatelessWidget {
   final double progress;
   final Size size;
   final bool reduceMotion;
-  final Offset parallax;
   final bool live;
+  final bool visible;
 
   @override
   Widget build(BuildContext context) {
@@ -51,14 +51,14 @@ class ContentScene extends StatelessWidget {
         mathPiOver180;
     final textWidth = mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble();
 
-    if (isMachine) return FinishingScene(scene: scene, size: size, progress: progress, reduceMotion: reduceMotion, parallax: parallax, live: live);
+    if (isMachine) return FinishingScene(scene: scene, size: size, progress: progress, reduceMotion: reduceMotion, live: live, visible: visible);
 
     return Stack(children: [
       if (mobile)
-        _mobileImage(imageHeight, imageWidth, phase, rotation, false, parallax)
+        _mobileImage(imageHeight, imageWidth, phase, rotation, false)
       else
-        _desktopImage(imageHeight, imageWidth, dx, rotation, false, parallax),
-      _copy(mobile, textWidth, phase, parallax),
+        _desktopImage(imageHeight, imageWidth, dx, rotation, false),
+      _copy(mobile, textWidth, phase),
     ]);
   }
 
@@ -68,12 +68,10 @@ class ContentScene extends StatelessWidget {
     double dx,
     double rotation,
     bool isMachine,
-    Offset parallax,
   ) {
     final marbleLeft = index.isOdd || index == 2;
     final side = marbleLeft ? 0.06 * size.width : null;
     final right = marbleLeft ? null : 0.06 * size.width;
-    final pointerRotation = (parallax.dx / size.width + parallax.dy / size.height) * 9 * mathPiOver180;
     final baseRotation = (marbleLeft ? -3 : 3) * mathPiOver180;
     final sweep = clamp01((progress - .25) / .5);
     final machineShift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
@@ -85,9 +83,9 @@ class ContentScene extends StatelessWidget {
       height: height,
       child: Stack(clipBehavior: Clip.none, children: [
         Transform.translate(
-          offset: Offset(dx + parallax.dx + (isMachine ? machineShift : 0), parallax.dy),
+          offset: Offset(dx + (isMachine ? machineShift : 0), 0),
           child: Transform.rotate(
-            angle: rotation + baseRotation + pointerRotation,
+            angle: rotation + baseRotation,
             child: isMachine ? _marbleImage(height, true) : IntroIdleMotion(child: _marbleImage(height, false), enabled: !reduceMotion),
           ),
         ),
@@ -100,8 +98,8 @@ class ContentScene extends StatelessWidget {
             child: Transform.rotate(
               angle: -5 * mathPiOver180,
               child: Transform.translate(
-                offset: Offset(-dx + parallax.dx, parallax.dy),
-                child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain),
+                offset: Offset(-dx, 0),
+                child: RepaintBoundary(child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
               ),
             ),
           ),
@@ -115,9 +113,7 @@ class ContentScene extends StatelessWidget {
     IntroPhase phase,
     double rotation,
     bool isMachine,
-    Offset parallax,
   ) {
-    final pointerRotation = (parallax.dx / size.width + parallax.dy / size.height) * 9 * mathPiOver180;
     final sweep = clamp01((progress - .25) / .5);
     final machineShift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
     return Positioned(
@@ -129,11 +125,11 @@ class ContentScene extends StatelessWidget {
         Transform.translate(
           offset: Offset(
             (index.isOdd ? -1 : 1) * ((1 - phase.enter) + phase.exit) *
-                size.width * 1.1 + (isMachine ? machineShift : 0) + parallax.dx,
-            parallax.dy,
+                size.width * 1.1 + (isMachine ? machineShift : 0),
+            0,
           ),
           child: Transform.rotate(
-            angle: rotation + pointerRotation,
+            angle: rotation,
             child: IntroIdleMotion(child: _marbleImage(height, isMachine), enabled: !reduceMotion),
           ),
         ),
@@ -142,9 +138,9 @@ class ContentScene extends StatelessWidget {
   }
 
   Widget _marbleImage(double height, bool isMachine) {
-    final image = Image.asset(scene.image, fit: BoxFit.contain);
-    if (isMachine) return image;
-    return Container(
+    final image = Image.asset(scene.image, fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true);
+    if (isMachine) return RepaintBoundary(child: image);
+    return RepaintBoundary(child: Container(
       decoration: const BoxDecoration(
         boxShadow: [
           BoxShadow(
@@ -158,10 +154,10 @@ class ContentScene extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         child: SizedBox(height: height, child: image),
       ),
-    );
+    ));
   }
 
-  Widget _copy(bool mobile, double width, IntroPhase phase, Offset parallax) {
+  Widget _copy(bool mobile, double width, IntroPhase phase) {
     final marbleLeft = index.isOdd || index == 2;
     final alignment = mobile
         ? Alignment.bottomCenter
@@ -181,14 +177,11 @@ class ContentScene extends StatelessWidget {
           bottom: mobile ? size.height * .09 : 0,
         ),
         child: Transform.translate(
-          offset: Offset(parallax.dx * .5, (mobile ? 0 : dy) + parallax.dy * .5),
-          child: Opacity(
+          offset: Offset(0, mobile ? 0 : dy),
+          child: RepaintBoundary(child: Opacity(
             opacity: phase.opacity,
-            child: SizedBox(
-              width: width,
-              child: _copyContent(mobile, titleSize, descriptionSize),
-            ),
-          ),
+            child: SizedBox(width: width, child: _copyContent(mobile, titleSize, descriptionSize)),
+          )),
         ),
       ),
     );
@@ -204,7 +197,7 @@ class ContentScene extends StatelessWidget {
         style: AppText.body(descriptionSize, color: introText.withValues(alpha: .8)))),
       if (scene.quote != null) _quote(mobile),
     ];
-    return IntroStaggeredCopy(live: live, reduceMotion: reduceMotion, children: children);
+    return IntroStaggeredCopy(live: live, visible: visible, reduceMotion: reduceMotion, children: children);
   }
 
   Widget _title(double size, bool mobile) => RichText(
