@@ -6,7 +6,7 @@ class IntroBackground extends StatefulWidget {
     super.key,
     required this.index,
     required this.size,
-    required this.ticker,
+    required this.time,
     required this.mouse,
     required this.bgOffset,
     required this.reduceMotion,
@@ -14,7 +14,7 @@ class IntroBackground extends StatefulWidget {
 
   final int index;
   final Size size;
-  final Animation<double> ticker;
+  final ValueListenable<double> time;
   final ValueListenable<Offset> mouse;
   final Offset bgOffset;
   final bool reduceMotion;
@@ -48,7 +48,7 @@ class _IntroBackgroundState extends State<IntroBackground> {
   IntroBackgroundPainter _createPainter() => IntroBackgroundPainter(
     index: widget.index,
     viewportSize: widget.size,
-    ticker: widget.ticker,
+    time: widget.time,
     mouse: widget.mouse,
     bgOffset: _offset,
     reduceMotion: widget.reduceMotion,
