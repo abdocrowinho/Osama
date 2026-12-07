@@ -20,10 +20,10 @@ const desktopWorkBoardLayout = <WorkBoardPosition>[
   WorkBoardPosition(.28, .60, 7),
   WorkBoardPosition(.52, .60, -4),
   WorkBoardPosition(.76, .60, 6),
-  WorkBoardPosition(.04, .79, -4),
-  WorkBoardPosition(.28, .79, 5),
-  WorkBoardPosition(.52, .79, -6),
-  WorkBoardPosition(.76, .79, 4),
+  WorkBoardPosition(.04, .77, -4),
+  WorkBoardPosition(.28, .77, 5),
+  WorkBoardPosition(.52, .77, -6),
+  WorkBoardPosition(.76, .77, 4),
 ];
 
 const compactMobileWorkBoardLayout = <WorkBoardPosition>[
