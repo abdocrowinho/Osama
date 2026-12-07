@@ -48,9 +48,6 @@ class _EnglandJourneyState extends State<EnglandJourney>
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     final reduce = Layout.reduceMotion(context);
-    final progress = reduce ? 1.0 : _controller.value;
-    final routeProgress = (progress / .7).clamp(0.0, 1.0);
-    final cardProgress = ((progress - .7) / .3).clamp(0.0, 1.0);
     return VisibilityDetector(
       key: const ValueKey('england-journey-visibility'),
       onVisibilityChanged: _onVisibility,
@@ -63,7 +60,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
               animation: _controller,
               builder: (context, _) => CustomPaint(
                 painter: EnglandRoutePainter(
-                  progress: reduce ? 1 : routeProgress,
+                  progress: reduce ? 1 : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
                   startX: mobile ? .5 : .75,
                   endX: mobile ? .5 : .25,
                   accent: context.palette.brass,
@@ -73,8 +70,13 @@ class _EnglandJourneyState extends State<EnglandJourney>
           ),
           AnimatedBuilder(
             animation: _controller,
-            child: IndianAboutCard(paragraph: widget.paragraph),
+            child: Align(
+              alignment: mobile ? Alignment.center : AlignmentDirectional.centerEnd,
+              child: IndianAboutCard(paragraph: widget.paragraph),
+            ),
             builder: (context, child) {
+              final progress = reduce ? 1.0 : _controller.value;
+              final cardProgress = ((progress - .7) / .3).clamp(0.0, 1.0).toDouble();
               final t = Curves.easeOutCubic.transform(cardProgress);
               return Opacity(
                 opacity: t,
@@ -137,7 +139,7 @@ class EnglandRoutePainter extends CustomPainter {
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round;
     for (double d = 0; d < visibleLength; d += 13) {
-      final segment = metric.extractPath(d, math.min(d + 6, visibleLength));
+      final segment = metric.extractPath(d, math.min(d + 6, visibleLength).toDouble());
       canvas.drawPath(segment, dashPaint);
     }
     _paintStops(canvas, metric, progress);
@@ -164,7 +166,7 @@ class EnglandRoutePainter extends CustomPainter {
   }
 
   void _paintPlane(Canvas canvas, PathMetric metric, double progress) {
-    final tangent = metric.getTangentForOffset(metric.length * progress.clamp(0, 1))!;
+    final tangent = metric.getTangentForOffset(metric.length * progress.clamp(0, 1).toDouble())!;
     canvas.save();
     canvas.translate(tangent.position.dx, tangent.position.dy);
     canvas.rotate(tangent.angle + math.pi / 2);
