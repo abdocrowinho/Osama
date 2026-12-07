@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_camera.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
 
 void main() {
@@ -71,3 +72,41 @@ void main() {
         second.centers.map((point) => (point.x, point.y)).toList());
   });
 }
+
+  test('mobile camera follows the alternating cards from first to last', () {
+    final layout = mobileWorksLayout(
+      count: 16,
+      windowWidth: 390,
+      windowHeight: 633,
+    );
+    final first = mobileWorksCamera(
+      progress: 0,
+      windowWidth: 390,
+      windowHeight: 633,
+      centers: layout.centers,
+    );
+    final last = mobileWorksCamera(
+      progress: .96,
+      windowWidth: 390,
+      windowHeight: 633,
+      centers: layout.centers,
+    );
+    expect(first.scale, 1);
+    expect(last.scale, 1);
+    expect(first.translateX, 195 - layout.centers.first.x);
+    expect(last.translateY, 316.5 - layout.centers.last.y);
+    for (var index = 1; index < layout.centers.length; index++) {
+      expect(layout.centers[index].x, isNot(layout.centers[index - 1].x));
+    }
+  });
+
+  test('reduced-motion mobile layout stays inside the viewport width', () {
+    final layout = mobileStaticWorksLayout(
+      count: 16,
+      windowWidth: 390,
+    );
+    for (final center in layout.centers) {
+      expect(center.x - layout.cardWidth / 2, greaterThanOrEqualTo(0));
+      expect(center.x + layout.cardWidth / 2, lessThanOrEqualTo(390));
+    }
+  });
