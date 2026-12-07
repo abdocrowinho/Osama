@@ -69,7 +69,7 @@ class WorkCollage extends StatelessWidget {
   }
 
   int _visibleCount(bool mobile) => mobile && !forceAll
-      ? math.min(_mobileInitialCount, items.length)
+      ? math.min(_mobileInitialCount, items.length).toInt()
       : items.length;
 
   Widget _board(
