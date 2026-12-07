@@ -11,9 +11,9 @@ class IntroBackgroundPainter extends CustomPainter {
     required this.bgOffset,
     required this.reduceMotion,
   }) :
-       _largeGlow = _radial(viewportSize, 62, introHsl(.34, introBackgroundHues[index], .50, .38), .62),
-       _secondGlow = _radial(viewportSize, 62, introHsl(.26, introBackgroundHues[index] + 35, .55, .34), .62),
-       _spot = _radial(viewportSize, 42, introHsl(.13, introBackgroundHues[index], .55, .62), .60),
+       _largeGlow = _radial(viewportSize, 62, introGlowColor(introBackgroundHues[index]), .62),
+       _secondGlow = _radial(viewportSize, 62, introSecondGlowColor(introBackgroundHues[index]), .62),
+       _spot = _radial(viewportSize, 42, introSpotColor(introBackgroundHues[index]), .60),
        _sweep = _createSweep(viewportSize, introBackgroundHues[index]),
        _veinMetrics = _createVeins().map((path) => path.computeMetrics().toList()).toList(),
        _number = _createNumber(index, viewportSize, introBackgroundHues[index]),
@@ -43,7 +43,7 @@ class IntroBackgroundPainter extends CustomPainter {
 
   static Shader _createSweep(Size size, double hue) => LinearGradient(
     begin: const Alignment(-1, -.2), end: const Alignment(1, .2),
-    colors: [Colors.transparent, introHsl(.16, hue, .60, .72), Colors.transparent],
+    colors: [Colors.transparent, introSweepColor(hue), Colors.transparent],
   ).createShader(Rect.fromLTWH(0, 0, size.width * 1.5 * .3, size.height * 1.5));
 
   static List<Path> _createVeins() => [
@@ -59,7 +59,7 @@ class IntroBackgroundPainter extends CustomPainter {
           fontSize: math.max(size.width, size.height) * .72,
           height: 1,
           foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = 1
-            ..color = introHsl(.09, hue, .30, .75))),
+            ..color = introNumberColor(hue))),
       textDirection: TextDirection.ltr,
       textHeightBehavior: const TextHeightBehavior(applyHeightToFirstAscent: false),
     )..layout();
@@ -95,7 +95,7 @@ class IntroBackgroundPainter extends CustomPainter {
     _paintVeins(canvas, expanded, seconds, mobile);
     _paintNumber(canvas, expanded, seconds);
     _paintDust(canvas, expanded, seconds, mobile);
-    if (index == 4 && !reduceMotion && !mobile) _paintSweep(canvas, expanded, seconds);
+    if (index == 4 && !reduceMotion) _paintSweep(canvas, expanded, seconds);
     canvas.restore();
   }
 
@@ -136,7 +136,7 @@ class IntroBackgroundPainter extends CustomPainter {
     canvas.scale(size.width / 1000, size.height / 600);
     final paint = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3
       ..strokeCap = StrokeCap.round
-      ..color = introHsl(.20, introBackgroundHues[index], .35, .68);
+      ..color = introVeinColor(introBackgroundHues[index]);
     final sourceIndexes = mobile ? [0, 2] : [0, 1, 2];
     final durations = [16.0, 21.0, 25.0];
     final delays = [0.0, 5.0, 9.0];
@@ -165,6 +165,7 @@ class IntroBackgroundPainter extends CustomPainter {
   void _paintDust(Canvas canvas, Size size, double seconds, bool mobile) {
     if (reduceMotion) return;
     final count = mobile ? 10 : 18;
+    final paint = Paint();
     for (var k = 0; k < count; k++) {
       final duration = (6 + k % 7).toDouble();
       final phase = ((seconds + k * .7) / duration) % 1;
@@ -173,7 +174,7 @@ class IntroBackgroundPainter extends CustomPainter {
       final y = origin.dy + size.height * (.06 - .40 * phase);
       final opacity = phase < .2 ? phase / .2 * .7 : (1 - phase) / .8 * .7;
       canvas.drawCircle(Offset(x, y), (2 + k % 3).toDouble() / 2,
-        Paint()..color = introHsl(opacity * .55, introBackgroundHues[index], .40, .82));
+        paint..color = introDustColor(introBackgroundHues[index], opacity));
     }
   }
 
