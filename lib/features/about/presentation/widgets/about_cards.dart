@@ -130,15 +130,15 @@ class _GalalaSurface extends StatelessWidget {
   }
 }
 
-class IndianAboutCard extends StatefulWidget {
-  const IndianAboutCard({super.key, required this.paragraph});
+class CalacattaAboutCard extends StatefulWidget {
+  const CalacattaAboutCard({super.key, required this.paragraph});
   final String paragraph;
 
   @override
-  State<IndianAboutCard> createState() => _IndianAboutCardState();
+  State<CalacattaAboutCard> createState() => _CalacattaAboutCardState();
 }
 
-class _IndianAboutCardState extends State<IndianAboutCard>
+class _CalacattaAboutCardState extends State<CalacattaAboutCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _breath;
 
