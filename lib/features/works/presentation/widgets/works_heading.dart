@@ -11,7 +11,7 @@ class WorksHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = (width * .054).clamp(34.0, 78.0).toDouble();
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
@@ -26,7 +26,7 @@ class WorksHeading extends StatelessWidget {
         const SizedBox(height: 12),
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: AlignmentDirectional.centerEnd,
+          alignment: AlignmentDirectional.centerStart,
           child: Text(
             'حجرٌ يترك أثره في المكان',
             textAlign: TextAlign.right,

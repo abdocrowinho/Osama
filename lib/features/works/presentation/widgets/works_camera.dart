@@ -23,8 +23,7 @@ WorksCameraTransform desktopWorksCamera({
   final scale = lerp(.6, 1, zoom);
   final translateX = (windowWidth - worldWidth * scale) / 2;
   final startY = (windowHeight - worldHeight * scale) / 2;
-  final translateY = lerp(startY, 0, zoom) +
-      ease((progress - .65) / .35) * (windowHeight - worldHeight);
+  final translateY = lerp(startY, 0, zoom);
   return WorksCameraTransform(
     scale: scale,
     translateX: translateX,

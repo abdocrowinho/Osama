@@ -5,7 +5,6 @@ import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
 import 'package:osama_marble/features/works/presentation/widgets/work_polaroid.dart';
-import 'package:osama_marble/features/works/presentation/widgets/works_hover_overlay.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_threads_painter.dart';
 
@@ -33,35 +32,36 @@ class WorksWorld extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
         width: layout.worldWidth,
         height: layout.worldHeight,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: CustomPaint(
-                painter: WorksThreadsPainter(
-                  layout: layout,
-                  progress: progress,
-                  mobile: mobile,
+        child: ValueListenableBuilder<int?>(
+          valueListenable: hoveredIndex,
+          builder: (context, hovered, _) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: WorksThreadsPainter(
+                    layout: layout,
+                    progress: progress,
+                    mobile: mobile,
+                  ),
                 ),
               ),
-            ),
-            for (var index = 0; index < items.length; index++)
-              _positionedCard(context, index),
-            ValueListenableBuilder<int?>(
-              valueListenable: hoveredIndex,
-              builder: (context, index, _) => index == null
-                  ? const SizedBox.shrink()
-                  : WorksHoverOverlay(
-                      item: items[index],
-                      index: index,
-                      layout: layout,
-                      showPin: !reduceMotion,
-                      onTap: () => _open(context, items[index]),
-                    ),
-            ),
-          ],
+              ..._cardsInPaintOrder(context, hovered),
+            ],
+          ),
         ),
       );
+
+  List<Widget> _cardsInPaintOrder(BuildContext context, int? hovered) {
+    final cards = <Widget>[];
+    for (var index = 0; index < items.length; index++) {
+      if (index != hovered) cards.add(_positionedCard(context, index));
+    }
+    if (hovered != null && hovered >= 0 && hovered < items.length) {
+      cards.add(_positionedCard(context, hovered));
+    }
+    return cards;
+  }
 
   Widget _positionedCard(BuildContext context, int index) {
     final item = items[index];
@@ -72,6 +72,7 @@ class WorksWorld extends StatelessWidget {
       top: center.y - layout.cardHeight / 2,
       width: layout.cardWidth,
       child: WorkPolaroid(
+        key: ValueKey('polaroid-${item.number}'),
         item: item,
         width: layout.cardWidth,
         rotation: layout.rotations[index],

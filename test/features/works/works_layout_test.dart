@@ -14,7 +14,9 @@ const _viewports = <(double, double)>[
 
 void main() {
   test('desktop cards never overlap after rotation', _testDesktopNoOverlap);
+  test('all desktop cards fit inside the image window', _testDesktopCardsFitWindow);
   test('desktop layout is deterministic', _testDesktopDeterministic);
+  test('desktop camera does not pan vertically after zoom', _testDesktopCamera);
   test('mobile camera follows the alternating cards', _testMobileCamera);
   test('reduced-motion mobile layout fits viewport', _testReducedMotionMobile);
 }
@@ -33,17 +35,69 @@ void _testDesktopNoOverlap() {
       final angle = layout.rotations[index] * math.pi / 180;
       final rotatedWidth = layout.cardWidth * math.cos(angle).abs() +
           layout.cardHeight * math.sin(angle).abs();
-      final rotatedHeight = layout.cardHeight * math.cos(angle).abs() +
-          layout.cardWidth * math.sin(angle).abs();
+      final pinExtent = math.max(
+        6.0,
+        layout.cardWidth * math.sin(angle).abs() / 2,
+      ).toDouble();
+      final rotatedHeight = pinExtent +
+          layout.cardHeight * math.cos(angle).abs() +
+          layout.cardWidth * math.sin(angle).abs() / 2;
       final center = layout.centers[index];
+      final top = center.y - layout.cardHeight / 2;
+      final boundsCenterX = center.x -
+          layout.cardHeight * math.sin(angle) / 2;
       bounds.add((
-        left: center.x - rotatedWidth / 2,
-        top: center.y - rotatedHeight / 2,
-        right: center.x + rotatedWidth / 2,
-        bottom: center.y + rotatedHeight / 2,
+        left: boundsCenterX - rotatedWidth / 2,
+        top: top - pinExtent,
+        right: boundsCenterX + rotatedWidth / 2,
+        bottom: top + layout.cardHeight * math.cos(angle).abs() +
+            layout.cardWidth * math.sin(angle).abs() / 2,
       ));
+      expect(
+        rotatedHeight,
+        lessThanOrEqualTo(height),
+        reason: 'Rotated card $index exceeds the image window',
+      );
     }
-    _expectNoIntersections(bounds, width, viewport.$2);
+    _expectNoIntersections(bounds, width, height);
+  }
+}
+
+void _testDesktopCardsFitWindow() {
+  for (final viewport in _viewports) {
+    final width = viewport.$1;
+    final windowHeight = viewport.$2 * .69;
+    final layout = desktopWorksLayout(
+      count: 16,
+      windowWidth: width,
+      windowHeight: windowHeight,
+    );
+    expect(layout.worldHeight, windowHeight);
+    for (var index = 0; index < layout.centers.length; index++) {
+      final radians = layout.rotations[index].abs() * math.pi / 180;
+      final center = layout.centers[index];
+      final top = center.y - layout.cardHeight / 2;
+      final rotatedWidth = layout.cardWidth * math.cos(radians) +
+          layout.cardHeight * math.sin(radians);
+      final boundsCenterX = center.x -
+          layout.cardHeight * math.sin(layout.rotations[index] * math.pi / 180) / 2;
+      final halfWidth = rotatedWidth / 2;
+      final topExtent = math.max(
+        6.0,
+        layout.cardWidth * math.sin(radians) / 2,
+      ).toDouble();
+      final halfHeight = layout.cardWidth * math.sin(radians) / 2;
+      final bounds = (
+        left: boundsCenterX - halfWidth,
+        right: boundsCenterX + halfWidth,
+        top: top - topExtent,
+        bottom: top + layout.cardHeight * math.cos(radians) + halfHeight,
+      );
+      expect(bounds.left, greaterThanOrEqualTo(-.01));
+      expect(bounds.right, lessThanOrEqualTo(width + .01));
+      expect(bounds.top, greaterThanOrEqualTo(-.01));
+      expect(bounds.bottom, lessThanOrEqualTo(windowHeight + .01));
+    }
   }
 }
 
@@ -85,6 +139,25 @@ void _testDesktopDeterministic() {
     first.centers.map((point) => (point.x, point.y)).toList(),
     second.centers.map((point) => (point.x, point.y)).toList(),
   );
+}
+
+void _testDesktopCamera() {
+  final first = desktopWorksCamera(
+    progress: .65,
+    windowWidth: 1366,
+    windowHeight: 530,
+    worldWidth: 1366,
+    worldHeight: 530 * 1.25,
+  );
+  final last = desktopWorksCamera(
+    progress: 1,
+    windowWidth: 1366,
+    windowHeight: 530,
+    worldWidth: 1366,
+    worldHeight: 530 * 1.25,
+  );
+  expect(first.translateY, 0);
+  expect(last.translateY, 0);
 }
 
 void _testMobileCamera() {

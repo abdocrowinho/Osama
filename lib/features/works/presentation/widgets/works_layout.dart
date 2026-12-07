@@ -41,21 +41,30 @@ WorksLayoutResult desktopWorksLayout({
   required double windowWidth,
   required double windowHeight,
 }) {
-  final cardWidth = (windowWidth * .095).clamp(118.0, 175.0).toDouble();
-  final cardHeight = (cardWidth - 12) / 1.18 + 28;
   if (count <= 0) {
-    return _emptyDesktopLayout(windowWidth, windowHeight, cardWidth, cardHeight);
+    return _emptyDesktopLayout(windowWidth, windowHeight);
   }
-  final columns = _desktopColumns(count, windowWidth, windowHeight, cardWidth);
+  final columns = _desktopColumns(count, windowWidth, windowHeight);
   final rows = (count / columns).ceil();
-  final worldHeight =
-      math.max(windowHeight * 1.25, rows * cardHeight * 1.5).toDouble();
+  final cellWidth = windowWidth / columns;
+  final cellHeight = windowHeight / rows;
+  final cardWidth = _fitDesktopCardWidth(
+    (windowWidth * .095).clamp(118.0, 175.0).toDouble(),
+    cellWidth,
+    cellHeight,
+  );
+  final cardHeight = (cardWidth - 12) / 1.18 + 28;
   final centers = _desktopCenters(
-    count, columns, windowWidth, worldHeight, cardWidth, cardHeight,
+    count,
+    columns,
+    windowWidth,
+    windowHeight,
+    cardWidth,
+    cardHeight,
   );
   return WorksLayoutResult(
     worldWidth: windowWidth,
-    worldHeight: worldHeight,
+    worldHeight: windowHeight,
     cardWidth: cardWidth,
     cardHeight: cardHeight,
     centers: centers,
@@ -63,31 +72,51 @@ WorksLayoutResult desktopWorksLayout({
   );
 }
 
-WorksLayoutResult _emptyDesktopLayout(
-  double width,
-  double height,
-  double cardWidth,
-  double cardHeight,
-) =>
+WorksLayoutResult _emptyDesktopLayout(double width, double height) =>
     WorksLayoutResult(
       worldWidth: width,
-      worldHeight: height * 1.25,
-      cardWidth: cardWidth,
-      cardHeight: cardHeight,
+      worldHeight: height,
+      cardWidth: 0,
+      cardHeight: 0,
       centers: const [],
       rotations: const [],
     );
 
-int _desktopColumns(
-  int count,
-  double width,
-  double height,
-  double cardWidth,
+int _desktopColumns(int count, double width, double height) =>
+    math.min(
+      count,
+      math.max(1, (math.sqrt(count * width / height)).ceil()),
+    ).toInt();
+
+double _fitDesktopCardWidth(
+  double preferred,
+  double cellWidth,
+  double cellHeight,
 ) {
-  final shapeColumns = (math.sqrt(count * width / height)).ceil();
-  final maxColumns =
-      math.max(2, (width / (cardWidth * 1.3)).floor()).toInt();
-  return math.min(shapeColumns, maxColumns).toInt();
+  if (_fitsDesktopCard(preferred, cellWidth, cellHeight)) return preferred;
+  var low = 1.0;
+  var high = preferred;
+  for (var step = 0; step < 32; step++) {
+    final middle = (low + high) / 2;
+    if (_fitsDesktopCard(middle, cellWidth, cellHeight)) {
+      low = middle;
+    } else {
+      high = middle;
+    }
+  }
+  return low;
+}
+
+bool _fitsDesktopCard(double width, double cellWidth, double cellHeight) {
+  final height = (width - 12) / 1.18 + 28;
+  final radians = 7 * math.pi / 180;
+  final rotatedWidth = width * math.cos(radians) +
+      height * math.sin(radians);
+  final pinExtent = math.max(6.0, width * math.sin(radians) / 2);
+  final rotatedHeight = pinExtent + height * math.cos(radians) +
+      width * math.sin(radians) / 2;
+  return rotatedWidth <= cellWidth * .94 &&
+      rotatedHeight <= cellHeight * .94;
 }
 
 List<WorkPoint> _desktopCenters(
@@ -101,19 +130,30 @@ List<WorkPoint> _desktopCenters(
   final rows = (count / columns).ceil();
   final cellWidth = worldWidth / columns;
   final cellHeight = worldHeight / rows;
-  final jitterX =
-      math.max(0.0, (cellWidth - cardWidth * 1.15) / 2).toDouble();
-  final jitterY =
-      math.max(0.0, (cellHeight - cardHeight * 1.2) / 2).toDouble();
   return List.generate(count, (index) {
     final row = index ~/ columns;
     final logicalColumn = index % columns;
     final column = row.isEven ? logicalColumn : columns - 1 - logicalColumn;
+    final radians = workRotation(index, mobile: false).abs() * math.pi / 180;
+    final rotatedWidth = cardWidth * math.cos(radians) +
+        cardHeight * math.sin(radians);
+    final pinExtent = math.max(6.0, cardWidth * math.sin(radians) / 2).toDouble();
+    final bottomExtent = cardHeight * math.cos(radians) +
+        cardWidth * math.sin(radians) / 2;
+    final rotatedHeight = pinExtent + bottomExtent;
+    final horizontalSlack = math.max(0.0, cellWidth - rotatedWidth).toDouble();
+    final verticalSlack = math.max(0.0, cellHeight - rotatedHeight).toDouble();
+    final anchorOffset = (cardHeight + pinExtent - bottomExtent) / 2;
+    final anchorOffsetX = cardHeight * math.sin(
+      workRotation(index, mobile: false) * math.pi / 180,
+    ) / 2;
     return WorkPoint(
       cellWidth * (column + .5) +
-          _signedHash(index, 12.9898, 43758.5453) * jitterX,
+          anchorOffsetX +
+          _signedHash(index, 12.9898, 43758.5453) * horizontalSlack / 2,
       cellHeight * (row + .5) +
-          _signedHash(index, 78.233, 12345.6789) * jitterY,
+          anchorOffset +
+          _signedHash(index, 78.233, 12345.6789) * verticalSlack / 2,
     );
   });
 }

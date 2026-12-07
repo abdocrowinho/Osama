@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/widgets/lazy_photo.dart';
@@ -12,7 +14,6 @@ class WorkPolaroid extends StatefulWidget {
     required this.pinColor,
     required this.interactive,
     required this.hoverEnabled,
-    this.forceHovered = false,
     this.onHoverChanged,
     required this.showPin,
     required this.onTap,
@@ -24,7 +25,6 @@ class WorkPolaroid extends StatefulWidget {
   final Color pinColor;
   final bool interactive;
   final bool hoverEnabled;
-  final bool forceHovered;
   final ValueChanged<bool>? onHoverChanged;
   final bool showPin;
   final VoidCallback onTap;
@@ -61,36 +61,41 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: _hovered,
-        builder: (context, hovered, _) {
-          final active = widget.forceHovered || hovered;
-          return Opacity(
-            opacity: hovered && !widget.forceHovered ? 0 : 1,
-            child: AnimatedRotation(
-              turns: active ? 0 : widget.rotation / 360,
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              child: widget.showPin
-                  ? _Pin(color: widget.pinColor, child: _card(active))
-                  : _card(active),
-            ),
-          );
-        },
+        builder: (context, hovered, _) => _rotatedCard(hovered),
       );
 
-  Widget _card(bool hovered) => AnimatedScale(
-        scale: hovered ? 1.3 : 1,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
+  Widget _rotatedCard(bool hovered) => Transform.rotate(
+        alignment: Alignment.topCenter,
+        angle: widget.rotation * math.pi / 180,
         child: MouseRegion(
           cursor: widget.interactive
               ? SystemMouseCursors.click
               : SystemMouseCursors.basic,
           onEnter: (_) => _setHovered(true),
           onExit: (_) => _setHovered(false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            child: _cardSurface(hovered),
+          child: AnimatedRotation(
+            alignment: Alignment.topCenter,
+            turns: hovered ? -widget.rotation / 360 : 0,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                AnimatedScale(
+                  alignment: Alignment.topCenter,
+                  scale: hovered ? 1.12 : 1,
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onTap,
+                    child: _cardSurface(hovered),
+                  ),
+                ),
+                if (widget.showPin) _Pin(color: widget.pinColor),
+              ],
+            ),
           ),
         ),
       );
@@ -120,68 +125,62 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
               Positioned.fill(
                 child: LazyPhoto(asset: Assets.work(widget.item.number)),
               ),
-              Positioned(
-                top: (widget.width - 12) / 1.18 + 2,
-                left: 0,
-                right: 0,
-                height: 16,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    widget.item.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF1B1A18),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
+              _caption(),
             ],
+          ),
+        ),
+      );
+
+  Widget _caption() => Positioned(
+        top: (widget.width - 12) / 1.18 + 2,
+        left: 0,
+        right: 0,
+        height: 16,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            widget.item.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFF1B1A18),
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       );
 }
 
 class _Pin extends StatelessWidget {
-  const _Pin({required this.color, required this.child});
+  const _Pin({required this.color});
   final Color color;
-  final Widget child;
 
   @override
-  Widget build(BuildContext context) => Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          child,
-          Positioned(
-            top: -6,
-            child: Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  center: const Alignment(-.35, -.4),
-                  colors: [
-                    Color.lerp(color, Colors.white, .42)!,
-                    color,
-                    Color.lerp(color, Colors.black, .28)!,
-                  ],
-                  stops: const [0, .48, 1],
-                ),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x66000000),
-                    blurRadius: 3,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
+  Widget build(BuildContext context) => Positioned(
+        top: -6,
+        child: Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              center: const Alignment(-.35, -.4),
+              colors: [
+                Color.lerp(color, Colors.white, .42)!,
+                color,
+                Color.lerp(color, Colors.black, .28)!,
+              ],
+              stops: const [0, .48, 1],
             ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x66000000),
+                blurRadius: 3,
+                offset: Offset(0, 2),
+              ),
+            ],
           ),
-        ],
+        ),
       );
 }
