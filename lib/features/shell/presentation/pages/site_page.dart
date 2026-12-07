@@ -7,6 +7,7 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/mvi/event_listener.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/about/presentation/widgets/about_section.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/event/contact_event.dart';
@@ -42,6 +43,7 @@ class _SitePageState extends State<SitePage> {
   final GlobalKey<IntroSectionState> _introKey = GlobalKey<IntroSectionState>();
   bool _introReleased = false;
   double? _touchStartY;
+  final ValueNotifier<double> _offset = ValueNotifier(0);
   final Map<SiteSection, GlobalKey> _keys = {
     for (final s in SiteSection.values) s: GlobalKey(),
   };
@@ -50,12 +52,14 @@ class _SitePageState extends State<SitePage> {
   void initState() {
     super.initState();
     _scroll.addListener(() {
+      _offset.value = _scroll.offset;
       context.read<ShellCubit>().onIntent(ScrollOffsetChanged(_scroll.offset));
     });
   }
 
   @override
   void dispose() {
+    _offset.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -136,7 +140,9 @@ class _SitePageState extends State<SitePage> {
         onEvent: _onContactEvent,
         child: Scaffold(
           backgroundColor: context.palette.background,
-          body: Listener(
+          body: ScrollOffsetScope(
+            offset: _offset,
+            child: Listener(
             onPointerDown: _onPointerDown,
             onPointerUp: _onPointerUp,
             onPointerSignal: _onPointerSignal,
@@ -147,6 +153,7 @@ class _SitePageState extends State<SitePage> {
               Positioned(top: 0, left: 0, right: 0, child: _TopLayer(introVisible: !_introReleased)),
               const Positioned.fill(child: Lightbox()),
             ]),
+            ),
           ),
         ),
       ),
