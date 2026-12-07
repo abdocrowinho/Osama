@@ -19,7 +19,8 @@ class WorksZoomStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final zoomProgress = _easeInOutCubic((progress / .75).clamp(0.0, 1.0));
+    final zoomProgress =
+        _easeInOutCubic((progress / .75).clamp(0.0, 1.0).toDouble());
     final scale = .36 + (.64 * zoomProgress);
     final cameraX = math.sin(progress * math.pi) * size.width * .03;
     final cameraY = (1 - zoomProgress) * size.height * .012;
@@ -27,7 +28,7 @@ class WorksZoomStage extends StatelessWidget {
     final interactive = progress >= .9;
 
     return ColoredBox(
-      color: const Color(0xFF2B2523),
+      color: const Color(0xFF171412),
       child: ClipRect(
         child: Stack(
           fit: StackFit.expand,
