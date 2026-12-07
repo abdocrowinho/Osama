@@ -20,7 +20,6 @@ Color introGlowColor(double hue) => introHsl(.34, hue, .50, .38);
 Color introSecondGlowColor(double hue) => introHsl(.26, hue + 35, .55, .34);
 Color introSpotColor(double hue) => introHsl(.13, hue, .55, .62);
 Color introVeinColor(double hue) => introHsl(.20, hue, .35, .68);
-Color introNumberColor(double hue) => introHsl(.09, hue, .30, .75);
 Color introDustColor(double hue, double opacity) => introHsl(opacity * .55, hue, .40, .82);
 Color introSweepColor(double hue) => introHsl(.16, hue, .60, .72);
 
@@ -28,8 +27,6 @@ Offset introDustOrigin(int particle, Size size) => Offset(
   ((particle * 53) % 100) / 100 * size.width,
   ((particle * 37) % 100) / 100 * size.height,
 );
-
-bool introNumberOnRight(int index) => index.isEven;
 
 Offset introBackgroundOffset({
   required Offset direction,
