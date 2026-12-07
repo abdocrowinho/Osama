@@ -45,7 +45,7 @@ Widget composeIntroSlides({
             ..translate(pose.topOffset.dx, pose.topOffset.dy),
           child: child,
         ),
-        _frontEdge(size, introDirections[topIndex]),
+        _frontEdge(introDirections[topIndex]),
       ]);
     },
   );
@@ -90,7 +90,7 @@ Widget _animatedSlide({
   ),
 );
 
-Widget _frontEdge(Size size, Offset direction) {
+Widget _frontEdge(Offset direction) {
   const shadow = Color(0x8C000000);
   if (direction.dx > 0) {
     return Positioned(left: 0, top: 0, bottom: 0, width: 90,
