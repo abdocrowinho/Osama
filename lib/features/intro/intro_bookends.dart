@@ -46,7 +46,7 @@ class IntroBookends {
           ),
         ),
         SizedBox(height: size.height * .035),
-        _openingTitle(size, exit, reduceMotion),
+        _openingTitle(size, exit, reduceMotion, live),
       ]),
     );
   }
@@ -81,7 +81,7 @@ class IntroBookends {
     ),
   );
 
-  static Widget _openingTitle(Size size, ValueListenable<double> exit, bool reduceMotion) =>
+  static Widget _openingTitle(Size size, ValueListenable<double> exit, bool reduceMotion, bool live) =>
       ValueListenableBuilder<double>(
         valueListenable: exit,
         builder: (context, value, child) => Opacity(
@@ -92,7 +92,7 @@ class IntroBookends {
           delay: const Duration(milliseconds: 1450),
           offset: const Offset(0, 24),
           reduceMotion: reduceMotion,
-          active: true,
+          active: live,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('أسامة غريب', textAlign: TextAlign.center,
               style: AppText.display(_isMobileSize(size) ? 48 : 76, color: introText)),
