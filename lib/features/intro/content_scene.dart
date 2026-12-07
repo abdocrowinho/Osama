@@ -87,7 +87,7 @@ class ContentScene extends StatelessWidget {
         Transform.translate(
           offset: Offset(dx + parallax.dx + (isMachine ? machineShift : 0), parallax.dy),
           child: Transform.rotate(
-            angle: rotation,
+            angle: rotation + baseRotation + pointerRotation,
             child: isMachine ? _marbleImage(height, true) : IntroIdleMotion(child: _marbleImage(height, false), enabled: !reduceMotion),
           ),
         ),
@@ -117,6 +117,7 @@ class ContentScene extends StatelessWidget {
     bool isMachine,
     Offset parallax,
   ) {
+    final pointerRotation = (parallax.dx / size.width + parallax.dy / size.height) * 9 * mathPiOver180;
     final sweep = clamp01((progress - .25) / .5);
     final machineShift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
     return Positioned(
@@ -132,7 +133,7 @@ class ContentScene extends StatelessWidget {
             parallax.dy,
           ),
           child: Transform.rotate(
-            angle: rotation + baseRotation + pointerRotation,
+            angle: rotation + pointerRotation,
             child: IntroIdleMotion(child: _marbleImage(height, isMachine), enabled: !reduceMotion),
           ),
         ),
