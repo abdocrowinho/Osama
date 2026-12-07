@@ -18,7 +18,6 @@ class IntroBackgroundPainter extends CustomPainter {
        _spot = _radial(viewportSize, 42, introSpotColor(introBackgroundHues[index]), .60),
        _sweep = _createSweep(viewportSize, introBackgroundHues[index]),
        _veinMetrics = _createVeins().map((path) => path.computeMetrics().toList()).toList(),
-       _number = _createNumber(index, viewportSize, introBackgroundHues[index]),
        super(repaint: Listenable.merge([time, mouse, bgOffset]));
 
   final int index;
@@ -33,7 +32,9 @@ class IntroBackgroundPainter extends CustomPainter {
   final Shader _sweep;
   final List<List<PathMetric>> _veinMetrics;
   Offset _smoothedMouse = Offset.zero;
-  final TextPainter _number;
+  final List<List<Path>> _cachedVeinPaths = [[], [], []];
+  final List<double> _cachedVeinProgress = [-1, -1, -1];
+  final Paint _dustPaint = Paint();
 
   static Shader _radial(Size size, double diameter, Color color, double fadeAt) {
     final radius = math.max(size.width, size.height) * diameter / 200;
@@ -53,20 +54,6 @@ class IntroBackgroundPainter extends CustomPainter {
     Path()..moveTo(-50, 560)..cubicTo(150, 500, 360, 560, 560, 420)..cubicTo(760, 280, 900, 380, 1050, 260),
     Path()..moveTo(200, -50)..cubicTo(260, 120, 420, 160, 480, 320)..cubicTo(540, 480, 720, 420, 760, 650),
   ];
-
-  static TextPainter _createNumber(int index, Size size, double hue) {
-    final painter = TextPainter(
-      text: TextSpan(text: (index + 1).toString().padLeft(2, '0'),
-        style: TextStyle(fontFamily: 'Plex', fontWeight: FontWeight.w600,
-          fontSize: math.max(size.width, size.height) * .48,
-          height: 1,
-          foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = 1
-            ..color = introNumberColor(hue))),
-      textDirection: TextDirection.ltr,
-      textHeightBehavior: const TextHeightBehavior(applyHeightToFirstAscent: false),
-    )..layout();
-    return painter;
-  }
 
   double _wave(double seconds, double duration, {bool reverse = false}) =>
       .5 - .5 * math.cos(2 * math.pi * seconds / duration + (reverse ? math.pi : 0));
@@ -95,7 +82,6 @@ class IntroBackgroundPainter extends CustomPainter {
     _paintGlows(canvas, expanded, seconds, mobile);
     _paintSpot(canvas, expanded, mx, my);
     _paintVeins(canvas, expanded, seconds, mobile);
-    _paintNumber(canvas, expanded, seconds);
     _paintDust(canvas, expanded, seconds, mobile);
     if (index == 4 && !reduceMotion) _paintSweep(canvas, expanded, seconds);
     canvas.restore();
@@ -125,7 +111,7 @@ class IntroBackgroundPainter extends CustomPainter {
   }
 
   void _paintSpot(Canvas canvas, Size size, double mx, double my) {
-    final center = Offset(size.width * (.5 + mx * .12), size.height * (.5 + my * .12));
+    final center = Offset(size.width * (.5 + mx * .18), size.height * (.5 + my * .18));
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.drawCircle(Offset.zero, math.max(viewportSize.width, viewportSize.height) * .21,
@@ -145,29 +131,27 @@ class IntroBackgroundPainter extends CustomPainter {
     for (final sourceIndex in sourceIndexes) {
       for (final metric in _veinMetrics[sourceIndex]) {
         final progress = _veinProgress(seconds, durations[sourceIndex], delays[sourceIndex]);
-        canvas.drawPath(metric.extractPath(0, metric.length * progress), paint);
+        for (final path in _pathsForVein(sourceIndex, progress)) {
+          canvas.drawPath(path, paint);
+        }
       }
     }
     canvas.restore();
   }
 
-  void _paintNumber(Canvas canvas, Size size, double seconds) {
-    final wave = reduceMotion ? .5 : _wave(seconds, 22);
-    final dy = -size.height * .04 * wave;
-    final angle = (-2 + 4 * wave) * math.pi / 180;
-    final right = introNumberOnRight(index);
-    final x = right ? size.width * .78 - _number.width : size.width * .22;
-    canvas.save();
-    canvas.translate(x + _number.width / 2, size.height * .86 + dy);
-    canvas.rotate(angle);
-    _number.paint(canvas, Offset(-_number.width / 2, -_number.height));
-    canvas.restore();
+  List<Path> _pathsForVein(int index, double progress) {
+    if ((progress - _cachedVeinProgress[index]).abs() > .004) {
+      _cachedVeinProgress[index] = progress;
+      _cachedVeinPaths[index] = _veinMetrics[index]
+          .map((metric) => metric.extractPath(0, metric.length * progress))
+          .toList(growable: false);
+    }
+    return _cachedVeinPaths[index];
   }
 
   void _paintDust(Canvas canvas, Size size, double seconds, bool mobile) {
     if (reduceMotion) return;
-    final count = mobile ? 10 : 18;
-    final paint = Paint();
+    final count = mobile ? 6 : 12;
     for (var k = 0; k < count; k++) {
       final duration = (6 + k % 7).toDouble();
       final phase = ((seconds + k * .7) / duration) % 1;
@@ -176,7 +160,7 @@ class IntroBackgroundPainter extends CustomPainter {
       final y = origin.dy + size.height * (.06 - .40 * phase);
       final opacity = phase < .2 ? phase / .2 * .7 : (1 - phase) / .8 * .7;
       canvas.drawCircle(Offset(x, y), (2 + k % 3).toDouble() / 2,
-        paint..color = introDustColor(introBackgroundHues[index], opacity));
+        _dustPaint..color = introDustColor(introBackgroundHues[index], opacity));
     }
   }
 
