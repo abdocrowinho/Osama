@@ -54,12 +54,13 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
 
   void releaseForNavigation(VoidCallback afterRelease) {
     if (isReleased) { afterRelease(); return; }
+    _motion.stop();
     _releaseAnimation = true;
     _release.forward(from: 0).then((_) => afterRelease());
   }
 
   void reenterHome() {
-    if (!isReleased) { _cubit.onIntent(const IntroReenterHome()); return; }
+    if (!isReleased) { _motion.stop(); _cubit.onIntent(const IntroReenterHome()); return; }
     _reenterAnimation = true;
     _cubit.onIntent(const IntroReenterHome());
     widget.onReentered?.call();
