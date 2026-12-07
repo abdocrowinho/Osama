@@ -13,7 +13,7 @@ Widget composeIntroSlides({
   required Widget top,
   required Widget under,
 }) {
-  if (!moving) return IntroSlide(index: state.index, size: size, reduceMotion: reduced);
+  if (!moving) return top;
   if (reduced) {
     return Stack(fit: StackFit.expand, children: [
       Opacity(opacity: progress, child: top),
