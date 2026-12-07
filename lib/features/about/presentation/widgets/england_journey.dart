@@ -174,7 +174,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
                   curve: const Interval(.8, 1, curve: Curves.easeOutBack),
                 ),
           alignment: Alignment.bottomCenter,
-          child: EnglandFlag(reduceMotion: _reduceMotion),
+          child: const EnglandFlag(),
         ),
       ),
       builder: (context, child) {
