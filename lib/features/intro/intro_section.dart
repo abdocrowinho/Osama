@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,7 @@ import 'package:osama_marble/features/intro/intro_pose.dart';
 import 'package:osama_marble/features/intro/intro_input_gate.dart';
 import 'package:osama_marble/features/intro/intro_indicators.dart';
 import 'package:osama_marble/features/intro/intro_slide.dart';
+import 'package:osama_marble/features/intro/intro_slide_live.dart';
 import 'package:osama_marble/features/intro/intro_slide_transition.dart';
 import 'package:osama_marble/features/intro/presentation/cubit/intro_cubit.dart';
 import 'package:osama_marble/features/intro/presentation/intent/intro_intent.dart';
@@ -30,6 +32,20 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   late final AnimationController _release;
   late final Ticker _backgroundTicker;
   final ValueNotifier<double> _backgroundTime = ValueNotifier(0);
+  final ValueNotifier<Offset> _topBgOffset = ValueNotifier(Offset.zero);
+  final ValueNotifier<Offset> _underBgOffset = ValueNotifier(Offset.zero);
+  final ValueNotifier<double> _openingExit = ValueNotifier(0);
+  final ValueNotifier<double> _closingProgress = ValueNotifier(1);
+  String? _liveStamp;
+  bool _didPrecacheImages = false;
+  static const _introImages = [
+    'assets/images/galaxy.png',
+    'assets/images/glala.png',
+    'assets/images/indian_green.png',
+    'assets/images/calacatta.png',
+    'assets/images/honey_onyx.png',
+    'assets/images/floor_polisher.png',
+  ];
   Duration _backgroundElapsed = Duration.zero;
   Duration _backgroundLastTick = Duration.zero;
   bool _appVisible = true;
@@ -45,7 +61,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appVisible = state == AppLifecycleState.resumed;
-    _syncBackgroundTicker(isReleased || Layout.reduceMotion(context));
+    _syncBackgroundTicker(isReleased || Layout.reduceMotion(context) || _motion.isAnimating || _release.isAnimating);
   }
 
   void _syncBackgroundTicker(bool disabled) {
@@ -65,7 +81,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _cubit = IntroCubit();
-    _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..addStatusListener(_onMotionStatus);
+    _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..addStatusListener(_onMotionStatus)..addListener(_onMotionTick);
     _release = AnimationController(vsync: this, duration: const Duration(milliseconds: 950))..addStatusListener(_onReleaseStatus);
     _backgroundTicker = createTicker((elapsed) {
       _backgroundLastTick = elapsed;
@@ -75,11 +91,25 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didPrecacheImages) return;
+    _didPrecacheImages = true;
+    for (final asset in _introImages) {
+      unawaited(precacheImage(AssetImage(asset), context));
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _inputGate.dispose();
     _backgroundTicker.dispose();
     _backgroundTime.dispose();
+    _topBgOffset.dispose();
+    _underBgOffset.dispose();
+    _openingExit.dispose();
+    _closingProgress.dispose();
     _motion.dispose();
     _release.dispose();
     _focus.dispose();
@@ -91,7 +121,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void releaseForNavigation(VoidCallback afterRelease) {
     if (isReleased) { afterRelease(); return; }
     _motion.stop();
-    _configureDurations(Layout.reduceMotion(context), false);
+    _syncBackgroundTicker(true);
+    _configureDurations(Layout.reduceMotion(context));
     _releaseAnimation = true;
     _release.forward(from: 0).then((_) => afterRelease());
   }
@@ -99,7 +130,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void reenterHome() {
     if (!isReleased) { _motion.stop(); _cubit.onIntent(const IntroReenterHome()); return; }
     _reenterAnimation = true;
-    _configureDurations(Layout.reduceMotion(context), false);
+    _syncBackgroundTicker(true);
+    _configureDurations(Layout.reduceMotion(context));
     _cubit.onIntent(const IntroReenterHome());
     widget.onReentered?.call();
     widget.onReleased?.call(false);
@@ -109,7 +141,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void reenterLast() {
     if (!isReleased) return;
     _reenterAnimation = true;
-    _configureDurations(Layout.reduceMotion(context), false);
+    _syncBackgroundTicker(true);
+    _configureDurations(Layout.reduceMotion(context));
     _cubit.onIntent(const IntroReenter(0));
     widget.onReleased?.call(false);
     _release.reverse(from: 1);
@@ -119,6 +152,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     if (status != AnimationStatus.completed && status != AnimationStatus.dismissed) return;
     if (_cubit.state.target == 8) {
       _releaseAnimation = true;
+      _syncBackgroundTicker(true);
       _release.forward(from: 0);
     } else {
       _cubit.onIntent(const IntroAnimationFinished());
@@ -153,6 +187,17 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     _cubit.onIntent(forward ? const IntroNext() : const IntroPrevious());
     if (!_cubit.state.busy || _cubit.state.target == 8) return;
     if (forward) { _motion.forward(from: 0); } else { _motion.reverse(from: 1); }
+    _syncBackgroundTicker(true);
+  }
+
+
+  void _onMotionTick() {
+    final state = _cubit.state;
+    final progress = Layout.reduceMotion(context) ? _motion.value : ease(_motion.value);
+    final stamp = _liveKey(state, progress);
+    if (stamp == _liveStamp) return;
+    _liveStamp = stamp;
+    if (mounted) setState(() {});
   }
 
   void _consumeDelta(double dy) {
