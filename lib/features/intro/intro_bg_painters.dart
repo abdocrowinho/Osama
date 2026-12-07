@@ -14,6 +14,7 @@ class IntroBackgroundPainter extends CustomPainter {
        _largeGlow = _radial(viewportSize, 62, introHsl(.34, introBackgroundHues[index], .50, .38), .62),
        _secondGlow = _radial(viewportSize, 62, introHsl(.26, introBackgroundHues[index] + 35, .55, .34), .62),
        _spot = _radial(viewportSize, 42, introHsl(.13, introBackgroundHues[index], .55, .62), .60),
+       _sweep = _createSweep(viewportSize, introBackgroundHues[index]),
        _veinMetrics = _createVeins().map((path) => path.computeMetrics().toList()).toList(),
        _number = _createNumber(index, viewportSize, introBackgroundHues[index]),
        super(repaint: Listenable.merge([ticker, mouse, bgOffset]));
@@ -27,18 +28,23 @@ class IntroBackgroundPainter extends CustomPainter {
   final Shader _largeGlow;
   final Shader _secondGlow;
   final Shader _spot;
+  final Shader _sweep;
   final List<List<PathMetric>> _veinMetrics;
   Offset _smoothedMouse = Offset.zero;
   final TextPainter _number;
 
   static Shader _radial(Size size, double diameter, Color color, double fadeAt) {
-    final extent = math.max(size.width, size.height) * 1.5;
-    final radius = extent * diameter / 100;
+    final radius = math.max(size.width, size.height) * diameter / 200;
     return RadialGradient(
       colors: [color, color.withValues(alpha: 0), color.withValues(alpha: 0)],
       stops: [0, fadeAt, 1],
     ).createShader(Rect.fromCircle(center: Offset.zero, radius: radius));
   }
+
+  static Shader _createSweep(Size size, double hue) => LinearGradient(
+    begin: const Alignment(-1, -.2), end: const Alignment(1, .2),
+    colors: [Colors.transparent, introHsl(.16, hue, .60, .72), Colors.transparent],
+  ).createShader(Rect.fromLTWH(0, 0, size.width * 1.5 * .3, size.height * 1.5));
 
   static List<Path> _createVeins() => [
     Path()..moveTo(-50, 480)..cubicTo(200, 380, 300, 520, 520, 300)..cubicTo(680, 140, 860, 220, 1050, 80),
@@ -95,7 +101,7 @@ class IntroBackgroundPainter extends CustomPainter {
   }
 
   void _paintGlows(Canvas canvas, Size size, double seconds, bool mobile) {
-    final diameter = math.max(size.width, size.height) * (mobile ? .31 : .62);
+    final diameter = math.max(viewportSize.width, viewportSize.height) * (mobile ? .31 : .62);
     final a = reduceMotion ? .5 : _wave(seconds, 19);
     final b = reduceMotion ? .5 : _wave(seconds, 25, reverse: true);
     _drawGlow(canvas, _largeGlow, Offset(size.width * (.08 - .06 + .14 * a),
@@ -107,17 +113,17 @@ class IntroBackgroundPainter extends CustomPainter {
   void _drawGlow(Canvas canvas, Shader shader, Offset center, double radius) {
     canvas.save();
     canvas.translate(center.dx, center.dy);
-    canvas.scale(radius / (math.max(viewportSize.width, viewportSize.height) * .93));
-    canvas.drawCircle(Offset.zero, math.max(viewportSize.width, viewportSize.height) * .93,
+    canvas.scale(radius / (math.max(viewportSize.width, viewportSize.height) * .31));
+    canvas.drawCircle(Offset.zero, math.max(viewportSize.width, viewportSize.height) * .31,
       Paint()..shader = shader);
     canvas.restore();
   }
 
   void _paintSpot(Canvas canvas, Size size, double mx, double my) {
-    final center = Offset(size.width * (.5 + mx * .18), size.height * (.5 + my * .18));
+    final center = Offset(size.width * (.5 + mx * .12), size.height * (.5 + my * .12));
     canvas.save();
     canvas.translate(center.dx, center.dy);
-    canvas.drawCircle(Offset.zero, math.max(viewportSize.width, viewportSize.height) * .63,
+    canvas.drawCircle(Offset.zero, math.max(viewportSize.width, viewportSize.height) * .21,
       Paint()..shader = _spot);
     canvas.restore();
   }
@@ -171,12 +177,10 @@ class IntroBackgroundPainter extends CustomPainter {
   void _paintSweep(Canvas canvas, Size size, double seconds) {
     final progress = _wave(seconds, 5.5);
     final left = size.width * (-.4 + 1.6 * progress);
-    final rect = Rect.fromLTWH(left, 0, size.width * .3, size.height);
-    final shader = LinearGradient(
-      begin: const Alignment(-1, -.2), end: const Alignment(1, .2),
-      colors: [Colors.transparent, introHsl(.16, introBackgroundHues[index], .60, .72), Colors.transparent],
-    ).createShader(rect);
-    canvas.drawRect(rect, Paint()..shader = shader);
+    canvas.save();
+    canvas.translate(left, 0);
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width * .3, size.height), Paint()..shader = _sweep);
+    canvas.restore();
   }
 
   @override
