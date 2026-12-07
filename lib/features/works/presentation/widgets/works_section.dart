@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
-import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/state/works_state.dart';
 import 'package:osama_marble/features/works/presentation/widgets/work_collage.dart';
-import 'package:osama_marble/features/works/presentation/widgets/works_zoom_stage.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_title_overlay.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_wall_background.dart';
 
 class WorksSection extends StatefulWidget {
   const WorksSection({super.key});
@@ -87,25 +87,34 @@ class _WorksSectionState extends State<WorksSection> {
 
   Widget _staticSection(BuildContext context, List<WorkItem> items) {
     final mobile = Layout.isMobile(context);
-    return Container(
-      color: context.palette.surface,
-      padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: Layout.horizontalPadding(context),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                  const SectionHeading(
-                    number: '٠٣',
-                    label: 'أعمالنا',
-                    title: 'حجرٌ يترك أثره في المكان',
+    final width = MediaQuery.sizeOf(context).width;
+    final titleHeight = mobile ? 104.0 : 132.0;
+    return WorksWallBackground(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          vertical: Layout.sectionSpacing(context),
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Layout.maxContentWidth),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: Layout.horizontalPadding(context),
+              ),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: titleHeight,
+                    child: Stack(
+                      children: [
+                        WorksTitleOverlay(
+                          progress: 1,
+                          size: Size(width, titleHeight),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 12),
                   WorkCollage(
                     items: items,
                     reveal: false,
@@ -118,7 +127,8 @@ class _WorksSectionState extends State<WorksSection> {
                     const SizedBox(height: 18),
                     _moreButton(),
                   ],
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -153,15 +163,15 @@ class _WorksSectionState extends State<WorksSection> {
         onTap: () => setState(() => _showAllMobile = !_showAllMobile),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xFFC9A96A)),
+            border: Border.all(color: context.palette.brass),
             borderRadius: BorderRadius.circular(30),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
             child: Text(
               _showAllMobile ? 'عرض أقل' : 'شاهد المزيد',
-              style: const TextStyle(
-                color: Color(0xFFC9A96A),
+              style: TextStyle(
+                color: context.palette.brass,
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
               ),
