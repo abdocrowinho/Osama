@@ -82,7 +82,6 @@ extension IntroSectionFrame on IntroSectionState {
     _liveStamp = _liveKey(state, progress);
     final top = _slide(
       index: topIndex,
-      state: state,
       progress: progress,
       size: size,
       reduced: reduced,
