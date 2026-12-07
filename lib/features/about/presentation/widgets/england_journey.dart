@@ -55,18 +55,34 @@ class _EnglandJourneyState extends State<EnglandJourney>
       child: Column(
         children: [
           SizedBox(
-            height: mobile ? 150 : 180,
+            height: mobile ? 88 : 122,
             width: double.infinity,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => CustomPaint(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: AnimatedBuilder(
+                    animation: _controller,
+                    builder: (context, _) => CustomPaint(
                 painter: EnglandRoutePainter(
                   progress: reduce ? 1 : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
                   startX: mobile ? .5 : .75,
                   endX: mobile ? .5 : .25,
                   accent: context.palette.brass,
+                    ),
+                  ),
                 ),
-              ),
+                Positioned(
+                  left: (Layout.isMobile(context) ? 0.5 : 0.25) * MediaQuery.sizeOf(context).width - 12,
+                  bottom: -5,
+                  child: Image.asset(
+                    'assets/images/england-flag.png',
+                    width: 22,
+                    height: 16,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ],
             ),
           ),
           AnimatedBuilder(
@@ -137,14 +153,14 @@ class EnglandRoutePainter extends CustomPainter {
     final dashPaint = Paint()
       ..color = accent.withValues(alpha: .8)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
+      ..strokeWidth = 1.7
       ..strokeCap = StrokeCap.round;
-    for (double d = 0; d < visibleLength; d += 13) {
-      final segment = metric.extractPath(d, math.min(d + 6, visibleLength).toDouble());
+    for (double d = 0; d < visibleLength; d += 10) {
+      final segment = metric.extractPath(d, math.min(d + 4.5, visibleLength).toDouble());
       canvas.drawPath(segment, dashPaint);
     }
     _paintStops(canvas, metric, progress);
-    if (progress > 0) _paintPlane(canvas, metric, progress);
+    if (progress > 0) _paintPlane(canvas, metric, progress * .985);
   }
 
   void _paintStops(Canvas canvas, PathMetric metric, double progress) {
@@ -153,12 +169,12 @@ class EnglandRoutePainter extends CustomPainter {
       final lit = progress >= stop;
       canvas.drawCircle(
         point,
-        stop == 1 ? 7 : 5,
+        stop == 1 ? 5 : 4,
         Paint()..color = lit ? (stop == 1 ? Colors.green : accent) : Colors.white54,
       );
       canvas.drawCircle(
         point,
-        stop == 1 ? 11 : 8,
+        stop == 1 ? 8 : 6,
         Paint()
           ..color = (stop == 1 ? Colors.green : accent)
               .withValues(alpha: lit ? .22 : .06),
@@ -173,17 +189,17 @@ class EnglandRoutePainter extends CustomPainter {
     canvas.rotate(tangent.angle + math.pi / 2);
     final paint = Paint()..color = Colors.white;
     canvas.drawShadow(
-      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 8)),
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 5)),
       Colors.black54,
       3,
       false,
     );
     canvas.drawPath(
       Path()
-        ..moveTo(0, -10)
-        ..lineTo(4, 3)
+        ..moveTo(0, -7)
+        ..lineTo(3, 2)
         ..lineTo(0, 1)
-        ..lineTo(-4, 3)
+        ..lineTo(-3, 2)
         ..close(),
       paint,
     );
