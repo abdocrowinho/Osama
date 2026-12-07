@@ -88,52 +88,54 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: widget.onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              width: widget.width,
-              padding: const EdgeInsets.fromLTRB(6, 6, 6, 22),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1EDE5),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xD9000000),
-                    blurRadius: hovered ? 36 : 18,
-                    offset: Offset(0, hovered ? 22 : 8),
-                  ),
-                ],
+            child: _cardSurface(hovered),
+          ),
+        ),
+      );
+
+  Widget _cardSurface(bool hovered) => AnimatedContainer(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutCubic,
+        width: widget.width,
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 22),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF1EDE5),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xD9000000),
+              blurRadius: hovered ? 36 : 18,
+              offset: Offset(0, hovered ? 22 : 8),
+            ),
+          ],
+        ),
+        child: SizedBox(
+          height: (widget.width - 12) / 1.18,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: LazyPhoto(asset: Assets.work(widget.item.number)),
               ),
-              child: SizedBox(
-                height: (widget.width - 12) / 1.18,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(
-                      child: LazyPhoto(asset: Assets.work(widget.item.number)),
+              Positioned(
+                top: (widget.width - 12) / 1.18 + 2,
+                left: 0,
+                right: 0,
+                height: 16,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    widget.item.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF1B1A18),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
                     ),
-                    Positioned(
-                      top: (widget.width - 12) / 1.18 + 2,
-                      left: 0,
-                      right: 0,
-                      height: 16,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          widget.item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF1B1A18),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       );
