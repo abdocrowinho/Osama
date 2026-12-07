@@ -190,6 +190,17 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   }
 
 
+  String _liveKey(IntroState state, double progress) {
+    if (!state.busy || state.target >= 8 || state.from == state.target) {
+      return '${state.index}:true';
+    }
+    final forward = state.target > state.from;
+    final top = forward ? state.target : state.from;
+    final under = forward ? state.from : state.target;
+    return '${isSlideLive(index: top, state: state, progress: progress)}:'
+        '${isSlideLive(index: under, state: state, progress: progress)}';
+  }
+
   void _onMotionTick() {
     final state = _cubit.state;
     final progress = Layout.reduceMotion(context) ? _motion.value : ease(_motion.value);
