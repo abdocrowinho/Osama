@@ -27,11 +27,11 @@ class ContentScene extends StatelessWidget {
         ? const IntroPhase(enter: 1, exit: 0)
         : IntroPhase.fromProgress(progress);
     final isMachine = index == 3;
-    final marbleLeft = index.isOdd;
+    final marbleLeft = index.isOdd || index == 2;
     final direction = marbleLeft ? -1.0 : 1.0;
     final imageHeight = isMachine
         ? size.height * (mobile ? .52 : 1.1)
-        : size.height * (mobile ? .5 : .78);
+        : size.height * (mobile ? .46 : .74);
     final imageWidth = isMachine
         ? size.width * .78
         : imageHeight * .75;
@@ -42,7 +42,7 @@ class ContentScene extends StatelessWidget {
     final rotation = direction *
         ((1 - phase.enter) * 10 + phase.exit * 10) *
         mathPiOver180;
-    final textWidth = mobile ? size.width * .86 : (size.width * .46).clamp(0.0, 560.0).toDouble();
+    final textWidth = mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble();
 
     if (isMachine) return _finishingScene(mobile, phase);
 
@@ -60,7 +60,7 @@ class ContentScene extends StatelessWidget {
     final titleSize = mobile ? 32.0 : 48.0;
     final descriptionSize = mobile ? 14.0 : 17.0;
     final machineWidth = size.width * (mobile ? .86 : .42);
-    final machineHeight = size.height * (mobile ? .38 : .70);
+    final machineHeight = size.height * (mobile ? .40 : .76);
     final machineLeft = mobile
         ? (size.width - machineWidth) / 2
         : size.width * .28 - machineWidth / 2;
@@ -117,7 +117,7 @@ class ContentScene extends StatelessWidget {
       );
     }
 
-    final copyWidth = (size.width * .46).clamp(0.0, 560.0).toDouble();
+    final copyWidth = (size.width * .44).clamp(0.0, 560.0).toDouble();
     return Stack(
       children: [
         Positioned(
@@ -159,8 +159,9 @@ class ContentScene extends StatelessWidget {
     double rotation,
     bool isMachine,
   ) {
-    final side = index.isOdd ? 0.06 * size.width : null;
-    final right = index.isEven ? 0.06 * size.width : null;
+    final marbleLeft = index.isOdd || index == 2;
+    final side = marbleLeft ? 0.06 * size.width : null;
+    final right = marbleLeft ? null : 0.06 * size.width;
     final sweep = clamp01((progress - .25) / .5);
     final machineShift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
     return Positioned(
@@ -177,15 +178,18 @@ class ContentScene extends StatelessWidget {
             child: _marbleImage(height, isMachine),
           ),
         ),
-        if (scene.secondaryImage != null)
+        if (scene.secondaryImage != null && !mobile)
           Positioned(
             left: width * .56,
             top: height * .2,
-            width: width * .6,
-            height: height * .6,
-            child: Transform.translate(
-              offset: Offset(-dx, 0),
-              child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain),
+            width: width * .56,
+            height: height * .56,
+            child: Transform.rotate(
+              angle: -5 * mathPiOver180,
+              child: Transform.translate(
+                offset: Offset(-dx, 0),
+                child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain),
+              ),
             ),
           ),
       ]),
@@ -254,21 +258,22 @@ class ContentScene extends StatelessWidget {
   }
 
   Widget _copy(bool mobile, double width, IntroPhase phase) {
+    final marbleLeft = index.isOdd || index == 2;
     final alignment = mobile
         ? Alignment.bottomCenter
-        : (index.isEven ? Alignment.centerLeft : Alignment.centerRight);
+        : (marbleLeft ? Alignment.centerRight : Alignment.centerLeft);
     final dy = mobile
         ? 0.0
         : (1 - phase.enter) * 60 - phase.exit * 60;
-    final titleSize = mobile ? 38.0 : 68.0;
-    final descriptionSize = mobile ? 15.0 : 19.0;
+    final titleSize = mobile ? 38.0 : 84.0;
+    final descriptionSize = mobile ? 15.0 : 22.0;
 
     return Align(
       alignment: alignment,
       child: Padding(
         padding: EdgeInsets.only(
-          left: mobile ? 0 : (index.isEven ? size.width * .06 : 0),
-          right: mobile ? 0 : (index.isEven ? 0 : size.width * .06),
+          left: mobile ? 0 : (marbleLeft ? 0 : size.width * .06),
+          right: mobile ? 0 : (marbleLeft ? size.width * .06 : 0),
           bottom: mobile ? size.height * .09 : 0,
         ),
         child: Transform.translate(
