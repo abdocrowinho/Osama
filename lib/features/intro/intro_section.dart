@@ -221,16 +221,25 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     final incoming = forward ? state.target : state.from;
     final under = forward ? state.from : state.target;
     _configureDurations(reduced, moving);
-    return AnimatedBuilder(
-      animation: Listenable.merge([_motion, _mouse]),
-      builder: (context, _) => _buildFrame(
-        state: state,
-        size: size,
-        reduced: reduced,
-        moving: moving,
-        forward: forward,
-        incoming: incoming,
-        under: under,
+    return ValueListenableBuilder<Offset>(
+      valueListenable: _mouse,
+      builder: (context, mouse, _) => TweenAnimationBuilder<Offset>(
+        tween: Tween<Offset>(end: mouse),
+        duration: const Duration(milliseconds: 80),
+        curve: Curves.easeOutCubic,
+        builder: (context, smoothedMouse, _) => AnimatedBuilder(
+          animation: _motion,
+          builder: (context, _) => _buildFrame(
+            state: state,
+            size: size,
+            reduced: reduced,
+            moving: moving,
+            forward: forward,
+            incoming: incoming,
+            under: under,
+            mouse: smoothedMouse,
+          ),
+        ),
       ),
     );
   }
@@ -250,10 +259,10 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     required bool forward,
     required int incoming,
     required int under,
+    required Offset mouse,
   }) {
     final p = reduced ? _motion.value : ease(_motion.value);
     final pose = introPose(incoming: incoming, progress: p, size: size, forward: forward);
-    final mouse = _mouse.value;
     final top = IntroSlide(
       index: incoming,
       size: size,
