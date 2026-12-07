@@ -39,6 +39,8 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
 
   void _syncBreath() {
     if (Layout.reduceMotion(context)) {
+      _entrance.stop();
+      _entrance.value = 1;
       _breath.stop();
       _breath.value = 0;
     } else if (!_breath.isAnimating) {
