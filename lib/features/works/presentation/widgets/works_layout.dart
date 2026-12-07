@@ -101,8 +101,10 @@ List<WorkPoint> _desktopCenters(
   final rows = (count / columns).ceil();
   final cellWidth = worldWidth / columns;
   final cellHeight = worldHeight / rows;
-  final jitterX = math.max(0.0, (cellWidth - cardWidth * 1.15) / 2);
-  final jitterY = math.max(0.0, (cellHeight - cardHeight * 1.2) / 2);
+  final jitterX =
+      math.max(0.0, (cellWidth - cardWidth * 1.15) / 2).toDouble();
+  final jitterY =
+      math.max(0.0, (cellHeight - cardHeight * 1.2) / 2).toDouble();
   return List.generate(count, (index) {
     final row = index ~/ columns;
     final logicalColumn = index % columns;
