@@ -57,39 +57,44 @@ class _EnglandJourneyState extends State<EnglandJourney>
           SizedBox(
             height: mobile ? 88 : 122,
             width: double.infinity,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, _) => CustomPaint(
-                painter: EnglandRoutePainter(
-                  progress: reduce ? 1 : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
-                  startX: mobile ? .5 : .75,
-                  endX: mobile ? .5 : .25,
-                  accent: context.palette.brass,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, _) => CustomPaint(
+                        painter: EnglandRoutePainter(
+                          progress: reduce
+                              ? 1
+                              : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
+                          startX: mobile ? .5 : .75,
+                          endX: mobile ? .5 : .25,
+                          accent: context.palette.brass,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                Positioned(
-                  left: (Layout.isMobile(context) ? 0.5 : 0.25) * MediaQuery.sizeOf(context).width - 12,
-                  bottom: -5,
-                  child: Image.asset(
-                    'assets/images/england-flag.png',
-                    width: 22,
-                    height: 16,
-                    fit: BoxFit.contain,
+                  Positioned(
+                    left: constraints.maxWidth * (mobile ? .5 : .25) - 11,
+                    bottom: -5,
+                    child: Image.asset(
+                      'assets/images/england-flag.png',
+                      width: 22,
+                      height: 16,
+                      fit: BoxFit.contain,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           AnimatedBuilder(
             animation: _controller,
             child: Align(
               alignment: mobile ? Alignment.center : AlignmentDirectional.centerEnd,
-              child: IndianAboutCard(paragraph: widget.paragraph),
+              child: CalacattaAboutCard(paragraph: widget.paragraph),
             ),
             builder: (context, child) {
               final progress = reduce ? 1.0 : _controller.value;
