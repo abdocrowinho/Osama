@@ -5,6 +5,7 @@ import 'package:osama_marble/features/intro/content_scene.dart';
 import 'package:osama_marble/features/intro/intro_bookends.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
+import 'package:osama_marble/features/intro/intro_math.dart';
 
 class IntroSlide extends StatelessWidget {
   const IntroSlide({super.key, required this.index, required this.size, this.openingExit, this.reduceMotion = false, this.live = true, this.visible = true, this.closingProgress, this.backgroundTime, this.mouse, this.bgOffset});
