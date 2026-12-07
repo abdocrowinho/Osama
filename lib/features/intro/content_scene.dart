@@ -14,6 +14,7 @@ class ContentScene extends StatelessWidget {
     required this.index,
     required this.progress,
     required this.size,
+    required this.cacheWidth,
     required this.reduceMotion,
     this.live = true,
     this.visible = true,
@@ -23,6 +24,7 @@ class ContentScene extends StatelessWidget {
   final int index;
   final double progress;
   final Size size;
+  final int cacheWidth;
   final bool reduceMotion;
   final bool live;
   final bool visible;
@@ -51,7 +53,7 @@ class ContentScene extends StatelessWidget {
         mathPiOver180;
     final textWidth = mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble();
 
-    if (isMachine) return FinishingScene(scene: scene, size: size, progress: progress, reduceMotion: reduceMotion, live: live, visible: visible);
+    if (isMachine) return FinishingScene(scene: scene, size: size, cacheWidth: cacheWidth, progress: progress, reduceMotion: reduceMotion, live: live, visible: visible);
 
     return Stack(children: [
       if (mobile)
@@ -99,7 +101,7 @@ class ContentScene extends StatelessWidget {
               angle: -5 * mathPiOver180,
               child: Transform.translate(
                 offset: Offset(-dx, 0),
-                child: RepaintBoundary(child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
+                child: RepaintBoundary(child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain, cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
               ),
             ),
           ),
@@ -138,7 +140,7 @@ class ContentScene extends StatelessWidget {
   }
 
   Widget _marbleImage(double height, bool isMachine) {
-    final image = Image.asset(scene.image, fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true);
+    final image = Image.asset(scene.image, fit: BoxFit.contain, cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true);
     if (isMachine) return RepaintBoundary(child: image);
     return RepaintBoundary(child: Container(
       decoration: const BoxDecoration(
