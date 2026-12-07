@@ -1,15 +1,21 @@
 # Intro Feature
 
-Scroll-driven, full-screen opening sequence for the one-page marble website.
+The intro is a full-screen, eight-slide overlay. Input advances or reverses exactly one slide; it never scrubs a progress track.
 
 ## Structure
-- `intro_section.dart`: owns the scroll track and pinned stage, reading the shared `ScrollOffsetScope`.
-- `intro_math.dart`: easing, colors, clamping and scene phase calculations.
-- `intro_scenes.dart`: immutable scene copy and image configuration.
-- `content_scene.dart`: shared layout and transitions for service scenes.
-- `intro_bookends.dart`: opening brand reveal and final brand scene.
+- `intro_section.dart`: owns the slide and release animation controllers, pointer/trackpad/keyboard/touch input, mouse parallax, progress markers and the opening hint
+- `presentation/intent`, `presentation/state`, `presentation/cubit`: MVI step eligibility and the idle/animating/released phases; animation controllers and interpolation stay in the view
+- `intro_pose.dart`: slide directions, palette, easing and pure transition pose calculation
+- `intro_input_gate.dart`: 170ms armed input gate that collapses trackpad momentum into one step
+- `intro_slide.dart`: one isolated slide layer
+- `content_scene.dart` and `finishing_scene.dart`: service slides and the floor-polisher scene
+- `intro_bookends.dart`: opening identity reveal and closing brand scene
+- `intro_scenes.dart`: the six existing service-scene content definitions and asset references
 
-## Integration
-The intro is the first child of `SiteSection.home`, immediately before `HeroSection`. The existing home section key therefore remains at the very top of the page and all navigation continues to target the same key.
+## Page integration
+`SitePage` keeps the regular site scroll view at offset zero under a `Positioned.fill` intro overlay. Scrolling is disabled until the final slide releases upward. After release, the page scrolls normally. Scrolling upward at page offset <= 2 re-enters the final slide; the Home navigation action re-enters at slide zero. Other navigation actions release the overlay before scrolling to their section.
 
-No new packages or controllers are used. The page's existing `ScrollOffsetScope` drives the intro.
+## Motion and input
+The view owns a single 1150ms slide controller and a 950ms release controller. The Cubit only validates one-step transitions and phase changes. Wheel, trackpad, keyboard and touch gestures map to one next/previous intent. The input gate rearms only after 170ms without another event. Reduced motion uses a 250ms fade for slide and release transitions.
+
+No new packages are used. Existing colors, scene copy and IntroAssets image paths are retained.
