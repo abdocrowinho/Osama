@@ -87,7 +87,8 @@ class _WorksStageState extends State<WorksStage> {
   }
 
   double _trackHeight(double height, bool mobile) => mobile
-      ? (1 + (widget.items.length - 1).clamp(0, 10000) * .55) * height
+      ? ((1 + (widget.items.length - 1).clamp(0, 10000) * .55) * height)
+          .toDouble()
       : 4.3 * height;
 
   @override
