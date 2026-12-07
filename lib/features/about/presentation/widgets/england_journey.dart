@@ -1,12 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
-import 'package:osama_marble/app/theme/app_text.dart';
-import 'package:osama_marble/core/widgets/animated_count.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'about_cards.dart';
+import 'england_flag.dart';
+import 'england_route_painter.dart';
 
 class EnglandJourney extends StatefulWidget {
   const EnglandJourney({
@@ -93,7 +91,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
             child: LayoutBuilder(
               builder: (context, constraints) => _routeLayer(
                 constraints.biggest,
-                const Offset(0, 0),
+                Offset(constraints.maxWidth * .5, 0),
                 mobile: true,
               ),
             ),
@@ -174,7 +172,8 @@ class _EnglandJourneyState extends State<EnglandJourney>
                   parent: _controller,
                   curve: const Interval(.8, 1, curve: Curves.easeOutBack),
                 ),
-          child: _EnglandFlag(reduceMotion: _reduceMotion),
+          alignment: Alignment.bottomCenter,
+          child: EnglandFlag(reduceMotion: _reduceMotion),
         ),
       ),
       builder: (context, child) {
@@ -197,30 +196,6 @@ class _EnglandJourneyState extends State<EnglandJourney>
       },
     );
   }
-}
-
-class _ExperienceCount extends StatelessWidget {
-  const _ExperienceCount();
-
-  @override
-  Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedCount(
-            value: 46,
-            style: AppText.display(58, color: context.palette.brass),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            'عاماً من الخبرة\nفي صناعة الرخام',
-            style: AppText.body(
-              14,
-              color: context.palette.muted,
-              weight: FontWeight.w500,
-            ),
-          ),
-        ],
-      );
 }
 
 class EnglandRoutePainter extends CustomPainter {
@@ -329,129 +304,3 @@ class EnglandRoutePainter extends CustomPainter {
       old.accent != accent;
 }
 
-class _EnglandFlag extends StatefulWidget {
-  const _EnglandFlag({
-    required this.reduceMotion,
-  });
-
-  final bool reduceMotion;
-
-  @override
-  State<_EnglandFlag> createState() => _EnglandFlagState();
-}
-
-class _EnglandFlagState extends State<_EnglandFlag>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _wave;
-
-  @override
-  void initState() {
-    super.initState();
-    _wave = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    );
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _syncWave();
-  }
-
-  @override
-  void didUpdateWidget(covariant _EnglandFlag oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _syncWave();
-  }
-
-  void _syncWave() {
-    if (widget.reduceMotion) {
-      _wave.stop();
-      _wave.value = 0;
-    } else if (!_wave.isAnimating) {
-      _wave.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _wave.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: AnimatedBuilder(
-        animation: _wave,
-        builder: (context, _) => CustomPaint(
-          size: const Size(60, 70),
-          painter: EnglandFlagPainter(
-            phase: widget.reduceMotion ? 0 : _wave.value * math.pi * 2,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class EnglandFlagPainter extends CustomPainter {
-  const EnglandFlagPainter({required this.phase});
-
-  final double phase;
-  static const _red = Color(0xFFD71920);
-  static const _wood = Color(0xFF6B4A1F);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _paintPole(canvas, size);
-    _paintCloth(canvas, size);
-  }
-
-  void _paintPole(Canvas canvas, Size size) {
-    final paint = Paint()..color = _wood;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width / 2 - 1.2, 29, 2.4, 41),
-        const Radius.circular(1),
-      ),
-      paint,
-    );
-    canvas.drawCircle(Offset(size.width / 2, 29), 2, paint);
-  }
-
-  void _paintCloth(Canvas canvas, Size size) {
-    const strips = 24;
-    final clothWidth = size.width - 4;
-    final stripWidth = clothWidth / strips;
-    for (var i = 0; i < strips; i++) {
-      final x = i * stripWidth;
-      final wave = math.sin(phase + i * .35) * (i * 1.2);
-      final rect = Rect.fromLTWH(size.width / 2 + x - 1, 1 + wave, stripWidth + .6, 34);
-      _paintFlagStrip(canvas, rect, x, stripWidth);
-    }
-  }
-
-  void _paintFlagStrip(Canvas canvas, Rect rect, double x, double stripWidth) {
-    final cloth = RRect.fromRectAndRadius(rect, const Radius.circular(1.5));
-    canvas.drawRRect(cloth, Paint()..color = Colors.white);
-    final center = rect.left + stripWidth / 2;
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(center, rect.center.dy), width: 3.6, height: rect.height),
-      Paint()..color = _red,
-    );
-    canvas.drawRect(
-      Rect.fromCenter(center: rect.center, width: rect.width, height: 4.2),
-      Paint()..color = _red,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(rect.left, rect.top, 1, rect.height),
-      Paint()..color = Colors.black.withValues(alpha: .09),
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant EnglandFlagPainter old) => old.phase != phase;
-}
