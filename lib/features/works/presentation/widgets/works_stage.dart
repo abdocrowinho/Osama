@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
-import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
-import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
-import 'package:osama_marble/features/works/presentation/widgets/work_polaroid.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_camera.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_heading.dart';
-import 'package:osama_marble/features/works/presentation/widgets/works_threads_painter.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_world.dart';
 
 class WorksStage extends StatefulWidget {
   const WorksStage({super.key, required this.items});
@@ -25,6 +21,7 @@ class _WorksStageState extends State<WorksStage> {
   final ValueNotifier<double> _progress = ValueNotifier(0);
   final ValueNotifier<double> _completeProgress = ValueNotifier(1);
   final ValueNotifier<double> _scrollPosition = ValueNotifier(0);
+  final ValueNotifier<int?> _hoveredIndex = ValueNotifier(null);
   ValueNotifier<double>? _scrollNotifier;
   double _scrollOffset = 0;
   double _sectionStart = 0;
@@ -55,6 +52,7 @@ class _WorksStageState extends State<WorksStage> {
     _progress.dispose();
     _scrollPosition.dispose();
     _completeProgress.dispose();
+    _hoveredIndex.dispose();
     super.dispose();
   }
 
@@ -120,12 +118,14 @@ class _WorksStageState extends State<WorksStage> {
             windowHeight: windowHeight,
           );
     final world = RepaintBoundary(
-      child: _buildWorld(
-        context,
-        layout,
-        mobile,
-        reduceMotion,
-        reduceMotion ? _completeProgress : _progress,
+      child: WorksWorld(
+        items: widget.items,
+        layout: layout,
+        mobile: mobile,
+        reduceMotion: reduceMotion,
+        progress: reduceMotion ? _completeProgress : _progress,
+        hoveredIndex: _hoveredIndex,
+        onHoverChanged: (index) => _hoveredIndex.value = index,
       ),
     );
 
@@ -233,60 +233,5 @@ class _WorksStageState extends State<WorksStage> {
     );
   }
 
-  Widget _buildWorld(
-    BuildContext context,
-    WorksLayoutResult layout,
-    bool mobile,
-    bool reduceMotion,
-    ValueListenable<double> progress,
-  ) {
-    return SizedBox(
-      width: layout.worldWidth,
-      height: layout.worldHeight,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: CustomPaint(
-              painter: WorksThreadsPainter(
-                layout: layout,
-                progress: progress,
-                mobile: mobile,
-              ),
-            ),
-          ),
-          for (var index = 0; index < widget.items.length; index++)
-            _positionedCard(context, index, layout, mobile, reduceMotion),
-        ],
-      ),
-    );
-  }
-
-  Widget _positionedCard(
-    BuildContext context,
-    int index,
-    WorksLayoutResult layout,
-    bool mobile,
-    bool reduceMotion,
-  ) {
-    final center = layout.centers[index];
-    final item = widget.items[index];
-    return Positioned(
-      key: ValueKey(item.number),
-      left: center.x - layout.cardWidth / 2,
-      top: center.y - layout.cardHeight / 2,
-      width: layout.cardWidth,
-      child: WorkPolaroid(
-        item: item,
-        width: layout.cardWidth,
-        rotation: layout.rotations[index],
-        pinColor: workThreadColors[index % workThreadColors.length],
-        interactive: true,
-        hoverEnabled: !mobile,
-        showPin: !reduceMotion,
-        onTap: () => context.read<WorksCubit>().onIntent(WorkOpened(item.number)),
-      ),
-    );
-  }
 
 }
