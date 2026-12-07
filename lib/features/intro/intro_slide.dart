@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/features/intro/content_scene.dart';
 import 'package:osama_marble/features/intro/intro_bookends.dart';
-import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
 
 class IntroSlide extends StatelessWidget {
@@ -27,7 +26,7 @@ class IntroSlide extends StatelessWidget {
             child: ContentScene(
               scene: introScenes[index - 1],
               index: index - 1,
-              progress: 1,
+              progress: .5,
               size: size,
               reduceMotion: reduceMotion,
             ),
