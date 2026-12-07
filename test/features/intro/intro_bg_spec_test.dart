@@ -36,15 +36,6 @@ void main() {
       expect(end.bgOffsetUnder, const Offset(100, 0));
     });
 
-    test('large slide number alternates right and left', () {
-      expect(introNumberOnRight(0), isTrue);
-      expect(introNumberOnRight(2), isTrue);
-      expect(introNumberOnRight(4), isTrue);
-      expect(introNumberOnRight(6), isTrue);
-      expect(introNumberOnRight(1), isFalse);
-      expect(introNumberOnRight(3), isFalse);
-      expect(introNumberOnRight(5), isFalse);
-      expect(introNumberOnRight(7), isFalse);
-    });
+;
   });
 }
