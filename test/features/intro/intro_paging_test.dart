@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:osama_marble/features/intro/intro_input_gate.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
@@ -27,7 +26,7 @@ void main() {
     });
 
     test('reverse pose uses the same pose values while p runs backward', () {
-      final start = introPose(incoming: 7, progress: 1, size: const Size(1000, 800), forward: false);
+      final start = introPose(incoming: 6, progress: 1, size: const Size(1000, 800), forward: false);
       final middle = introPose(incoming: 7, progress: .5, size: const Size(1000, 800), forward: false);
       final end = introPose(incoming: 7, progress: 0, size: const Size(1000, 800), forward: false);
       expect(start.topOffset, Offset.zero);
