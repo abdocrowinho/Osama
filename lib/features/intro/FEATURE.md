@@ -3,7 +3,7 @@
 The intro is a full-screen, eight-slide overlay. Input advances or reverses exactly one slide; it never scrubs a progress track.
 
 ## Structure
-- `intro_section.dart`: owns the slide and release animation controllers, pointer/trackpad/keyboard/touch input, smoothed mouse parallax, progress markers and the opening hint
+- `intro_section.dart` and `intro_section_frame.dart`: own slide/release animation, input handling, mouse parallax and slide composition
 - `presentation/intent`, `presentation/state`, `presentation/cubit`: MVI step eligibility and the idle/animating/released phases; animation controllers and interpolation stay in the view
 - `intro_pose.dart` and `intro_slide_transition.dart`: slide directions, palette, easing, pose calculation and isolated layer transforms
 - `intro_input_gate.dart`: 170ms armed input gate that collapses trackpad momentum into one step
