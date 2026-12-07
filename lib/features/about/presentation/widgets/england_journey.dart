@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/core/widgets/animated_count.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 import 'about_cards.dart';
@@ -116,11 +118,11 @@ class _EnglandJourneyState extends State<EnglandJourney>
                     mobile: false,
                   ),
                 ),
-                const Positioned(
+                Positioned(
                   top: 0,
                   right: 0,
                   width: 340,
-                  child: _GalalaDesktopCard(),
+                  child: GalalaAboutCard(paragraph: widget.galalaParagraph),
                 ),
                 const Positioned(
                   top: 480,
@@ -165,9 +167,14 @@ class _EnglandJourneyState extends State<EnglandJourney>
       child: CalacattaAboutCard(
         paragraph: widget.paragraph,
         anchorKey: _destinationKey,
-        flag: _EnglandFlag(
-          visible: _reduceMotion || _controller.value >= .8,
-          reduceMotion: _reduceMotion,
+        flag: ScaleTransition(
+          scale: _reduceMotion
+              ? const AlwaysStoppedAnimation(1)
+              : CurvedAnimation(
+                  parent: _controller,
+                  curve: const Interval(.8, 1, curve: Curves.easeOutBack),
+                ),
+          child: _EnglandFlag(reduceMotion: _reduceMotion),
         ),
       ),
       builder: (context, child) {
@@ -192,15 +199,6 @@ class _EnglandJourneyState extends State<EnglandJourney>
   }
 }
 
-class _GalalaDesktopCard extends StatelessWidget {
-  const _GalalaDesktopCard();
-
-  @override
-  Widget build(BuildContext context) => GalalaAboutCard(
-        paragraph: EnglandJourneyParagraphs.galala,
-      );
-}
-
 class _ExperienceCount extends StatelessWidget {
   const _ExperienceCount();
 
@@ -208,29 +206,21 @@ class _ExperienceCount extends StatelessWidget {
   Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            '46',
-            style: TextStyle(
-              color: context.palette.brass,
-              fontSize: 58,
-              fontWeight: FontWeight.w700,
-            ),
+          AnimatedCount(
+            value: 46,
+            style: AppText.display(58, color: context.palette.brass),
           ),
           const SizedBox(width: 12),
           Text(
             'عاماً من الخبرة\nفي صناعة الرخام',
-            textDirection: TextDirection.rtl,
-            style: TextStyle(color: context.palette.muted, fontSize: 14),
+            style: AppText.body(
+              14,
+              color: context.palette.muted,
+              weight: FontWeight.w500,
+            ),
           ),
         ],
       );
-}
-
-class EnglandJourneyParagraphs {
-  static const galala =
-      'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.\n\n'
-      'أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات، من أول اختيار الخامة حتى آخر تفصيلة في المكان.\n\n'
-      'وفي كل عناصر المكان: الحوائط والأرضيات والسلالم والمطابخ والدفايات والشلالات.';
 }
 
 class EnglandRoutePainter extends CustomPainter {
@@ -341,11 +331,9 @@ class EnglandRoutePainter extends CustomPainter {
 
 class _EnglandFlag extends StatefulWidget {
   const _EnglandFlag({
-    required this.visible,
     required this.reduceMotion,
   });
 
-  final bool visible;
   final bool reduceMotion;
 
   @override
@@ -394,9 +382,7 @@ class _EnglandFlagState extends State<_EnglandFlag>
 
   @override
   Widget build(BuildContext context) {
-    final pop = widget.reduceMotion ? 1.0 : (widget.visible ? 1.0 : 0.0);
-    return Transform.scale(
-      scale: Curves.easeOutBack.transform(pop),
+    return Align(
       alignment: Alignment.bottomCenter,
       child: AnimatedBuilder(
         animation: _wave,
