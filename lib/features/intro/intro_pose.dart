@@ -1,14 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:osama_marble/features/intro/intro_bg_spec.dart';
 
 const introDirections = <Offset>[
   Offset.zero, Offset(1, 0), Offset(0, 1), Offset(-1, 0),
   Offset(0, 1), Offset(1, 0), Offset(0, -1), Offset(-1, 0),
 ];
-const introSlideColors = <Color>[
-  Color(0xFF0C0B0A), Color(0xFF0D0D0F), Color(0xFF18130F), Color(0xFF0D1A15),
-  Color(0xFF121416), Color(0xFF1B130A), Color(0xFF0F1814), Color(0xFF0C0B0A),
-];
+const introSlideColors = introFloorColors;
 
 double ease(double t) {
   final v = t.clamp(0.0, 1.0).toDouble();
