@@ -58,6 +58,7 @@ class FinishingScene extends StatelessWidget {
                       child: Text(scene.quote!, style: AppText.display(mobile ? 16 : 22, color: introGold)),
                     ),
               ]),
+              ),
             ),
           ),
         ),
