@@ -27,10 +27,7 @@ class IntroSlide extends StatelessWidget {
         else
           Positioned.fill(child: ColoredBox(color: introSlideColors[index])),
         if (index == 0 && openingExit != null)
-          ValueListenableBuilder<double>(
-            valueListenable: openingExit!,
-            builder: (context, value, _) => IntroBookends.opening(size: size, exit: value, reduceMotion: reduceMotion),
-          ),
+          IntroBookends.opening(size: size, exit: openingExit!, reduceMotion: reduceMotion),
         if (index > 0 && index < 7)
           ContentScene(
               scene: introScenes[index - 1],
@@ -42,10 +39,7 @@ class IntroSlide extends StatelessWidget {
               visible: visible,
             ),
         if (index == 7 && closingProgress != null)
-          ValueListenableBuilder<double>(
-            valueListenable: closingProgress!,
-            builder: (context, value, _) => IntroBookends.closing(size: size, progress: value, reduceMotion: reduceMotion),
-          ),
+          IntroBookends.closing(size: size, progress: closingProgress!, reduceMotion: reduceMotion),
       ]),
   );
 }
