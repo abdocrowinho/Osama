@@ -24,4 +24,4 @@ The view owns a single 1150ms slide controller and a 950ms release controller. T
 
 The background uses the fixed dark green-black palette regardless of the site theme. Each slide receives its own floor hue, animated radial glows, mouse-follow spot, progressive marble veins, outlined slide number and deterministic dust; the finishing slide alone gets the moving light sweep. Reduced motion keeps the floor, centered glows, full veins and static number while disabling the ticker, dust, sweep and mouse parallax.
 
-Intro image assets are precached in `didChangeDependencies`; marble, machine and copy content use independent repaint boundaries, while slide animation rebuilds only the keyed transform layers. Mouse input affects only the background painter, never marble, machine or copy. No new packages are used.
+Intro image assets are precached in `didChangeDependencies` using a viewport- and device-pixel-ratio-sized decode width; marble, machine and copy content use independent repaint boundaries, while slide animation rebuilds only the keyed transform layers. Mouse input affects only the background painter, never marble, machine or copy. No new packages are used.
