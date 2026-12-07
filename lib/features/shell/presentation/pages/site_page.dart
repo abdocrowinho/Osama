@@ -93,6 +93,10 @@ class _SitePageState extends State<SitePage> {
     if (released && _scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
 
+  void _onPointerPanZoom(PointerPanZoomUpdateEvent event) {
+    if (_introReleased && _scroll.offset <= 2 && event.panDelta.dy < 0) _introKey.currentState?.reenterLast();
+  }
+
   void _onPointerSignal(PointerSignalEvent event) {
     if (!_introReleased || _scroll.offset > 2) return;
     if (event is PointerScrollEvent && event.scrollDelta.dy < 0) _introKey.currentState?.reenterLast();
@@ -127,7 +131,7 @@ class _SitePageState extends State<SitePage> {
             offset: _offset,
             child: Listener(
               onPointerSignal: _onPointerSignal,
-              onPointerPanZoomUpdate: (event) => _onPointerSignal(event),
+              onPointerPanZoomUpdate: _onPointerPanZoom,
               child: Stack(children: [
                 _buildScroll(),
                 Positioned.fill(child: IntroSection(key: _introKey, onReleased: _onIntroReleased)),
