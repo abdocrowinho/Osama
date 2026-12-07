@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
+import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
+import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
 import 'package:osama_marble/features/works/presentation/widgets/work_polaroid.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_camera.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
@@ -71,12 +74,9 @@ class _WorksStageState extends State<WorksStage> {
   }
 
   void _updateProgress() {
-    final render = _trackKey.currentContext?.findRenderObject();
-    if (render is! RenderBox || !render.hasSize) return;
-    final viewportHeight = MediaQuery.sizeOf(context).height;
-    final mobile = MediaQuery.sizeOf(context).width < 760;
-    final trackHeight = _trackHeight(viewportHeight, mobile);
-    final maxScroll = trackHeight - viewportHeight;
+    final viewport = MediaQuery.sizeOf(context);
+    final mobile = viewport.width < 760;
+    final maxScroll = _trackHeight(viewport.height, mobile) - viewport.height;
     _progress.value = maxScroll <= 0
         ? 1
         : clamp01((_scrollOffset - _sectionStart) / maxScroll);
@@ -105,7 +105,7 @@ class _WorksStageState extends State<WorksStage> {
             windowHeight: windowHeight,
           );
     final world = RepaintBoundary(
-      child: _buildWorld(layout, mobile, reduceMotion),
+      child: _buildWorld(context, layout, mobile, reduceMotion),
     );
 
     if (reduceMotion) {
@@ -122,10 +122,7 @@ class _WorksStageState extends State<WorksStage> {
             children: [
               _heading(context, viewport.width),
               const SizedBox(height: 28),
-              SizedBox(
-                height: layout.worldHeight,
-                child: world,
-              ),
+              SizedBox(height: layout.worldHeight, child: world),
             ],
           ),
         ),
@@ -142,7 +139,7 @@ class _WorksStageState extends State<WorksStage> {
         child: Stack(
           children: [
             Positioned(
-              top: _pinnedOffset(viewport.height, mobile, trackHeight),
+              top: _pinnedOffset(viewport.height, trackHeight),
               left: 0,
               right: 0,
               height: viewport.height,
@@ -210,12 +207,13 @@ class _WorksStageState extends State<WorksStage> {
     );
   }
 
-  double _pinnedOffset(double height, bool mobile, double trackHeight) {
+  double _pinnedOffset(double height, double trackHeight) {
     final maxOffset = trackHeight - height;
     return (_scrollOffset - _sectionStart).clamp(0.0, maxOffset).toDouble();
   }
 
   Widget _buildWorld(
+    BuildContext context,
     WorksLayoutResult layout,
     bool mobile,
     bool reduceMotion,
@@ -236,45 +234,38 @@ class _WorksStageState extends State<WorksStage> {
             ),
           ),
           for (var index = 0; index < widget.items.length; index++)
-            _positionedCard(index, layout, mobile, reduceMotion),
+            _positionedCard(context, index, layout, mobile, reduceMotion),
         ],
       ),
     );
   }
 
   Widget _positionedCard(
+    BuildContext context,
     int index,
     WorksLayoutResult layout,
     bool mobile,
     bool reduceMotion,
   ) {
     final center = layout.centers[index];
+    final item = widget.items[index];
     return Positioned(
-      key: ValueKey(widget.items[index].number),
+      key: ValueKey(item.number),
       left: center.x - layout.cardWidth / 2,
       top: center.y - layout.cardHeight / 2,
       width: layout.cardWidth,
       child: WorkPolaroid(
-        item: widget.items[index],
+        item: item,
         width: layout.cardWidth,
         rotation: layout.rotations[index],
         pinColor: workThreadColors[index % workThreadColors.length],
-        interactive: mobile || reduceMotion || _isInteractive,
+        interactive: true,
+        hoverEnabled: !mobile,
         showPin: !reduceMotion,
-        onTap: () => _openWork(context, widget.items[index]),
+        onTap: () => context.read<WorksCubit>().onIntent(WorkOpened(item.number)),
       ),
     );
   }
-
-  bool get _isInteractive => _progress.value >= .96;
-
-  void _openWork(BuildContext context, WorkItem item) {
-    // The caller supplies the existing WorkOpened intent through the card.
-    final callback = onWorkOpened;
-    callback?.call(item.number);
-  }
-
-  ValueChanged<int>? onWorkOpened;
 
   Widget _heading(BuildContext context, double width) {
     final size = (width * .054).clamp(34.0, 78.0).toDouble();
@@ -288,19 +279,19 @@ class _WorksStageState extends State<WorksStage> {
             const SizedBox(width: 10),
             Container(width: 24, height: 1, color: context.palette.brass),
             const SizedBox(width: 10),
-            Text(
-              'أعمالنا',
-              style: AppText.label(color: context.palette.muted),
-            ),
+            Text('أعمالنا', style: AppText.label(color: context.palette.muted)),
           ],
         ),
         const SizedBox(height: 12),
-        Text(
-          'حجرٌ يترك أثره في المكان',
-          textAlign: TextAlign.right,
-          maxLines: 1,
-          softWrap: false,
-          style: AppText.display(size, color: context.palette.textPrimary),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text(
+            'حجرٌ يترك أثره في المكان',
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            style: AppText.display(size, color: context.palette.textPrimary),
+          ),
         ),
       ],
     );
