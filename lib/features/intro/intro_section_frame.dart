@@ -82,6 +82,7 @@ extension IntroSectionFrame on IntroSectionState {
     _liveStamp = _liveKey(state, progress);
     final top = _slide(
       index: topIndex,
+      state: state,
       progress: progress,
       size: size,
       reduced: reduced,
@@ -98,7 +99,6 @@ extension IntroSectionFrame on IntroSectionState {
           )
         : const SizedBox.shrink();
     return composeIntroSlides(
-      state: state,
       size: size,
       reduced: reduced,
       moving: moving,
