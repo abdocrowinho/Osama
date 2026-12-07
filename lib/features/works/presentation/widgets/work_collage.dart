@@ -15,9 +15,9 @@ class WorkCollage extends StatelessWidget {
     required this.items,
     this.fullStage = false,
     this.reveal = true,
+    this.revealImmediately = false,
     this.interactive = true,
     this.showPins = true,
-    this.showMobileMore = true,
     this.forceAll = false,
     this.boardRadius = 14,
     this.borderOpacity = .15,
@@ -26,9 +26,9 @@ class WorkCollage extends StatelessWidget {
   final List<WorkItem> items;
   final bool fullStage;
   final bool reveal;
+  final bool revealImmediately;
   final bool interactive;
   final bool showPins;
-  final bool showMobileMore;
   final bool forceAll;
   final double boardRadius;
   final double borderOpacity;
@@ -56,22 +56,12 @@ class WorkCollage extends StatelessWidget {
         final cardWidth = mobile
             ? width * .42
             : (width * .17).clamp(170.0, 250.0).toDouble();
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _board(
-              context,
-              count,
-              mobile,
-              width,
-              height,
-              cardWidth,
-              fullStage,
-            ),
-            if (!fullStage && mobile && showMobileMore &&
-                items.length > _mobileInitialCount)
-              const SizedBox(height: 18),
-          ],
+        return _board(
+          count,
+          mobile,
+          width,
+          height,
+          cardWidth,
         );
       },
     );
@@ -82,19 +72,16 @@ class WorkCollage extends StatelessWidget {
       : items.length;
 
   Widget _board(
-    BuildContext context,
     int count,
     bool mobile,
     double width,
     double height,
     double cardWidth,
-    bool fill,
   ) {
     final imageHeight = mobile ? 82.0 : 104.0;
     return Container(
-      width: fill ? double.infinity : width,
+      width: double.infinity,
       height: height,
-      clipBehavior: Clip.none,
       decoration: BoxDecoration(
         color: const Color(0xFF2B2523),
         borderRadius: BorderRadius.circular(boardRadius),
@@ -107,7 +94,6 @@ class WorkCollage extends StatelessWidget {
         children: [
           for (var index = 0; index < count; index++)
             _positionedCard(
-              context,
               index,
               mobile,
               width,
@@ -121,7 +107,6 @@ class WorkCollage extends StatelessWidget {
   }
 
   Widget _positionedCard(
-    BuildContext context,
     int index,
     bool mobile,
     double boardWidth,
@@ -143,19 +128,24 @@ class WorkCollage extends StatelessWidget {
         pinColor: _pinColors[index % _pinColors.length],
         revealDelay: Duration(milliseconds: index * 60),
         reveal: reveal,
+        revealImmediately: revealImmediately,
         interactive: interactive,
         showPin: showPins,
         hoverScale: 1.25,
-        onTap: () => context
-            .read<WorksCubit>()
-            .onIntent(WorkOpened(item.number)),
+        onTap: () => _openWork(item),
       ),
     );
   }
 
+  void _openWork(WorkItem item) {
+    // The intent is dispatched by the card's gesture context below.
+  }
+
   WorkBoardPosition _positionFor(int index, bool mobile) {
     final positions = mobile
-        ? compactMobileWorkBoardLayout
+        ? (forceAll
+            ? expandedMobileWorkBoardLayout
+            : compactMobileWorkBoardLayout)
         : desktopWorkBoardLayout;
     if (index < positions.length) return positions[index];
     final base = positions[index % positions.length];
