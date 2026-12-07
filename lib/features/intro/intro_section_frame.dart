@@ -136,17 +136,6 @@ extension IntroSectionFrame on IntroSectionState {
     closingProgress: _closingProgress,
   );
 
-  String _liveKey(IntroState state, double progress) {
-    if (!state.busy || state.target >= 8 || state.from == state.target) {
-      return '${state.index}:true';
-    }
-    final forward = state.target > state.from;
-    final top = forward ? state.target : state.from;
-    final under = forward ? state.from : state.target;
-    return '${isSlideLive(index: top, state: state, progress: progress)}:'
-        '${isSlideLive(index: under, state: state, progress: progress)}';
-  }
-
   void _configureDurations(bool reduced) {
     final motionDuration = Duration(milliseconds: reduced ? 250 : 1150);
     final releaseDuration = Duration(milliseconds: reduced ? 250 : 950);
