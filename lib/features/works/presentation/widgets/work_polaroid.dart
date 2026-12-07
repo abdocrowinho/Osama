@@ -12,6 +12,7 @@ class WorkPolaroid extends StatefulWidget {
     required this.pinColor,
     required this.revealDelay,
     required this.reveal,
+    required this.revealImmediately,
     required this.interactive,
     required this.showPin,
     required this.hoverScale,
@@ -24,6 +25,7 @@ class WorkPolaroid extends StatefulWidget {
   final Color pinColor;
   final Duration revealDelay;
   final bool reveal;
+  final bool revealImmediately;
   final bool interactive;
   final bool showPin;
   final double hoverScale;
@@ -67,13 +69,12 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = _revealed || !widget.reveal;
-    final card = _polaroid();
+    final visible = _revealed || widget.revealImmediately;
     return AnimatedOpacity(
       opacity: visible ? 1 : 0,
       duration: const Duration(milliseconds: 350),
       child: AnimatedSlide(
-        offset: visible ? Offset.zero : Offset(0, -.22),
+        offset: visible ? Offset.zero : const Offset(0, -.22),
         duration: const Duration(milliseconds: 700),
         curve: Curves.easeOutCubic,
         child: AnimatedRotation(
@@ -81,31 +82,32 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
           duration: const Duration(milliseconds: 700),
           curve: Curves.easeOutCubic,
           child: widget.showPin
-              ? _Pin(color: widget.pinColor, child: card)
-              : card,
+              ? _Pin(color: widget.pinColor, child: _polaroid())
+              : _polaroid(),
         ),
       ),
     );
   }
 
-  Widget _polaroid() => AnimatedScale(
-        scale: _hovered && widget.interactive ? widget.hoverScale : 1,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-        child: AnimatedRotation(
-          turns: _hovered && widget.interactive ? 0 : widget.rotation / 360,
+  Widget _polaroid() => IgnorePointer(
+        ignoring: !widget.interactive,
+        child: AnimatedScale(
+          scale: _hovered ? widget.hoverScale : 1,
           duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
-          child: MouseRegion(
-            cursor: widget.interactive
-                ? SystemMouseCursors.click
-                : MouseCursor.defer,
-            onEnter: (_) => _setHovered(true),
-            onExit: (_) => _setHovered(false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.interactive ? widget.onTap : null,
-              child: _cardSurface(),
+          child: AnimatedRotation(
+            turns: _hovered ? 0 : widget.rotation / 360,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              onEnter: (_) => _setHovered(true),
+              onExit: (_) => _setHovered(false),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: widget.onTap,
+                child: _cardSurface(),
+              ),
             ),
           ),
         ),
