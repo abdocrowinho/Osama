@@ -40,8 +40,8 @@ class IntroBookends {
     final height = size.height * (_isMobileSize(size) ? .5 : .78);
     final width = height * .75;
     final side = index.isEven ? -1.0 : 1.0;
-    final travel = side * size.width * .45 * (index + 1) / 2;
-    final angle = side * 8 * (index + 1) / 4 * mathPiOver180;
+    final travel = side * size.width * .32;
+    final angle = side * 7 * mathPiOver180;
     final image = Image.asset(_openingImages[index], fit: BoxFit.contain);
     return Positioned(
       left: size.width * (.10 + index * .22),
@@ -50,7 +50,7 @@ class IntroBookends {
       height: height,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: reduceMotion ? 0 : -size.height * 1.2, end: 0),
-        duration: Duration(milliseconds: reduceMotion ? 0 : 1400 + index * 150),
+        duration: Duration(milliseconds: reduceMotion ? 0 : 1500 + index * 150),
         curve: Curves.easeOutCubic,
         builder: (context, y, child) => Transform.translate(
           offset: Offset(
@@ -114,7 +114,7 @@ class IntroBookends {
       for (var i = 0; i < name.length; i++)
         TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
-          duration: Duration(milliseconds: reduceMotion ? 0 : 700 + i * 70),
+          duration: Duration(milliseconds: reduceMotion ? 0 : 1000 + i * 70),
           curve: Curves.easeOutCubic,
           builder: (context, value, child) => Opacity(
             opacity: value,
@@ -191,7 +191,7 @@ class IntroBookends {
     final leftSide = index.isEven;
     final direction = leftSide ? -1.0 : 1.0;
     final width = size.width * .22;
-    final height = size.height * .7;
+    final height = size.height * .72;
     final left = size.width * (index * .19);
     return Positioned(
       left: left,
@@ -203,7 +203,7 @@ class IntroBookends {
         child: Transform.rotate(
           angle: reduceMotion ? 0 : direction * 10 * mathPiOver180 * (1 - enter),
           child: Opacity(
-            opacity: .45,
+            opacity: .5,
             child: Image.asset(_closingImages[index], fit: BoxFit.contain),
           ),
         ),
