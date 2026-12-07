@@ -4,11 +4,12 @@ import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
 
 class FinishingScene extends StatelessWidget {
-  const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion});
+  const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion, this.parallax = Offset.zero});
   final IntroSceneData scene;
   final Size size;
   final double progress;
   final bool reduceMotion;
+  final Offset parallax;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,7 @@ class FinishingScene extends StatelessWidget {
     final sweep = clamp01((progress - .25) / .5);
     final drift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
     final machine = Transform.translate(
-      offset: Offset(drift, 0),
+      offset: Offset(drift + parallax.dx, parallax.dy),
       child: Transform.rotate(
         angle: reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180,
         child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height),
@@ -36,7 +37,9 @@ class FinishingScene extends StatelessWidget {
             padding: EdgeInsetsDirectional.only(end: mobile ? size.width * .07 : size.width * .06),
             child: SizedBox(
               width: mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble(),
-              child: Column(
+              child: Transform.translate(
+            offset: Offset(parallax.dx * .5, parallax.dy * .5),
+            child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: mobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                 children: [
