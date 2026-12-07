@@ -58,7 +58,7 @@ class WorksZoomStage extends StatelessWidget {
               showPins: true,
             ),
           ),
-          WorksTitleOverlay(progress: 1, size: size),
+          WorksTitleOverlay(size: size),
         ],
       );
 
