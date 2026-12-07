@@ -94,8 +94,13 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     super.didChangeDependencies();
     if (_didPrecacheImages) return;
     _didPrecacheImages = true;
+    final cacheWidth = introImageCacheWidth(
+      MediaQuery.sizeOf(context),
+      MediaQuery.devicePixelRatioOf(context),
+    );
     for (final asset in _introImages) {
-      unawaited(precacheImage(AssetImage(asset), context));
+      final provider = ResizeImage(AssetImage(asset), width: cacheWidth);
+      unawaited(precacheImage(provider, context));
     }
   }
 
