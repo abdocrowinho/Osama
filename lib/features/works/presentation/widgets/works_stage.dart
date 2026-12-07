@@ -61,8 +61,8 @@ class _WorksStageState extends State<WorksStage> {
 
   void _handleScroll() {
     _scrollOffset = _scrollNotifier?.value ?? 0;
-    _scrollPosition.value = _scrollOffset;
     _updateProgress();
+    _updatePinnedPosition();
   }
 
   void _scheduleMeasure() {
@@ -73,8 +73,8 @@ class _WorksStageState extends State<WorksStage> {
       if (!_hasMeasured || (nextStart - _sectionStart).abs() > .5) {
         _sectionStart = nextStart;
         _hasMeasured = true;
-        _scrollPosition.value = _scrollOffset;
         _updateProgress();
+        _updatePinnedPosition();
       }
     });
   }
@@ -86,6 +86,14 @@ class _WorksStageState extends State<WorksStage> {
     _progress.value = maxScroll <= 0
         ? 1
         : clamp01((_scrollOffset - _sectionStart) / maxScroll);
+  }
+
+  void _updatePinnedPosition() {
+    final viewport = MediaQuery.sizeOf(context);
+    final mobile = viewport.width < 760;
+    final maxOffset = _trackHeight(viewport.height, mobile) - viewport.height;
+    _scrollPosition.value =
+        (_scrollOffset - _sectionStart).clamp(0.0, maxOffset).toDouble();
   }
 
   double _trackHeight(double height, bool mobile) => mobile
@@ -214,12 +222,8 @@ class _WorksStageState extends State<WorksStage> {
                 ),
               ),
               builder: (context, scroll, child) {
-                final maxOffset = trackHeight - viewport.height;
-                final pinned = (scroll - _sectionStart)
-                    .clamp(0.0, maxOffset)
-                    .toDouble();
                 return Positioned(
-                  top: pinned,
+                  top: scroll,
                   left: 0,
                   right: 0,
                   height: viewport.height,
