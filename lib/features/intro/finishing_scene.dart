@@ -47,7 +47,7 @@ class FinishingScene extends StatelessWidget {
               width: mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble(),
               child: Transform.translate(
             offset: Offset(parallax.dx * .5, parallax.dy * .5),
-            child: IntroStaggeredCopy(live: live, children: [
+            child: IntroStaggeredCopy(live: live, reduceMotion: reduceMotion, children: [
                   Padding(padding: const EdgeInsets.only(bottom: 18), child: const Text('FINISHING', style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4))),
                   Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(scene.title, style: AppText.display(mobile ? 38 : 84, color: introText), textDirection: TextDirection.rtl)),
                   Padding(padding: const EdgeInsets.only(bottom: 22), child: Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start, style: AppText.body(mobile ? 15 : 22, color: introText.withValues(alpha: .8)))),
