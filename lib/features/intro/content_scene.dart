@@ -5,6 +5,7 @@ import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
 import 'package:osama_marble/features/intro/finishing_scene.dart';
 import 'package:osama_marble/features/intro/intro_staggered_copy.dart';
+import 'package:osama_marble/features/intro/intro_idle_motion.dart';
 
 class ContentScene extends StatelessWidget {
   const ContentScene({
@@ -85,7 +86,7 @@ class ContentScene extends StatelessWidget {
           offset: Offset(dx + parallax.dx + (isMachine ? machineShift : 0), parallax.dy),
           child: Transform.rotate(
             angle: rotation,
-            child: _marbleImage(height, isMachine),
+            child: isMachine ? _marbleImage(height, true) : IntroIdleMotion(child: _marbleImage(height, false), enabled: !reduceMotion),
           ),
         ),
         if (scene.secondaryImage != null)
