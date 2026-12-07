@@ -28,7 +28,6 @@ class _WorksStageState extends State<WorksStage> {
   ValueNotifier<double>? _scrollNotifier;
   double _scrollOffset = 0;
   double _sectionStart = 0;
-  bool _hasMeasured = false;
 
   @override
   void didChangeDependencies() {
@@ -71,7 +70,6 @@ class _WorksStageState extends State<WorksStage> {
       if (render is! RenderBox || !render.hasSize || !mounted) return;
       final nextStart = render.localToGlobal(Offset.zero).dy + _scrollOffset;
       _sectionStart = nextStart;
-      _hasMeasured = true;
       _updateProgress();
       _updatePinnedPosition();
     });
