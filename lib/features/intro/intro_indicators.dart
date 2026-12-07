@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+
+class IntroIndicators extends StatefulWidget {
+  const IntroIndicators({super.key, required this.index, required this.target, required this.busy, required this.size});
+  final int index, target;
+  final bool busy;
+  final Size size;
+
+  @override
+  State<IntroIndicators> createState() => _IntroIndicatorsState();
+}
+
+class _IntroIndicatorsState extends State<IntroIndicators> with SingleTickerProviderStateMixin {
+  late final AnimationController _hint = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _hint.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = widget.size.width < 860;
+    final active = widget.busy ? widget.target.clamp(0, 7) : widget.index;
+    return Stack(children: [
+      Positioned(
+        left: mobile ? 8 : 22,
+        top: widget.size.height / 2 - 116,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < 8; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeInOut,
+              width: 3,
+              height: i == active ? 34 : 18,
+              margin: const EdgeInsets.symmetric(vertical: 5),
+              decoration: BoxDecoration(
+                color: i == active ? const Color(0xFFC9A96A) : Colors.white.withValues(alpha: .42),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+        ]),
+      ),
+      if (widget.index == 0 && !widget.busy)
+        Positioned(
+          bottom: widget.size.height * .12,
+          left: 0,
+          right: 0,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('SCROLL', style: TextStyle(color: Color(0xFFC9A96A), fontSize: 10, letterSpacing: 5, fontFamily: 'Plex')),
+            const SizedBox(height: 12),
+            AnimatedBuilder(
+              animation: _hint,
+              builder: (context, _) => Container(
+                width: 1,
+                height: 30 * _hint.value,
+                color: const Color(0xFFC9A96A),
+              ),
+            ),
+          ]),
+        ),
+    ]);
+  }
+}
