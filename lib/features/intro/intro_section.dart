@@ -209,65 +209,103 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     final forward = state.target > state.from;
     final incoming = forward ? state.target : state.from;
     final under = forward ? state.from : state.target;
-    final duration = reduced ? const Duration(milliseconds: 250) : const Duration(milliseconds: 1150);
-    final releaseDuration = reduced ? const Duration(milliseconds: 250) : const Duration(milliseconds: 950);
-    if (_release.duration != releaseDuration) _release.duration = releaseDuration;
-    if (moving && _motion.duration != duration) _motion.duration = duration;
-
+    _configureDurations(reduced, moving);
     return AnimatedBuilder(
       animation: Listenable.merge([_motion, _mouse]),
-      builder: (context, _) {
-        final p = reduced ? _motion.value : ease(_motion.value);
-        final pose = introPose(incoming: incoming, progress: p, size: size, forward: forward);
-        final mouse = _mouse.value;
-        final top = IntroSlide(index: incoming, size: size,
-          openingExit: incoming == 0 ? p : 0,
-          parallax: reduced ? Offset.zero : Offset(mouse.dx * size.width * .14, mouse.dy * size.height * .14),
-          reduceMotion: reduced,
-          live: forward && p > .55);
-        final base = IntroSlide(index: under, size: size,
-          openingExit: under == 0 ? p : 0,
-          parallax: reduced ? Offset.zero : Offset(-mouse.dx * size.width * .06, -mouse.dy * size.height * .06),
-          reduceMotion: reduced,
-          live: !forward && p < .45);
-
-        if (!moving) {
-          final current = state.target == 8 ? 7 : state.index;
-          return IntroSlide(index: current, size: size, reduceMotion: reduced);
-        }
-        if (reduced) {
-          return Stack(fit: StackFit.expand, children: [
-            Opacity(opacity: p, child: top),
-            Opacity(opacity: 1 - p, child: base),
-          ]);
-        }
-        return Stack(fit: StackFit.expand, children: [
-          Transform.translate(
-            offset: pose.underOffset,
-            child: Transform.scale(
-              scale: pose.scale,
-              child: Stack(fit: StackFit.expand, children: [
-                base,
-                ColoredBox(color: Colors.black.withValues(alpha: pose.shade)),
-              ]),
-            ),
-          ),
-          Transform(
-            alignment: Alignment.center,
-            transform: Matrix4.identity()
-              ..setEntry(3, 2, .0006)
-              ..rotateX(pose.rotateX)
-              ..rotateY(pose.rotateY)
-              ..translate(pose.topOffset.dx, pose.topOffset.dy),
-            child: DecoratedBox(
-              decoration: BoxDecoration(boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: .7), blurRadius: 90, offset: pose.shadowOffset),
-              ]),
-              child: top,
-            ),
-          ),
-        ]);
-      },
+      builder: (context, _) => _buildFrame(
+        state: state,
+        size: size,
+        reduced: reduced,
+        moving: moving,
+        forward: forward,
+        incoming: incoming,
+        under: under,
+      ),
     );
+  }
+
+  void _configureDurations(bool reduced, bool moving) {
+    final motionDuration = Duration(milliseconds: reduced ? 250 : 1150);
+    final releaseDuration = Duration(milliseconds: reduced ? 250 : 950);
+    if (_release.duration != releaseDuration) _release.duration = releaseDuration;
+    if (moving && _motion.duration != motionDuration) _motion.duration = motionDuration;
+  }
+
+  Widget _buildFrame({
+    required IntroState state,
+    required Size size,
+    required bool reduced,
+    required bool moving,
+    required bool forward,
+    required int incoming,
+    required int under,
+  }) {
+    final p = reduced ? _motion.value : ease(_motion.value);
+    final pose = introPose(incoming: incoming, progress: p, size: size, forward: forward);
+    final mouse = _mouse.value;
+    final top = IntroSlide(
+      index: incoming,
+      size: size,
+      openingExit: incoming == 0 ? p : 0,
+      parallax: reduced ? Offset.zero : Offset(mouse.dx * size.width * .14, mouse.dy * size.height * .14),
+      reduceMotion: reduced,
+      live: forward && p > .55,
+    );
+    final base = IntroSlide(
+      index: under,
+      size: size,
+      openingExit: under == 0 ? p : 0,
+      parallax: reduced ? Offset.zero : Offset(-mouse.dx * size.width * .06, -mouse.dy * size.height * .06),
+      reduceMotion: reduced,
+      live: !forward && p < .45,
+    );
+    return _composeSlides(state, size, reduced, moving, p, pose, top, base);
+  }
+
+  Widget _composeSlides(
+    IntroState state,
+    Size size,
+    bool reduced,
+    bool moving,
+    double progress,
+    IntroPose pose,
+    Widget top,
+    Widget under,
+  ) {
+    if (!moving) {
+      return IntroSlide(index: state.index, size: size, reduceMotion: reduced);
+    }
+    if (reduced) {
+      return Stack(fit: StackFit.expand, children: [
+        Opacity(opacity: progress, child: top),
+        Opacity(opacity: 1 - progress, child: under),
+      ]);
+    }
+    return Stack(fit: StackFit.expand, children: [
+      Transform.translate(
+        offset: pose.underOffset,
+        child: Transform.scale(
+          scale: pose.scale,
+          child: Stack(fit: StackFit.expand, children: [
+            under,
+            ColoredBox(color: Colors.black.withValues(alpha: pose.shade)),
+          ]),
+        ),
+      ),
+      Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, .0006)
+          ..rotateX(pose.rotateX)
+          ..rotateY(pose.rotateY)
+          ..translate(pose.topOffset.dx, pose.topOffset.dy),
+        child: DecoratedBox(
+          decoration: BoxDecoration(boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: .7), blurRadius: 90, offset: pose.shadowOffset),
+          ]),
+          child: top,
+        ),
+      ),
+    ]);
   }
 }
