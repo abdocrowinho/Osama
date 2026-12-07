@@ -9,7 +9,7 @@ int introImageCacheWidth(Size size, double devicePixelRatio) {
   final logicalWidth = size.width < 860
       ? size.width * .86
       : math.max(size.height * .585, size.width * .42);
-  return math.max(1, (logicalWidth * devicePixelRatio).round());
+  return math.max(1, (logicalWidth * devicePixelRatio).round()).toInt();
 }
 
 double clamp01(double value) => value.clamp(0.0, 1.0).toDouble();
