@@ -6,34 +6,35 @@ class WorkBoardPosition {
   final double rotation;
 }
 
+// Four rows leave a clear title band across the top of the zoomed board.
 const desktopWorkBoardLayout = <WorkBoardPosition>[
-  WorkBoardPosition(.03, .04, -7),
-  WorkBoardPosition(.23, .09, 5),
-  WorkBoardPosition(.43, .03, -4),
-  WorkBoardPosition(.63, .10, 7),
-  WorkBoardPosition(.82, .04, -6),
-  WorkBoardPosition(.08, .34, 4),
-  WorkBoardPosition(.30, .38, -8),
-  WorkBoardPosition(.52, .33, 5),
-  WorkBoardPosition(.73, .40, -5),
-  WorkBoardPosition(.04, .66, -4),
-  WorkBoardPosition(.26, .70, 7),
-  WorkBoardPosition(.48, .66, -6),
-  WorkBoardPosition(.69, .70, 5),
-  WorkBoardPosition(.86, .62, -8),
-  WorkBoardPosition(.14, .85, 3),
-  WorkBoardPosition(.84, .86, -4),
+  WorkBoardPosition(.04, .22, -7),
+  WorkBoardPosition(.28, .22, 5),
+  WorkBoardPosition(.52, .22, -4),
+  WorkBoardPosition(.76, .22, 7),
+  WorkBoardPosition(.04, .41, -6),
+  WorkBoardPosition(.28, .41, 4),
+  WorkBoardPosition(.52, .41, -8),
+  WorkBoardPosition(.76, .41, 5),
+  WorkBoardPosition(.04, .60, -5),
+  WorkBoardPosition(.28, .60, 7),
+  WorkBoardPosition(.52, .60, -4),
+  WorkBoardPosition(.76, .60, 6),
+  WorkBoardPosition(.04, .79, -4),
+  WorkBoardPosition(.28, .79, 5),
+  WorkBoardPosition(.52, .79, -6),
+  WorkBoardPosition(.76, .79, 4),
 ];
 
 const compactMobileWorkBoardLayout = <WorkBoardPosition>[
-  WorkBoardPosition(.03, .03, -4),
-  WorkBoardPosition(.55, .03, 4),
-  WorkBoardPosition(.07, .24, 3),
-  WorkBoardPosition(.53, .24, -4),
-  WorkBoardPosition(.03, .45, -3),
-  WorkBoardPosition(.55, .45, 4),
-  WorkBoardPosition(.08, .66, 4),
-  WorkBoardPosition(.53, .66, -3),
+  WorkBoardPosition(.04, .22, -4),
+  WorkBoardPosition(.53, .22, 4),
+  WorkBoardPosition(.04, .41, 3),
+  WorkBoardPosition(.53, .41, -4),
+  WorkBoardPosition(.04, .60, -3),
+  WorkBoardPosition(.53, .60, 4),
+  WorkBoardPosition(.04, .79, 4),
+  WorkBoardPosition(.53, .79, -3),
 ];
 
 const expandedMobileWorkBoardLayout = <WorkBoardPosition>[
