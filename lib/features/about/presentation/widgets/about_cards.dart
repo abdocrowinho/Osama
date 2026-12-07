@@ -90,9 +90,9 @@ class _GalalaSurface extends StatelessWidget {
     final mobile = Layout.isMobile(context);
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: mobile ? 300 : 390),
+        constraints: BoxConstraints(maxWidth: mobile ? 270 : 340),
         child: SizedBox(
-          height: mobile ? 440 : 520,
+          height: mobile ? 390 : 460,
           width: double.infinity,
           child: Material(
             elevation: 14,
@@ -114,9 +114,10 @@ class _GalalaSurface extends StatelessWidget {
                       textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
                       style: AppText.body(
-                        mobile ? 13.5 : 17,
+                        mobile ? 13 : 15,
                         color: Colors.black,
-                      ).copyWith(height: mobile ? 1.8 : 1.95),
+                        weight: FontWeight.bold,
+                      ).copyWith(height: mobile ? 1.65 : 1.8, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -165,9 +166,9 @@ class _IndianAboutCardState extends State<IndianAboutCard>
       animation: _breath,
       child: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: mobile ? 300 : 390),
+          constraints: BoxConstraints(maxWidth: mobile ? 270 : 340),
           child: SizedBox(
-            height: mobile ? 440 : 520,
+            height: mobile ? 390 : 460,
             width: double.infinity,
             child: Material(
               elevation: 14,
@@ -177,7 +178,7 @@ class _IndianAboutCardState extends State<IndianAboutCard>
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset('assets/images/indian_green.png', fit: BoxFit.cover),
+                  Image.asset('assets/images/calacatta.png', fit: BoxFit.cover),
                   Padding(
                     padding: EdgeInsets.all(mobile ? 20 : 30),
                     child: Center(
@@ -186,9 +187,10 @@ class _IndianAboutCardState extends State<IndianAboutCard>
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.right,
                         style: AppText.body(
-                          mobile ? 13.5 : 17,
-                          color: Colors.white,
-                        ).copyWith(height: mobile ? 1.8 : 1.95),
+                          mobile ? 13 : 15,
+                          color: Colors.black,
+                          weight: FontWeight.bold,
+                        ).copyWith(height: mobile ? 1.65 : 1.8, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
