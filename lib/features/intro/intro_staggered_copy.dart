@@ -60,7 +60,7 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
               final t = 1 - math.pow(1 - raw, 3).toDouble();
               return Opacity(
                 key: ValueKey('intro-copy-opacity-$i'),
-                opacity: widget.visible ? (widget.live || _controller.value > 0 ? t : 0) : 0,
+                opacity: !widget.visible ? 0 : (widget.live ? t : (_controller.value > 0 ? 1 : 0)),
                 child: Transform.translate(
                   offset: Offset(0, 26 * (1 - t)),
                   child: child,
