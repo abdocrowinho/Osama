@@ -42,6 +42,9 @@ jobs:
             exit "$analyze_status"
           fi
 
+      - name: Run Flutter tests
+        run: flutter test
+
       - name: Build web
         run: flutter build web --release --base-href /Osama/
 
