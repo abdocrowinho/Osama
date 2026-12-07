@@ -56,7 +56,7 @@ class IntroBackgroundPainter extends CustomPainter {
     final painter = TextPainter(
       text: TextSpan(text: (index + 1).toString().padLeft(2, '0'),
         style: TextStyle(fontFamily: 'Plex', fontWeight: FontWeight.w600,
-          fontSize: math.max(size.width, size.height) * .72,
+          fontSize: math.max(size.width, size.height) * .48,
           height: 1,
           foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = 1
             ..color = introNumberColor(hue))),
@@ -154,9 +154,9 @@ class IntroBackgroundPainter extends CustomPainter {
     final dy = -size.height * .04 * wave;
     final angle = (-2 + 4 * wave) * math.pi / 180;
     final right = introNumberOnRight(index);
-    final x = right ? size.width * .92 - _number.width : size.width * .08;
+    final x = right ? size.width * .78 - _number.width : size.width * .22;
     canvas.save();
-    canvas.translate(x + _number.width / 2, size.height * 1.04 + dy);
+    canvas.translate(x + _number.width / 2, size.height * .86 + dy);
     canvas.rotate(angle);
     _number.paint(canvas, Offset(-_number.width / 2, -_number.height));
     canvas.restore();
