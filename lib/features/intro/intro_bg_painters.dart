@@ -47,8 +47,8 @@ class IntroBackgroundPainter extends CustomPainter {
   ).createShader(Rect.fromLTWH(0, 0, size.width * 1.5 * .3, size.height * 1.5));
 
   static List<Path> _createVeins() => [
-    Path()..moveTo(-50, 480)..cubicTo(200, 380, 300, 520, 520, 300)..cubicTo(680, 140, 860, 220, 1050, 80),
-    Path()..moveTo(-50, 560)..cubicTo(150, 500, 360, 560, 560, 420)..cubicTo(720, 300, 900, 380, 1050, 260),
+    Path()..moveTo(-50, 480)..cubicTo(200, 380, 300, 520, 520, 300)..cubicTo(740, 80, 860, 220, 1050, 80),
+    Path()..moveTo(-50, 560)..cubicTo(150, 500, 360, 560, 560, 420)..cubicTo(760, 280, 900, 380, 1050, 260),
     Path()..moveTo(200, -50)..cubicTo(260, 120, 420, 160, 480, 320)..cubicTo(540, 480, 720, 420, 760, 650),
   ];
 
