@@ -28,7 +28,22 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
     _breath = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3400),
-    )..repeat(reverse: true);
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncBreath();
+  }
+
+  void _syncBreath() {
+    if (Layout.reduceMotion(context)) {
+      _breath.stop();
+      _breath.value = 0;
+    } else if (!_breath.isAnimating) {
+      _breath.repeat(reverse: true);
+    }
   }
 
   void _onVisibility(VisibilityInfo info) {
@@ -107,7 +122,22 @@ class _CalacattaAboutCardState extends State<CalacattaAboutCard>
       vsync: this,
       duration: const Duration(milliseconds: 3400),
       value: .5,
-    )..repeat(reverse: true);
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncBreath();
+  }
+
+  void _syncBreath() {
+    if (Layout.reduceMotion(context)) {
+      _breath.stop();
+      _breath.value = .5;
+    } else if (!_breath.isAnimating) {
+      _breath.repeat(reverse: true);
+    }
   }
 
   @override
