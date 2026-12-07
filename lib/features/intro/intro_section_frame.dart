@@ -124,7 +124,7 @@ extension IntroSectionFrame on IntroSectionState {
     size: size,
     reduceMotion: reduced,
     live: isSlideLive(index: index, state: state, progress: progress),
-    visible: true,
+    visible: state.phase != IntroPhase.released,
     mouse: _mouse,
     bgOffset: bgOffset,
     openingExit: _openingExit,

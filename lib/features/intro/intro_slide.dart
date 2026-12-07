@@ -25,6 +25,8 @@ class IntroSlide extends StatefulWidget {
 }
 
 class _IntroSlideState extends State<IntroSlide> with SingleTickerProviderStateMixin {
+  bool get _isActive => widget.live && widget.visible;
+
   late final ValueNotifier<double> _backgroundTime = ValueNotifier(0);
   late final Ticker _backgroundTicker;
 
@@ -34,21 +36,21 @@ class _IntroSlideState extends State<IntroSlide> with SingleTickerProviderStateM
     _backgroundTicker = createTicker((elapsed) {
       _backgroundTime.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
     });
-    if (widget.live && !widget.reduceMotion) _backgroundTicker.start();
+    if (_isActive && !widget.reduceMotion) _backgroundTicker.start();
   }
 
   @override
   void didUpdateWidget(covariant IntroSlide oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final becameLive = widget.live && !oldWidget.live;
-    final becameInactive = !widget.live && oldWidget.live;
+    final wasActive = oldWidget.live && oldWidget.visible;
+    final motionActive = _isActive;
     final motionChanged = widget.reduceMotion != oldWidget.reduceMotion;
-    if (becameInactive || motionChanged) {
+    if ((wasActive && !motionActive) || motionChanged) {
       _backgroundTicker.stop();
       _backgroundTime.value = 0;
     }
-    if (widget.live && !widget.reduceMotion &&
-        (becameLive || (oldWidget.reduceMotion && !widget.reduceMotion))) {
+    if (motionActive && !widget.reduceMotion &&
+        (!wasActive || (oldWidget.reduceMotion && !widget.reduceMotion))) {
       _backgroundTime.value = 0;
       _backgroundTicker.start();
     }
@@ -87,7 +89,7 @@ class _IntroSlideState extends State<IntroSlide> with SingleTickerProviderStateM
           size: widget.size,
           cacheWidth: cacheWidth,
           reduceMotion: widget.reduceMotion,
-          live: widget.live,
+          live: _isActive,
           visible: widget.visible,
         ),
       if (widget.index == 7 && widget.closingProgress != null)
