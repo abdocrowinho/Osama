@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
+import 'package:osama_marble/features/intro/intro_staggered_copy.dart';
 
 class FinishingScene extends StatelessWidget {
-  const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion, this.parallax = Offset.zero});
+  const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion, this.parallax = Offset.zero, this.live = true});
   final IntroSceneData scene;
   final Size size;
   final double progress;
   final bool reduceMotion;
   final Offset parallax;
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +41,7 @@ class FinishingScene extends StatelessWidget {
               width: mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble(),
               child: Transform.translate(
             offset: Offset(parallax.dx * .5, parallax.dy * .5),
-            child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: mobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-                children: [
+            child: IntroStaggeredCopy(live: live, children: [
                   const Text('FINISHING', style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4)),
                   const SizedBox(height: 18),
                   Text(scene.title, style: AppText.display(mobile ? 38 : 84, color: introText), textDirection: TextDirection.rtl),
@@ -56,8 +55,7 @@ class FinishingScene extends StatelessWidget {
                       child: Text(scene.quote!, style: AppText.display(mobile ? 16 : 22, color: introGold)),
                     ),
                   ],
-                ],
-              ),
+              ]),
             ),
           ),
         ),
