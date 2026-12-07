@@ -19,8 +19,6 @@ class WorkCollage extends StatelessWidget {
     this.interactive = true,
     this.showPins = true,
     this.forceAll = false,
-    this.boardRadius = 14,
-    this.borderOpacity = .15,
   });
 
   final List<WorkItem> items;
@@ -30,8 +28,6 @@ class WorkCollage extends StatelessWidget {
   final bool interactive;
   final bool showPins;
   final bool forceAll;
-  final double boardRadius;
-  final double borderOpacity;
 
   static const _mobileInitialCount = 8;
   static const _pinColors = <Color>[
@@ -56,14 +52,7 @@ class WorkCollage extends StatelessWidget {
         final cardWidth = mobile
             ? width * .42
             : (width * .17).clamp(170.0, 250.0).toDouble();
-        return _board(
-          context,
-          count,
-          mobile,
-          width,
-          height,
-          cardWidth,
-        );
+        return _board(context, count, mobile, width, height, cardWidth);
       },
     );
   }
@@ -81,28 +70,15 @@ class WorkCollage extends StatelessWidget {
     double cardWidth,
   ) {
     final imageHeight = mobile ? 82.0 : 104.0;
-    return Container(
+    return SizedBox(
       width: double.infinity,
       height: height,
-      decoration: BoxDecoration(
-        color: const Color(0xFF2B2523),
-        borderRadius: BorderRadius.circular(boardRadius),
-        border: Border.all(
-          color: const Color(0x26F3EFE8).withValues(alpha: borderOpacity),
-        ),
-      ),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           for (var index = 0; index < count; index++)
             _positionedCard(
-              context,
-              index,
-              mobile,
-              width,
-              height,
-              cardWidth,
-              imageHeight,
+              context, index, mobile, width, height, cardWidth, imageHeight,
             ),
         ],
       ),
@@ -136,11 +112,11 @@ class WorkCollage extends StatelessWidget {
         interactive: interactive,
         showPin: showPins,
         hoverScale: 1.25,
-        onTap: () => context.read<WorksCubit>().onIntent(WorkOpened(item.number)),
+        onTap: () =>
+            context.read<WorksCubit>().onIntent(WorkOpened(item.number)),
       ),
     );
   }
-
 
   WorkBoardPosition _positionFor(int index, bool mobile) {
     final positions = mobile
