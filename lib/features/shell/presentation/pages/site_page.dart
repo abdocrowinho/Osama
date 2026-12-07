@@ -68,12 +68,8 @@ class _SitePageState extends State<SitePage> {
     switch (event) {
       case ScrollToSection(:final section):
         if (section == SiteSection.home) {
-          if (_introReleased) {
-            _introKey.currentState?.reenterHome();
-            _scroll.jumpTo(0);
-          } else {
-            _scrollToSection(section);
-          }
+          _introKey.currentState?.reenterHome();
+          if (_introReleased) _scroll.jumpTo(0);
           return;
         }
         if (!_introReleased) {
