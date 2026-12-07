@@ -24,6 +24,8 @@ class _WorksStageState extends State<WorksStage> {
   ValueNotifier<double>? _scrollNotifier;
   double _scrollOffset = 0;
   double _sectionStart = 0;
+  Size _viewport = Size.zero;
+  bool _mobile = false;
 
   @override
   void didChangeDependencies() {
@@ -74,10 +76,8 @@ class _WorksStageState extends State<WorksStage> {
   }
 
   void _updateScrollValues() {
-    final viewport = MediaQuery.sizeOf(context);
-    final mobile = viewport.width < 760;
-    final trackHeight = _trackHeight(viewport.height, mobile);
-    final maxScroll = trackHeight - viewport.height;
+    final trackHeight = _trackHeight(_viewport.height, _mobile);
+    final maxScroll = trackHeight - _viewport.height;
     _progress.value = maxScroll <= 0
         ? 1
         : clamp01((_scrollOffset - _sectionStart) / maxScroll);
@@ -94,7 +94,9 @@ class _WorksStageState extends State<WorksStage> {
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
+    _viewport = viewport;
     final mobile = viewport.width < 760;
+    _mobile = mobile;
     final reduceMotion = Layout.reduceMotion(context);
     final windowTop = mobile ? .25 : .31;
     final windowHeight = viewport.height * (1 - windowTop);
