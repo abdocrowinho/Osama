@@ -3,7 +3,10 @@ part of 'intro_section.dart';
 extension IntroSectionFrame on IntroSectionState {
   Widget _buildState(BuildContext context, IntroState state) {
     final reduced = Layout.reduceMotion(context);
-    _syncBackgroundTicker(state.phase == IntroPhase.released || reduced);
+    _syncBackgroundTicker(
+      state.phase == IntroPhase.released || reduced ||
+          _motion.isAnimating || _release.isAnimating,
+    );
     return TickerMode(
       enabled: state.phase != IntroPhase.released,
       child: Offstage(
@@ -72,83 +75,93 @@ extension IntroSectionFrame on IntroSectionState {
     final size = MediaQuery.sizeOf(context);
     final moving = state.busy && state.target < 8 && state.from != state.target;
     final forward = state.target > state.from;
-    final incoming = forward ? state.target : state.from;
-    final under = forward ? state.from : state.target;
+    final topIndex = moving ? (forward ? state.target : state.from) : state.index;
+    final underIndex = moving ? (forward ? state.from : state.target) : state.index;
     _configureDurations(reduced, moving);
-    return ValueListenableBuilder<Offset>(
-      valueListenable: _mouse,
-      builder: (context, mouse, _) => TweenAnimationBuilder<Offset>(
-        tween: Tween<Offset>(end: mouse),
-        duration: const Duration(milliseconds: 80),
-        curve: Curves.easeOutCubic,
-        builder: (context, smoothedMouse, _) => AnimatedBuilder(
-          animation: _motion,
-          builder: (context, _) => _buildFrame(
+    final progress = reduced ? _motion.value : ease(_motion.value);
+    _liveStamp = _liveKey(state, progress);
+    final top = _slide(
+      index: topIndex,
+      state: state,
+      progress: progress,
+      size: size,
+      reduced: reduced,
+      bgOffset: _topBgOffset,
+    );
+    final under = moving
+        ? _slide(
+            index: underIndex,
             state: state,
+            progress: progress,
             size: size,
             reduced: reduced,
-            moving: moving,
-            forward: forward,
-            incoming: incoming,
-            under: under,
-            mouse: smoothedMouse,
-          ),
-        ),
-      ),
+            bgOffset: _underBgOffset,
+          )
+        : const SizedBox.shrink();
+    return composeIntroSlides(
+      state: state,
+      size: size,
+      reduced: reduced,
+      moving: moving,
+      forward: forward,
+      topIndex: topIndex,
+      underIndex: underIndex,
+      animation: _motion,
+      top: top,
+      under: under,
+      topBgOffset: _topBgOffset,
+      underBgOffset: _underBgOffset,
+      openingExit: _openingExit,
+      closingProgress: _closingProgress,
     );
+  }
+
+  Widget _slide({
+    required int index,
+    required IntroState state,
+    required double progress,
+    required Size size,
+    required bool reduced,
+    required ValueNotifier<Offset> bgOffset,
+  }) => IntroSlide(
+    index: index,
+    size: size,
+    reduceMotion: reduced,
+    live: isSlideLive(index: index, state: state, progress: progress),
+    visible: true,
+    backgroundTime: _backgroundTime,
+    mouse: _mouse,
+    bgOffset: bgOffset,
+    openingExit: _openingExit,
+    closingProgress: _closingProgress,
+  );
+
+  String _liveKey(IntroState state, double progress) {
+    if (!state.busy || state.target >= 8 || state.from == state.target) {
+      return '${state.index}:true';
+    }
+    final forward = state.target > state.from;
+    final top = forward ? state.target : state.from;
+    final under = forward ? state.from : state.target;
+    return '${isSlideLive(index: top, state: state, progress: progress)}:'
+        '${isSlideLive(index: under, state: state, progress: progress)}';
   }
 
   void _configureDurations(bool reduced, bool moving) {
     final motionDuration = Duration(milliseconds: reduced ? 250 : 1150);
     final releaseDuration = Duration(milliseconds: reduced ? 250 : 950);
     if (_release.duration != releaseDuration) _release.duration = releaseDuration;
-    if (moving && _motion.duration != motionDuration) _motion.duration = motionDuration;
+    if (_motion.duration != motionDuration) _motion.duration = motionDuration;
   }
 
-  Widget _buildFrame({
-    required IntroState state,
-    required Size size,
-    required bool reduced,
-    required bool moving,
-    required bool forward,
-    required int incoming,
-    required int under,
-    required Offset mouse,
-  }) {
-    final p = reduced ? _motion.value : ease(_motion.value);
-    final pose = introPose(incoming: incoming, progress: p, size: size, forward: forward);
-    final top = IntroSlide(
-      index: incoming,
-      size: size,
-      openingExit: incoming == 0 ? p : 0,
-      parallax: reduced ? Offset.zero : Offset(mouse.dx * size.width * .14, mouse.dy * size.height * .14),
-      reduceMotion: reduced,
-      live: forward && p > .55,
-      backgroundTime: _backgroundTime,
-      mouse: _mouse,
-      bgOffset: reduced ? Offset.zero : pose.bgOffsetTop,
-      closingProgress: incoming == 7 && forward ? p : 1,
-    );
-    final base = IntroSlide(
-      index: under,
-      size: size,
-      openingExit: under == 0 ? p : 0,
-      parallax: reduced ? Offset.zero : Offset(-mouse.dx * size.width * .06, -mouse.dy * size.height * .06),
-      reduceMotion: reduced,
-      live: !forward && p < .45,
-      backgroundTime: _backgroundTime,
-      mouse: _mouse,
-      bgOffset: reduced ? Offset.zero : pose.bgOffsetUnder,
-    );
-    return composeIntroSlides(
-      state: state,
-      size: size,
-      reduced: reduced,
-      moving: moving,
-      progress: p,
-      pose: pose,
-      top: top,
-      under: base,
+  Widget _buildReleaseLayer(BuildContext context, Widget child) {
+    final progress = const Cubic(.76, 0, .24, 1).transform(_release.value);
+    if (Layout.reduceMotion(context)) {
+      return Opacity(opacity: 1 - progress, child: child);
+    }
+    return Transform.translate(
+      offset: Offset(0, -MediaQuery.sizeOf(context).height * progress),
+      child: child,
     );
   }
 }
