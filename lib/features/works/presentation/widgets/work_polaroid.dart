@@ -103,33 +103,35 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
                   ),
                 ],
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AspectRatio(
-                    aspectRatio: 1.18,
-                    child: SizedBox.expand(
+              child: SizedBox(
+                height: (widget.width - 12) / 1.18,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
                       child: LazyPhoto(asset: Assets.work(widget.item.number)),
                     ),
-                  ),
-                  SizedBox(
-                    height: 22,
-                    width: double.infinity,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        widget.item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF1B1A18),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                    Positioned(
+                      top: (widget.width - 12) / 1.18 + 2,
+                      left: 0,
+                      right: 0,
+                      height: 16,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          widget.item.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF1B1A18),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
