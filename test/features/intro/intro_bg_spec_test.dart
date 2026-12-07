@@ -36,6 +36,5 @@ void main() {
       expect(end.bgOffsetUnder, const Offset(100, 0));
     });
 
-;
   });
 }
