@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/widgets/work_collage.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_title_overlay.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_wall_background.dart';
 
 class WorksZoomStage extends StatelessWidget {
   const WorksZoomStage({
@@ -27,64 +28,38 @@ class WorksZoomStage extends StatelessWidget {
     final rotation = (1 - zoomProgress) * .5 * math.pi / 180;
     final interactive = progress >= .9;
 
-    return ColoredBox(
-      color: const Color(0xFF171412),
+    return WorksWallBackground(
       child: ClipRect(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            IgnorePointer(
-              ignoring: !interactive,
-              child: Transform.translate(
-                offset: Offset(cameraX, cameraY),
-                child: Transform.rotate(
-                  angle: rotation,
-                  child: Transform.scale(
-                    scale: scale,
-                    alignment: Alignment.center,
-                    child: WorkCollage(
-                      items: items,
-                      fullStage: true,
-                      reveal: progress > .05,
-                      interactive: interactive,
-                      showPins: true,
-                      boardRadius: 14 * (1 - zoomProgress),
-                      borderOpacity: .15 * (1 - zoomProgress),
-                    ),
-                  ),
-                ),
-              ),
+        child: Transform.translate(
+          offset: Offset(cameraX, cameraY),
+          child: Transform.rotate(
+            angle: rotation,
+            child: Transform.scale(
+              scale: scale,
+              alignment: Alignment.center,
+              child: _scaledWallContent(interactive),
             ),
-            _topScrim(zoomProgress, size.height),
-            WorksTitleOverlay(progress: zoomProgress, size: size),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _topScrim(double progress, double height) => Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        height: height * .48,
-        child: IgnorePointer(
-          child: Opacity(
-            opacity: .6 * progress,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFF0C0B0A),
-                    Color(0x000C0B0A),
-                  ],
-                ),
-              ),
+  Widget _scaledWallContent(bool interactive) => Stack(
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            ignoring: !interactive,
+            child: WorkCollage(
+              items: items,
+              fullStage: true,
+              reveal: progress > .05,
+              interactive: interactive,
+              showPins: true,
             ),
           ),
-        ),
+          WorksTitleOverlay(progress: 1, size: size),
+        ],
       );
 
   double _easeInOutCubic(double value) => value < .5
