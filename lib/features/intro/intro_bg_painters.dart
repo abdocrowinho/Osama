@@ -10,25 +10,23 @@ class IntroBackgroundPainter extends CustomPainter {
     required this.mouse,
     required this.bgOffset,
     required this.reduceMotion,
-  }) : repaint = Listenable.merge([ticker, mouse]),
+  }) :
        _largeGlow = _radial(viewportSize, 62, introHsl(.34, introBackgroundHues[index], .50, .38), .62),
        _secondGlow = _radial(viewportSize, 62, introHsl(.26, introBackgroundHues[index] + 35, .55, .34), .62),
        _spot = _radial(viewportSize, 42, introHsl(.13, introBackgroundHues[index], .55, .62), .60),
-       _veins = _createVeins(),
        _veinMetrics = _createVeins().map((path) => path.computeMetrics().toList()).toList(),
        _number = _createNumber(index, viewportSize, introBackgroundHues[index]),
-       super(repaint: Listenable.merge([ticker, mouse]));
+       super(repaint: Listenable.merge([ticker, mouse, bgOffset]));
 
   final int index;
   final Size viewportSize;
   final Animation<double> ticker;
   final ValueListenable<Offset> mouse;
-  final Offset bgOffset;
+  final ValueListenable<Offset> bgOffset;
   final bool reduceMotion;
   final Shader _largeGlow;
   final Shader _secondGlow;
   final Shader _spot;
-  final List<Path> _veins;
   final List<List<PathMetric>> _veinMetrics;
   Offset _smoothedMouse = Offset.zero;
   final TextPainter _number;
@@ -80,8 +78,8 @@ class IntroBackgroundPainter extends CustomPainter {
     final seconds = reduceMotion ? 0.0 : ticker.value * 60;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
-    canvas.translate(-size.width * .25 + bgOffset.dx - mx * 22,
-        -size.height * .25 + bgOffset.dy - my * 22);
+    canvas.translate(-size.width * .25 + bgOffset.value.dx - mx * 22,
+        -size.height * .25 + bgOffset.value.dy - my * 22);
     _paintFloor(canvas, expanded);
     _paintGlows(canvas, expanded, seconds, mobile);
     _paintSpot(canvas, expanded, mx, my);
