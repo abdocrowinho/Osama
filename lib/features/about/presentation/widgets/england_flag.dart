@@ -1,63 +1,21 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 class EnglandFlag extends StatelessWidget {
   const EnglandFlag({super.key});
 
+  static const _png = [
+    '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',
+  ];
+
   @override
-  Widget build(BuildContext context) => const SizedBox(
-        width: 60,
-        height: 70,
-        child: CustomPaint(painter: EnglandFlagPainter()),
+  Widget build(BuildContext context) => Image.memory(
+        base64Decode(_png.join()),
+        width: 56,
+        height: 78,
+        fit: BoxFit.contain,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.high,
       );
-}
-
-class EnglandFlagPainter extends CustomPainter {
-  const EnglandFlagPainter();
-
-  static const _red = Color(0xFFD71920);
-  static const _wood = Color(0xFF6B4A1F);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    _paintPole(canvas, size);
-    _paintCloth(canvas, size);
-  }
-
-  void _paintPole(Canvas canvas, Size size) {
-    final paint = Paint()..color = _wood;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width / 2 - 1.2, 29, 2.4, 41),
-        const Radius.circular(1),
-      ),
-      paint,
-    );
-    canvas.drawCircle(Offset(size.width / 2, 29), 2, paint);
-  }
-
-  void _paintCloth(Canvas canvas, Size size) {
-    final bounds = RRect.fromRectAndRadius(
-      Rect.fromLTWH(0, 1, size.width, 34),
-      const Radius.circular(3),
-    );
-    canvas.save();
-    canvas.clipRRect(bounds);
-    canvas.drawRRect(bounds, Paint()..color = Colors.white);
-    canvas.drawRect(
-      Rect.fromLTWH(size.width * .44, 1, size.width * .12, 34),
-      Paint()..color = _red,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, 15.5, size.width, 4.2),
-      Paint()..color = _red,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, 1, size.width, 1.2),
-      Paint()..color = Colors.black.withValues(alpha: .07),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant EnglandFlagPainter old) => false;
 }
