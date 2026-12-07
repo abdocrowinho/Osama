@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/widgets/lazy_photo.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 
 class WorkPolaroid extends StatefulWidget {
   const WorkPolaroid({
@@ -12,9 +11,10 @@ class WorkPolaroid extends StatefulWidget {
     required this.rotation,
     required this.pinColor,
     required this.revealDelay,
-    required this.hovered,
-    required this.reduceMotion,
-    required this.onHover,
+    required this.reveal,
+    required this.interactive,
+    required this.showPin,
+    required this.hoverScale,
     required this.onTap,
   });
 
@@ -23,9 +23,10 @@ class WorkPolaroid extends StatefulWidget {
   final double rotation;
   final Color pinColor;
   final Duration revealDelay;
-  final bool hovered;
-  final bool reduceMotion;
-  final ValueChanged<bool> onHover;
+  final bool reveal;
+  final bool interactive;
+  final bool showPin;
+  final double hoverScale;
   final VoidCallback onTap;
 
   @override
@@ -33,110 +34,121 @@ class WorkPolaroid extends StatefulWidget {
 }
 
 class _WorkPolaroidState extends State<WorkPolaroid> {
-  final Key _visibilityKey = UniqueKey();
   bool _revealed = false;
   bool _revealScheduled = false;
+  bool _hovered = false;
 
-  Future<void> _reveal(VisibilityInfo info) async {
-    if (widget.reduceMotion ||
-        _revealed ||
-        _revealScheduled ||
-        info.visibleFraction < .04) {
-      return;
-    }
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('WorkPolaroid init: ${widget.item.number}');
+    _scheduleReveal();
+  }
+
+  @override
+  void didUpdateWidget(covariant WorkPolaroid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reveal && !oldWidget.reveal) _scheduleReveal();
+    if (!widget.interactive && _hovered) _hovered = false;
+  }
+
+  void _scheduleReveal() {
+    if (!widget.reveal || _revealed || _revealScheduled) return;
     _revealScheduled = true;
-    await Future<void>.delayed(widget.revealDelay);
-    if (mounted) setState(() => _revealed = true);
+    Future<void>.delayed(widget.revealDelay, () {
+      if (mounted) setState(() => _revealed = true);
+    });
+  }
+
+  void _setHovered(bool value) {
+    if (_hovered == value || !widget.interactive) return;
+    setState(() => _hovered = value);
   }
 
   @override
   Widget build(BuildContext context) {
-    final visible = widget.reduceMotion || _revealed;
-    return VisibilityDetector(
-      key: _visibilityKey,
-      onVisibilityChanged: _reveal,
-      child: _entrance(visible, _polaroid(widget.hovered && !widget.reduceMotion)),
+    final visible = _revealed || !widget.reveal;
+    final card = _polaroid();
+    return AnimatedOpacity(
+      opacity: visible ? 1 : 0,
+      duration: const Duration(milliseconds: 350),
+      child: AnimatedSlide(
+        offset: visible ? Offset.zero : Offset(0, -.22),
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+        child: AnimatedRotation(
+          turns: visible ? 0 : 10 / 360,
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          child: widget.showPin
+              ? _Pin(color: widget.pinColor, child: card)
+              : card,
+        ),
+      ),
     );
   }
 
-  Widget _entrance(bool visible, Widget child) => AnimatedOpacity(
-        opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 350),
-        child: AnimatedSlide(
-          offset: visible
-              ? Offset.zero
-              : Offset(0, -40 / (widget.imageHeight + 50)),
-          duration: const Duration(milliseconds: 700),
+  Widget _polaroid() => AnimatedScale(
+        scale: _hovered && widget.interactive ? widget.hoverScale : 1,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        child: AnimatedRotation(
+          turns: _hovered && widget.interactive ? 0 : widget.rotation / 360,
+          duration: const Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,
-          child: AnimatedRotation(
-            turns: visible ? 0 : 10 / 360,
-            duration: const Duration(milliseconds: 700),
-            curve: Curves.easeOutCubic,
-            child: _Pin(color: widget.pinColor, child: child),
-          ),
-        ),
-      );
-
-  Widget _polaroid(bool hover) => MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => widget.onHover(true),
-        onExit: (_) => widget.onHover(false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedScale(
-            scale: hover ? 1.35 : 1,
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOutCubic,
-            child: AnimatedRotation(
-              turns: hover ? 0 : widget.rotation / 360,
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              child: _cardSurface(hover),
+          child: MouseRegion(
+            cursor: widget.interactive
+                ? SystemMouseCursors.click
+                : MouseCursor.defer,
+            onEnter: (_) => _setHovered(true),
+            onExit: (_) => _setHovered(false),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.interactive ? widget.onTap : null,
+              child: _cardSurface(),
             ),
           ),
         ),
       );
 
-  Widget _cardSurface(bool hover) => AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
+  Widget _cardSurface() => AnimatedContainer(
+        duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
         decoration: BoxDecoration(
           color: const Color(0xFFF3EFE8),
           boxShadow: [
             BoxShadow(
               color: const Color(0x73000000),
-              blurRadius: hover ? 30 : 14,
-              offset: Offset(0, hover ? 18 : 6),
+              blurRadius: _hovered ? 30 : 14,
+              offset: Offset(0, _hovered ? 18 : 6),
             ),
           ],
         ),
         padding: const EdgeInsets.fromLTRB(7, 7, 7, 24),
-        child: _photoDetails(),
-      );
-
-  Widget _photoDetails() => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            height: widget.imageHeight,
-            child: LazyPhoto(asset: Assets.work(widget.item.number)),
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            width: double.infinity,
-            child: Text(
-              widget.item.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF1B1A18),
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              height: widget.imageHeight,
+              child: LazyPhoto(asset: Assets.work(widget.item.number)),
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                widget.item.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF1B1A18),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
 }
 
