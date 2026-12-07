@@ -5,12 +5,12 @@ The intro is a full-screen, eight-slide overlay. Input advances or reverses exac
 ## Structure
 - `intro_section.dart` and `intro_section_frame.dart`: own slide/release animation, input handling, mouse parallax and slide composition
 - `presentation/intent`, `presentation/state`, `presentation/cubit`: MVI step eligibility and the idle/animating/released phases; animation controllers and interpolation stay in the view
-- `intro_pose.dart` and `intro_slide_transition.dart`: slide directions, palette, easing, pose calculation and isolated layer transforms
+- `intro_pose.dart`, `intro_slide_live.dart`, and `intro_slide_transition.dart`: slide directions, palette, easing, stable live thresholds, keyed slide layers and isolated transform-only animation
 - `intro_input_gate.dart`: 170ms armed input gate that collapses trackpad momentum into one step
 - `intro_indicators.dart`: read-only eight-step marker and animated opening hint
 - `intro_delayed_reveal.dart`: timed opening-letter and tagline reveals
-- `intro_staggered_copy.dart` and `intro_idle_motion.dart`: live text reveal and subtle idle movement
-- `intro_background.dart`, `intro_bg_painters.dart`, and `intro_bg_spec.dart`: per-slide animated dark backgrounds, cached shaders/text/path metrics, deterministic marble dust, HSL palette and parallax offsets; the shared elapsed-time ticker repaints only visible slide backgrounds and pauses on release, reduced motion, or app inactivity
+- `intro_staggered_copy.dart` and `intro_idle_motion.dart`: visibility-aware staggered text that resets only after a slide is hidden, plus transform-only idle motion
+- `intro_background.dart`, `intro_bg_painters.dart`, and `intro_bg_spec.dart`: per-slide animated dark backgrounds, cached shaders and path metrics, deterministic reduced-count marble dust, HSL palette and background-only mouse/transition parallax; the shared elapsed-time ticker pauses during slide/release transitions, reduced motion, release, or app inactivity
 - `intro_slide.dart`: one isolated slide layer
 - `content_scene.dart` and `finishing_scene.dart`: service slides and the floor-polisher scene
 - `intro_bookends.dart`: opening identity reveal and closing brand scene
@@ -24,4 +24,4 @@ The view owns a single 1150ms slide controller and a 950ms release controller. T
 
 The background uses the fixed dark green-black palette regardless of the site theme. Each slide receives its own floor hue, animated radial glows, mouse-follow spot, progressive marble veins, outlined slide number and deterministic dust; the finishing slide alone gets the moving light sweep. Reduced motion keeps the floor, centered glows, full veins and static number while disabling the ticker, dust, sweep and mouse parallax.
 
-No new packages are used. Existing scene copy and IntroAssets image paths are retained.
+Intro image assets are precached in `didChangeDependencies`; marble, machine and copy content use independent repaint boundaries, while slide animation rebuilds only the keyed transform layers. Mouse input affects only the background painter, never marble, machine or copy. No new packages are used.
