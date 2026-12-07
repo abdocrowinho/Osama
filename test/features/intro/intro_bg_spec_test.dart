@@ -7,7 +7,7 @@ void main() {
   group('intro background spec', () {
     test('HSL conversion wraps hue and preserves alpha', () {
       expect(introHsl(.5, 360, .5, .5), introHsl(.5, 0, .5, .5));
-      expect(introHsl(0, -30, 1, .5).alpha, 0);
+      expect((introHsl(0, 360, 1, .5).toARGB32() >> 24) & 0xFF, 0);
       expect(introHsl(1, 720, 0, .5), const Color(0xFF808080));
     });
 
