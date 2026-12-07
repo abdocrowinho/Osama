@@ -40,7 +40,7 @@ class MarbleTextCard extends StatelessWidget {
                 ),
               if (overlay != null)
                 Positioned(
-                  top: -66,
+                  top: -70,
                   left: 0,
                   right: 0,
                   child: Center(child: overlay),
