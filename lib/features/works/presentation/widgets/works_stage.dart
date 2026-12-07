@@ -3,6 +3,7 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_heading.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_stage_frame.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_world.dart';
