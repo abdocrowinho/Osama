@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:osama_marble/features/intro/intro_bg_spec.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
+import 'package:osama_marble/features/intro/intro_math.dart';
 
 void main() {
   group('intro background spec', () {
@@ -9,6 +10,11 @@ void main() {
       expect(introHsl(.5, 360, .5, .5), introHsl(.5, 0, .5, .5));
       expect((introHsl(0, 360, 1, .5).toARGB32() >> 24) & 0xFF, 0);
       expect(introHsl(1, 720, 0, .5), const Color(0xFF808080));
+    });
+
+    test('image decode width scales with viewport and device pixel ratio', () {
+      expect(introImageCacheWidth(const Size(1920, 1080), 1), 806);
+      expect(introImageCacheWidth(const Size(390, 844), 2), 670);
     });
 
     test('dust positions are deterministic and stay inside the layer', () {
