@@ -70,12 +70,10 @@ class _WorksStageState extends State<WorksStage> {
       final render = _trackKey.currentContext?.findRenderObject();
       if (render is! RenderBox || !render.hasSize || !mounted) return;
       final nextStart = render.localToGlobal(Offset.zero).dy + _scrollOffset;
-      if (!_hasMeasured || (nextStart - _sectionStart).abs() > .5) {
-        _sectionStart = nextStart;
-        _hasMeasured = true;
-        _updateProgress();
-        _updatePinnedPosition();
-      }
+      _sectionStart = nextStart;
+      _hasMeasured = true;
+      _updateProgress();
+      _updatePinnedPosition();
     });
   }
 
