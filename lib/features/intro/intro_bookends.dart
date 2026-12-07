@@ -20,7 +20,6 @@ class IntroBookends {
 
   static Widget opening({
     required Size size,
-    required double progress,
     required double exit,
     required bool reduceMotion,
   }) {
