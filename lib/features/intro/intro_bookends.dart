@@ -21,21 +21,18 @@ class IntroBookends {
 
   static Widget opening({
     required Size size,
-    required double exit,
+    required ValueListenable<double> exit,
     required bool reduceMotion,
-  }) {
-    final spread = easeInOutCubic(clamp01(exit));
-    return Stack(children: [
-      for (var i = 0; i < _openingImages.length; i++)
-        _openingMarble(i, size, spread, reduceMotion),
-      _openingTitle(size, exit, reduceMotion),
-    ]);
-  }
+  }) => Stack(children: [
+    for (var i = 0; i < _openingImages.length; i++)
+      _openingMarble(i, size, exit, reduceMotion),
+    _openingTitle(size, exit, reduceMotion),
+  ]);
 
   static Widget _openingMarble(
     int index,
     Size size,
-    double progress,
+    ValueListenable<double> exit,
     bool reduceMotion,
   ) {
     final height = size.height * (_isMobileSize(size) ? .5 : .78);
@@ -43,7 +40,10 @@ class IntroBookends {
     final side = index.isEven ? -1.0 : 1.0;
     final travel = side * size.width * .32;
     final angle = side * 7 * mathPiOver180;
-    final image = RepaintBoundary(child: Image.asset(_openingImages[index], fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true));
+    final image = RepaintBoundary(
+      child: Image.asset(_openingImages[index], fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium, gaplessPlayback: true),
+    );
     return Positioned(
       left: size.width * (.10 + index * .22),
       top: (size.height - height) / 2,
@@ -53,57 +53,67 @@ class IntroBookends {
         tween: Tween(begin: reduceMotion ? 0 : -size.height * 1.2, end: 0),
         duration: Duration(milliseconds: reduceMotion ? 0 : 1500 + index * 150),
         curve: Curves.easeOutCubic,
-        builder: (context, y, child) => Transform.translate(
-          offset: Offset(
-            reduceMotion ? 0 : travel * progress,
-            y,
-          ),
-          child: Transform.rotate(
-            angle: reduceMotion ? 0 : angle * progress,
-            child: Opacity(
-              opacity: reduceMotion ? .55 : .55 * (1 - progress * .6),
-              child: child,
-            ),
-          ),
+        builder: (context, y, child) => ValueListenableBuilder<double>(
+          valueListenable: exit,
+          child: child,
+          builder: (context, value, imageChild) {
+            final spread = easeInOutCubic(clamp01(value));
+            return Transform.translate(
+              offset: Offset(reduceMotion ? 0 : travel * spread, y),
+              child: Transform.rotate(
+                angle: reduceMotion ? 0 : angle * spread,
+                child: Opacity(
+                  opacity: reduceMotion ? .55 : .55 * (1 - spread * .6),
+                  child: imageChild,
+                ),
+              ),
+            );
+          },
         ),
         child: image,
       ),
     );
   }
 
-  static Widget _openingTitle(Size size, double exit, bool reduceMotion) {
+  static Widget _openingTitle(
+    Size size,
+    ValueListenable<double> exit,
+    bool reduceMotion,
+  ) {
     final letters = _openingLetters(reduceMotion);
-    return Center(
-      child: Opacity(
-        opacity: 1 - exit,
-        child: Transform.translate(
-          offset: Offset(0, -exit * 40),
-          child: SizedBox(
-            width: size.width * .92,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: letters),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                IntroDelayedReveal(
-                  delay: const Duration(milliseconds: 1200),
-                  duration: const Duration(milliseconds: 450),
-                  reduceMotion: reduceMotion,
-                  child: const Text(
-                    'MARBLE · GRANITE · STONE',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 8),
-                  ),
-                ),
-              ],
+    final content = SizedBox(
+      width: size.width * .92,
+      child: RepaintBoundary(child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(mainAxisSize: MainAxisSize.min, children: letters),
             ),
           ),
+          const SizedBox(height: 14),
+          IntroDelayedReveal(
+            delay: const Duration(milliseconds: 1200),
+            duration: const Duration(milliseconds: 450),
+            reduceMotion: reduceMotion,
+            child: const Text(
+              'MARBLE · GRANITE · STONE',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 8),
+            ),
+          ),
+        ],
+      )),
+    );
+    return Center(
+      child: ValueListenableBuilder<double>(
+        valueListenable: exit,
+        child: content,
+        builder: (context, value, child) => Opacity(
+          opacity: 1 - value,
+          child: Transform.translate(offset: Offset(0, -value * 40), child: child),
         ),
       ),
     );
@@ -135,44 +145,38 @@ class IntroBookends {
 
   static Widget closing({
     required Size size,
-    required double progress,
+    required ValueListenable<double> progress,
     required bool reduceMotion,
   }) {
-    final enter = reduceMotion ? 1.0 : easeInOutCubic(clamp01(progress));
-    final textEnter = reduceMotion ? 1.0 : easeInOutCubic(clamp01((progress - .43) / .57));
+    final text = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RichText(
+          textDirection: TextDirection.rtl,
+          text: TextSpan(
+            style: AppText.display(_isMobileSize(size) ? 56 : 110, color: introText),
+            children: const [
+              TextSpan(text: 'الرخام… '),
+              TextSpan(text: 'فن', style: TextStyle(color: introGold)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Text('OSAMA GHAREEB', style: TextStyle(
+          color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 8,
+        )),
+      ],
+    );
     return Stack(children: [
       for (var i = 0; i < _closingImages.length; i++)
-        _closingMarble(i, size, enter, reduceMotion),
+        _closingMarble(i, size, progress, reduceMotion),
       Center(
-        child: Opacity(
-          opacity: textEnter,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              RichText(
-                textDirection: TextDirection.rtl,
-                text: TextSpan(
-                  style: AppText.display(
-                    _isMobileSize(size) ? 56 : 110,
-                    color: introText,
-                  ),
-                  children: const [
-                    TextSpan(text: 'الرخام… '),
-                    TextSpan(text: 'فن', style: TextStyle(color: introGold)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'OSAMA GHAREEB',
-                style: TextStyle(
-                  color: introGold,
-                  fontFamily: 'Plex',
-                  fontSize: 12,
-                  letterSpacing: 8,
-                ),
-              ),
-            ],
+        child: ValueListenableBuilder<double>(
+          valueListenable: progress,
+          child: RepaintBoundary(child: text),
+          builder: (context, value, child) => Opacity(
+            opacity: reduceMotion ? 1 : easeInOutCubic(clamp01((value - .43) / .57)),
+            child: child,
           ),
         ),
       ),
@@ -182,11 +186,10 @@ class IntroBookends {
   static Widget _closingMarble(
     int index,
     Size size,
-    double enter,
+    ValueListenable<double> progress,
     bool reduceMotion,
   ) {
-    final leftSide = index.isEven;
-    final direction = leftSide ? -1.0 : 1.0;
+    final direction = index.isEven ? -1.0 : 1.0;
     final width = size.width * .22;
     final height = size.height * .72;
     final left = size.width * (index * .19);
@@ -195,15 +198,20 @@ class IntroBookends {
       top: (size.height - height) / 2,
       width: width,
       height: height,
-      child: Transform.translate(
-        offset: Offset(reduceMotion ? 0 : direction * size.width * 1.1 * (1 - enter), 0),
-        child: Transform.rotate(
-          angle: reduceMotion ? 0 : direction * 10 * mathPiOver180 * (1 - enter),
-          child: Opacity(
-            opacity: .5,
-            child: RepaintBoundary(child: Image.asset(_closingImages[index], fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
-          ),
-        ),
+      child: ValueListenableBuilder<double>(
+        valueListenable: progress,
+        child: RepaintBoundary(child: Image.asset(_closingImages[index],
+          fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
+        builder: (context, value, child) {
+          final enter = reduceMotion ? 1.0 : easeInOutCubic(clamp01(value));
+          return Transform.translate(
+            offset: Offset(reduceMotion ? 0 : direction * size.width * 1.1 * (1 - enter), 0),
+            child: Transform.rotate(
+              angle: reduceMotion ? 0 : direction * 10 * mathPiOver180 * (1 - enter),
+              child: Opacity(opacity: .5, child: child),
+            ),
+          );
+        },
       ),
     );
   }
