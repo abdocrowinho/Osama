@@ -8,6 +8,8 @@ class IntroCubit extends MviCubit<IntroIntent, IntroState, Never> {
   @override
   void onIntent(IntroIntent intent) {
     switch (intent) {
+      case IntroForceReleased():
+        emit(const IntroState(index: 7, from: 7, target: 7, phase: IntroPhase.released));
       case IntroNext():
         if (state.phase != IntroPhase.idle) return;
         if (state.index == 7) {
