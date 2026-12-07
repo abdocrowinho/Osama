@@ -5,12 +5,13 @@ import 'package:osama_marble/features/intro/intro_scenes.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
 
 class IntroSlide extends StatelessWidget {
-  const IntroSlide({super.key, required this.index, required this.size, this.openingExit = 0, this.parallax = Offset.zero, this.reduceMotion = false});
+  const IntroSlide({super.key, required this.index, required this.size, this.openingExit = 0, this.parallax = Offset.zero, this.reduceMotion = false, this.live = true});
   final int index;
   final Size size;
   final double openingExit;
   final Offset parallax;
   final bool reduceMotion;
+  final bool live;
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
@@ -26,6 +27,7 @@ class IntroSlide extends StatelessWidget {
               size: size,
               reduceMotion: reduceMotion,
               parallax: parallax,
+              live: live,
             ),
         if (index == 7) IntroBookends.closing(size: size, progress: 1, reduceMotion: reduceMotion),
       ]),
