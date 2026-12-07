@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
@@ -25,7 +26,9 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   late final IntroCubit _cubit;
   late final AnimationController _motion;
   late final AnimationController _release;
-  late final AnimationController _backgroundTicker;
+  late final Ticker _backgroundTicker;
+  final ValueNotifier<double> _backgroundTime = ValueNotifier(0);
+  Duration _backgroundElapsed = Duration.zero;
   bool _appVisible = true;
   final FocusNode _focus = FocusNode();
   final ValueNotifier<Offset> _mouse = ValueNotifier(Offset.zero);
@@ -44,9 +47,12 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
 
   void _syncBackgroundTicker(bool disabled) {
     if (disabled || !_appVisible) {
-      if (_backgroundTicker.isAnimating) _backgroundTicker.stop();
-    } else if (!_backgroundTicker.isAnimating) {
-      _backgroundTicker.repeat();
+      if (_backgroundTicker.isActive) {
+        _backgroundElapsed += _backgroundTicker.lastElapsedDuration ?? Duration.zero;
+        _backgroundTicker.stop();
+      }
+    } else if (!_backgroundTicker.isActive) {
+      _backgroundTicker.start();
     }
   }
 
@@ -57,7 +63,10 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     _cubit = IntroCubit();
     _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..addStatusListener(_onMotionStatus);
     _release = AnimationController(vsync: this, duration: const Duration(milliseconds: 950))..addStatusListener(_onReleaseStatus);
-    _backgroundTicker = AnimationController(vsync: this, duration: const Duration(seconds: 60))..repeat();
+    _backgroundTicker = createTicker((elapsed) {
+      _backgroundTime.value =
+          (_backgroundElapsed + elapsed).inMicroseconds / Duration.microsecondsPerSecond;
+    })..start();
   }
 
   @override
@@ -65,6 +74,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     WidgetsBinding.instance.removeObserver(this);
     _inputGate.dispose();
     _backgroundTicker.dispose();
+    _backgroundTime.dispose();
     _motion.dispose();
     _release.dispose();
     _focus.dispose();
@@ -294,7 +304,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       parallax: reduced ? Offset.zero : Offset(mouse.dx * size.width * .14, mouse.dy * size.height * .14),
       reduceMotion: reduced,
       live: forward && p > .55,
-      backgroundTicker: _backgroundTicker,
+      backgroundTime: _backgroundTime,
       mouse: _mouse,
       bgOffset: reduced ? Offset.zero : pose.bgOffsetTop,
       closingProgress: incoming == 7 && forward ? p : 1,
