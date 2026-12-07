@@ -47,14 +47,14 @@ class EnglandRoutePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.5;
     canvas.drawPath(metric.extractPath(0, metric.length), pale);
-    final length = metric.length * progress.clamp(0.0, 1.0);
+    final length = metric.length * progress.clamp(0.0, 1.0).toDouble();
     final paint = Paint()
       ..color = accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.2
       ..strokeCap = StrokeCap.round;
     for (double d = 0; d < length; d += 16) {
-      canvas.drawPath(metric.extractPath(d, math.min(d + 9, length)), paint);
+      canvas.drawPath(metric.extractPath(d, math.min(d + 9, length).toDouble()), paint);
     }
   }
 
