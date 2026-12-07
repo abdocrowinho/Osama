@@ -108,6 +108,7 @@ class _WorksSectionState extends State<WorksSection> {
                   const SizedBox(height: 26),
                   WorkCollage(
                     items: items,
+                    reveal: false,
                     revealImmediately: true,
                     interactive: true,
                     showPins: false,
@@ -138,6 +139,7 @@ class _WorksSectionState extends State<WorksSection> {
               items: items,
               forceAll: true,
               showPins: false,
+              reveal: false,
               revealImmediately: true,
               interactive: true,
             ),
