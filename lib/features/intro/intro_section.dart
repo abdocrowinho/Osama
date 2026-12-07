@@ -220,6 +220,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
               onVerticalDragEnd: _onDragEnd,
               child: MouseRegion(
                 onHover: (event) => _onMouse(event, MediaQuery.sizeOf(context)),
+                onExit: (_) => _mouse.value = Offset.zero,
                 child: Stack(fit: StackFit.expand, children: [
                   AnimatedBuilder(
                     animation: _release,
@@ -316,7 +317,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       parallax: reduced ? Offset.zero : Offset(-mouse.dx * size.width * .06, -mouse.dy * size.height * .06),
       reduceMotion: reduced,
       live: !forward && p < .45,
-      backgroundTicker: _backgroundTicker,
+      backgroundTime: _backgroundTime,
       mouse: _mouse,
       bgOffset: reduced ? Offset.zero : pose.bgOffsetUnder,
     );
