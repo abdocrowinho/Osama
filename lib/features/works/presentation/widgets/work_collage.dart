@@ -57,6 +57,7 @@ class WorkCollage extends StatelessWidget {
             ? width * .42
             : (width * .17).clamp(170.0, 250.0).toDouble();
         return _board(
+          context,
           count,
           mobile,
           width,
@@ -72,6 +73,7 @@ class WorkCollage extends StatelessWidget {
       : items.length;
 
   Widget _board(
+    BuildContext context,
     int count,
     bool mobile,
     double width,
@@ -94,6 +96,7 @@ class WorkCollage extends StatelessWidget {
         children: [
           for (var index = 0; index < count; index++)
             _positionedCard(
+              context,
               index,
               mobile,
               width,
@@ -107,6 +110,7 @@ class WorkCollage extends StatelessWidget {
   }
 
   Widget _positionedCard(
+    BuildContext context,
     int index,
     bool mobile,
     double boardWidth,
@@ -132,14 +136,11 @@ class WorkCollage extends StatelessWidget {
         interactive: interactive,
         showPin: showPins,
         hoverScale: 1.25,
-        onTap: () => _openWork(item),
+        onTap: () => context.read<WorksCubit>().onIntent(WorkOpened(item.number)),
       ),
     );
   }
 
-  void _openWork(WorkItem item) {
-    // The intent is dispatched by the card's gesture context below.
-  }
 
   WorkBoardPosition _positionFor(int index, bool mobile) {
     final positions = mobile
