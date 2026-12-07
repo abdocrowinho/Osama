@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Offset, Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:osama_marble/features/intro/intro_input_gate.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
