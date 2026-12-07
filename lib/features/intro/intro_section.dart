@@ -66,7 +66,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     _backgroundTicker = createTicker((elapsed) {
       _backgroundTime.value =
           (_backgroundElapsed + elapsed).inMicroseconds / Duration.microsecondsPerSecond;
-    })..start();
+    });
   }
 
   @override
