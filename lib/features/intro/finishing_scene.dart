@@ -6,9 +6,10 @@ import 'package:osama_marble/features/intro/intro_staggered_copy.dart';
 import 'package:osama_marble/features/intro/intro_idle_motion.dart';
 
 class FinishingScene extends StatelessWidget {
-  const FinishingScene({super.key, required this.scene, required this.size, required this.progress, required this.reduceMotion, this.live = true, this.visible = true});
+  const FinishingScene({super.key, required this.scene, required this.size, required this.cacheWidth, required this.progress, required this.reduceMotion, this.live = true, this.visible = true});
   final IntroSceneData scene;
   final Size size;
+  final int cacheWidth;
   final double progress;
   final bool reduceMotion;
   final bool live;
@@ -31,7 +32,7 @@ class FinishingScene extends StatelessWidget {
           machine: true,
           width: width,
           enabled: !reduceMotion,
-          child: RepaintBoundary(child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
+          child: RepaintBoundary(child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height, cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
         ),
       ),
     );
