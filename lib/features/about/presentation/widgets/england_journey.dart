@@ -28,6 +28,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
   late final AnimationController _controller;
   Offset? _destination;
   bool _reduceMotion = false;
+  bool _aboutVisible = false;
 
   @override
   void initState() {
@@ -46,7 +47,11 @@ class _EnglandJourneyState extends State<EnglandJourney>
   }
 
   void _onVisibility(VisibilityInfo info) {
-    if (info.visibleFraction < .08) return;
+    final isVisible = info.visibleFraction >= .08;
+    if (_aboutVisible != isVisible) {
+      setState(() => _aboutVisible = isVisible);
+    }
+    if (!isVisible) return;
     if (_reduceMotion) {
       _controller.value = 1;
     } else if (!_controller.isAnimating && !_controller.isCompleted) {
@@ -76,7 +81,10 @@ class _EnglandJourneyState extends State<EnglandJourney>
     return VisibilityDetector(
       key: const ValueKey('england-journey-visibility'),
       onVisibilityChanged: _onVisibility,
-      child: mobile ? _buildMobile() : _buildDesktop(),
+      child: TickerMode(
+        enabled: _aboutVisible,
+        child: mobile ? _buildMobile() : _buildDesktop(),
+      ),
     );
   }
 

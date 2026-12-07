@@ -17,6 +17,7 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
     with TickerProviderStateMixin {
   late final AnimationController _entrance;
   late final AnimationController _breath;
+  bool _entrancePlayed = false;
 
   @override
   void initState() {
@@ -25,6 +26,7 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
       vsync: this,
       duration: const Duration(milliseconds: 1100),
     );
+    _entrance.addStatusListener(_handleEntranceStatus);
     _breath = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3400),
@@ -35,6 +37,10 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
   void didChangeDependencies() {
     super.didChangeDependencies();
     _syncBreath();
+  }
+
+  void _handleEntranceStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) _entrancePlayed = true;
   }
 
   void _syncBreath() {
@@ -52,7 +58,7 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
     if (info.visibleFraction < .14) return;
     if (Layout.reduceMotion(context)) {
       _entrance.value = 1;
-    } else if (!_entrance.isCompleted && !_entrance.isAnimating) {
+    } else if (!_entrancePlayed && !_entrance.isAnimating) {
       _entrance.forward(from: 0);
     }
   }
