@@ -104,10 +104,10 @@ class IntroBackgroundPainter extends CustomPainter {
     final diameter = math.max(viewportSize.width, viewportSize.height) * (mobile ? .31 : .62);
     final a = reduceMotion ? .5 : _wave(seconds, 19);
     final b = reduceMotion ? .5 : _wave(seconds, 25, reverse: true);
-    _drawGlow(canvas, _largeGlow, Offset(size.width * (.08 - .06 + .14 * a),
-      size.height * (.04 - .04 + .10 * a)), diameter * .5 * (.92 + .20 * a));
-    _drawGlow(canvas, _secondGlow, Offset(size.width * (.98 - .06 + .14 * b),
-      size.height * (1 - .04 + .10 * b)), diameter * .5 * (.92 + .20 * b));
+    _drawGlow(canvas, _largeGlow, Offset(size.width * .08 + viewportSize.width * (-.06 + .14 * a),
+      size.height * .04 + viewportSize.height * (-.04 + .10 * a)), diameter * .5 * (.92 + .20 * a));
+    _drawGlow(canvas, _secondGlow, Offset(size.width * .98 + viewportSize.width * (-.06 + .14 * b),
+      size.height + viewportSize.height * (-.04 + .10 * b)), diameter * .5 * (.92 + .20 * b));
   }
 
   void _drawGlow(Canvas canvas, Shader shader, Offset center, double radius) {
