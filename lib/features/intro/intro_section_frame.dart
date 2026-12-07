@@ -77,7 +77,7 @@ extension IntroSectionFrame on IntroSectionState {
     final forward = state.target > state.from;
     final topIndex = moving ? (forward ? state.target : state.from) : state.index;
     final underIndex = moving ? (forward ? state.from : state.target) : state.index;
-    _configureDurations(reduced, moving);
+    _configureDurations(reduced);
     final progress = reduced ? _motion.value : ease(_motion.value);
     _liveStamp = _liveKey(state, progress);
     final top = _slide(
@@ -147,21 +147,12 @@ extension IntroSectionFrame on IntroSectionState {
         '${isSlideLive(index: under, state: state, progress: progress)}';
   }
 
-  void _configureDurations(bool reduced, bool moving) {
+  void _configureDurations(bool reduced) {
     final motionDuration = Duration(milliseconds: reduced ? 250 : 1150);
     final releaseDuration = Duration(milliseconds: reduced ? 250 : 950);
     if (_release.duration != releaseDuration) _release.duration = releaseDuration;
     if (_motion.duration != motionDuration) _motion.duration = motionDuration;
   }
 
-  Widget _buildReleaseLayer(BuildContext context, Widget child) {
-    final progress = const Cubic(.76, 0, .24, 1).transform(_release.value);
-    if (Layout.reduceMotion(context)) {
-      return Opacity(opacity: 1 - progress, child: child);
-    }
-    return Transform.translate(
-      offset: Offset(0, -MediaQuery.sizeOf(context).height * progress),
-      child: child,
-    );
-  }
+
 }
