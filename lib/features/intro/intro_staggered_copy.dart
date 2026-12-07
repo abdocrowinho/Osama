@@ -27,7 +27,7 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
   void didUpdateWidget(covariant IntroStaggeredCopy oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.reduceMotion || !widget.live) _controller.reset();
-    if (widget.live && !oldWidget.live && !widget.reduceMotion) _controller.forward(from: 0);
+    if (widget.live && (!oldWidget.live || oldWidget.reduceMotion) && !widget.reduceMotion) _controller.forward(from: 0);
   }
 
   @override
