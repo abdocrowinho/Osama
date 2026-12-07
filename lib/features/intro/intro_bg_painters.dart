@@ -79,7 +79,9 @@ class IntroBackgroundPainter extends CustomPainter {
     final mobile = size.width < 860;
     final expanded = Size(size.width * 1.5, size.height * 1.5);
     final targetMouse = reduceMotion || mobile ? Offset.zero : mouse.value;
-    _smoothedMouse = Offset.lerp(_smoothedMouse, targetMouse, .08)!;
+    _smoothedMouse = reduceMotion || mobile
+        ? Offset.zero
+        : Offset.lerp(_smoothedMouse, targetMouse, .08)!;
     final mx = _smoothedMouse.dx;
     final my = _smoothedMouse.dy;
     final seconds = reduceMotion ? 0.0 : ticker.value * 60;
