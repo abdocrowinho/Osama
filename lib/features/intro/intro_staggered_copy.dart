@@ -2,8 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class IntroStaggeredCopy extends StatefulWidget {
-  const IntroStaggeredCopy({super.key, required this.live, required this.children, this.reduceMotion = false});
+  const IntroStaggeredCopy({super.key, required this.live, required this.children, this.visible = true, this.reduceMotion = false});
   final bool live;
+  final bool visible;
   final List<Widget> children;
   final bool reduceMotion;
 
@@ -20,14 +21,19 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
   @override
   void initState() {
     super.initState();
-    if (widget.live && !widget.reduceMotion) _controller.forward();
+    if (widget.visible && widget.live && !widget.reduceMotion) _controller.forward();
   }
 
   @override
   void didUpdateWidget(covariant IntroStaggeredCopy oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.reduceMotion || !widget.live) _controller.reset();
-    if (widget.live && (!oldWidget.live || oldWidget.reduceMotion) && !widget.reduceMotion) _controller.forward(from: 0);
+    if (!widget.visible && oldWidget.visible) _controller.reset();
+    if (widget.visible && !oldWidget.visible && widget.live && !widget.reduceMotion) {
+      _controller.forward(from: 0);
+    } else if (widget.visible && widget.live && !oldWidget.live &&
+        !widget.reduceMotion && _controller.value == 0) {
+      _controller.forward();
+    }
   }
 
   @override
@@ -53,7 +59,8 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
               final raw = ((_controller.value - start) / (1 - start)).clamp(0.0, 1.0).toDouble();
               final t = 1 - math.pow(1 - raw, 3).toDouble();
               return Opacity(
-                opacity: t,
+                key: ValueKey('intro-copy-opacity-$i'),
+                opacity: widget.visible ? (widget.live || _controller.value > 0 ? t : 0) : 0,
                 child: Transform.translate(
                   offset: Offset(0, 26 * (1 - t)),
                   child: child,
