@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -54,7 +53,6 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
 
   @override
   Widget build(BuildContext context) {
-    final mobile = Layout.isMobile(context);
     final reduce = Layout.reduceMotion(context);
     return VisibilityDetector(
       key: const ValueKey('galala-about-card-visibility'),
