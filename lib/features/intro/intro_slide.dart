@@ -19,16 +19,14 @@ class IntroSlide extends StatelessWidget {
       child: Stack(children: [
         if (index == 0) IntroBookends.opening(size: size, progress: 0, exit: openingExit, reduceMotion: reduceMotion),
         if (index > 0 && index < 7)
-          Transform.translate(
-            offset: parallax,
-            child: ContentScene(
+          ContentScene(
               scene: introScenes[index - 1],
               index: index - 1,
               progress: .5,
               size: size,
               reduceMotion: reduceMotion,
+              parallax: parallax,
             ),
-          ),
         if (index == 7) IntroBookends.closing(size: size, progress: 1, reduceMotion: reduceMotion),
       ]),
     ),
