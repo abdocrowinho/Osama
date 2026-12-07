@@ -65,29 +65,29 @@ Widget _topTransform({
   required ValueNotifier<double> openingExit,
   required ValueNotifier<double> closingProgress,
 }) {
-  if (!moving) {
-    bgOffset.value = Offset.zero;
-    openingExit.value = 0;
-    closingProgress.value = 1;
-    return child;
+  final p = moving ? (reduced ? progress : ease(progress)) : 1.0;
+  final pose = moving
+      ? introPose(incoming: topIndex, progress: p, size: size, forward: forward)
+      : null;
+  bgOffset.value = reduced || pose == null ? Offset.zero : pose.bgOffsetTop;
+  openingExit.value = moving && (topIndex == 0 || underIndex == 0) ? p : 0;
+  closingProgress.value = moving && topIndex == 7 ? p : 1;
+  if (reduced) {
+    return Stack(fit: StackFit.expand, children: [
+      Opacity(opacity: moving ? p : 1, child: child),
+    ]);
   }
-  final p = reduced ? progress : ease(progress);
-  final pose = introPose(incoming: topIndex, progress: p, size: size, forward: forward);
-  bgOffset.value = reduced ? Offset.zero : pose.bgOffsetTop;
-  openingExit.value = topIndex == 0 || underIndex == 0 ? p : 0;
-  closingProgress.value = topIndex == 7 ? p : 1;
-  if (reduced) return Opacity(opacity: p, child: child);
+  final transform = Matrix4.identity();
+  if (pose != null) {
+    transform
+      ..setEntry(3, 2, .0006)
+      ..rotateX(pose.rotateX)
+      ..rotateY(pose.rotateY)
+      ..translate(pose.topOffset.dx, pose.topOffset.dy);
+  }
   return Stack(fit: StackFit.expand, children: [
-    Transform(
-      alignment: Alignment.center,
-      transform: Matrix4.identity()
-        ..setEntry(3, 2, .0006)
-        ..rotateX(pose.rotateX)
-        ..rotateY(pose.rotateY)
-        ..translate(pose.topOffset.dx, pose.topOffset.dy),
-      child: child,
-    ),
-    _frontEdge(introDirections[topIndex]),
+    Transform(alignment: Alignment.center, transform: transform, child: child),
+    if (moving) _frontEdge(introDirections[topIndex]),
   ]);
 }
 

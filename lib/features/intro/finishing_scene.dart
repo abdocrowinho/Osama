@@ -18,51 +18,62 @@ class FinishingScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = size.width < 860;
-    final width = size.width * (mobile ? .86 : .42);
-    final height = size.height * (mobile ? .40 : .76);
-    final left = mobile ? (size.width - width) / 2 : size.width * .28 - width / 2;
-    final top = mobile ? size.height * .035 : (size.height - height) / 2;
+    final machineWidth = size.width * (mobile ? .78 : .58);
+    final machineHeight = size.height * (mobile ? .32 : .58);
     final sweep = clamp01((progress - .25) / .5);
-    final drift = reduceMotion ? 0.0 : (sweep - .5) * width * .3;
-    final machine = Transform.translate(
-      offset: Offset(drift, 0),
-      child: Transform.rotate(
-        angle: reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180,
-        child: IntroIdleMotion(
-          machine: true,
-          width: width,
-          enabled: !reduceMotion,
-          child: RepaintBoundary(child: Image.asset(scene.image, fit: BoxFit.contain, width: width, height: height, cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
+    final drift = reduceMotion ? 0.0 : (sweep - .5) * machineWidth * .3;
+    final machine = IntroIdleMotion(
+      machine: true,
+      width: machineWidth,
+      enabled: !reduceMotion && live,
+      child: Transform.translate(
+        offset: Offset(drift, 0),
+        child: Transform.rotate(
+          angle: reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180,
+          child: RepaintBoundary(
+            child: Image.asset(scene.image, fit: BoxFit.contain,
+              width: machineWidth, height: machineHeight, cacheWidth: cacheWidth,
+              filterQuality: FilterQuality.medium, gaplessPlayback: true),
+          ),
         ),
       ),
     );
-    return Stack(children: [
-      Positioned(left: left, top: top, width: width, height: height, child: machine),
-      Positioned.fill(
-        top: mobile ? size.height * .45 : 0,
-        child: Align(
-          alignment: mobile ? Alignment.center : Alignment.centerRight,
-          child: Padding(
-            padding: EdgeInsetsDirectional.only(end: mobile ? size.width * .07 : size.width * .06),
-            child: RepaintBoundary(child: SizedBox(
-              width: mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble(),
-              child: IntroStaggeredCopy(live: live, visible: visible, reduceMotion: reduceMotion, children: [
-                  Padding(padding: const EdgeInsets.only(bottom: 18), child: const Text('FINISHING', style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4))),
-                  Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(scene.title, style: AppText.display(mobile ? 38 : 84, color: introText), textDirection: TextDirection.rtl)),
-                  Padding(padding: const EdgeInsets.only(bottom: 22), child: Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start, style: AppText.body(mobile ? 15 : 22, color: introText.withValues(alpha: .8)))),
-                  if (scene.quote != null)
-                    Container(
-                      padding: const EdgeInsetsDirectional.only(start: 16),
-                      decoration: const BoxDecoration(border: BorderDirectional(start: BorderSide(color: introGold, width: 2))),
-                      child: Text(scene.quote!, style: AppText.display(mobile ? 16 : 22, color: introGold)),
-                    ),
-              ]),
-            )),
-            ),
-          ),
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(width: machineWidth, height: machineHeight, child: machine),
+        SizedBox(height: size.height * .025),
+        SizedBox(
+          width: mobile ? size.width * .84 : (size.width * .38).clamp(0.0, 520.0).toDouble(),
+          child: RepaintBoundary(child: _copy(mobile)),
         ),
-    ]);
+      ]),
+    );
   }
+
+  Widget _copy(bool mobile) => IntroStaggeredCopy(
+    live: live,
+    visible: visible,
+    reduceMotion: reduceMotion,
+    motionIndex: 5,
+    children: [
+      Padding(padding: const EdgeInsets.only(bottom: 18),
+        child: Text('FINISHING', textAlign: TextAlign.center,
+          style: const TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4))),
+      Padding(padding: const EdgeInsets.only(bottom: 14),
+        child: Text(scene.title, textAlign: TextAlign.center,
+          style: AppText.display(mobile ? 38 : 72, color: introText), textDirection: TextDirection.rtl)),
+      Padding(padding: const EdgeInsets.only(bottom: 22),
+        child: Text(scene.description, textAlign: TextAlign.center,
+          style: AppText.body(mobile ? 15 : 20, color: introText.withValues(alpha: .8)))),
+      if (scene.quote != null)
+        Container(
+          padding: const EdgeInsetsDirectional.only(start: 16),
+          decoration: const BoxDecoration(border: BorderDirectional(start: BorderSide(color: introGold, width: 2))),
+          child: Text(scene.quote!, textAlign: TextAlign.center,
+            style: AppText.display(mobile ? 16 : 22, color: introGold)),
+        ),
+    ],
+  );
 }
 
 const double mathPiOver180 = 0.017453292519943295;

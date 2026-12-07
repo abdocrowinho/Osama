@@ -88,7 +88,7 @@ class ContentScene extends StatelessWidget {
           offset: Offset(dx + (isMachine ? machineShift : 0), 0),
           child: Transform.rotate(
             angle: rotation + baseRotation,
-            child: isMachine ? _marbleImage(height, true) : IntroIdleMotion(child: _marbleImage(height, false), enabled: !reduceMotion),
+            child: isMachine ? _marbleImage(height, true) : IntroIdleMotion(child: _marbleImage(height, false), enabled: !reduceMotion && live),
           ),
         ),
         if (scene.secondaryImage != null)
@@ -132,7 +132,7 @@ class ContentScene extends StatelessWidget {
           ),
           child: Transform.rotate(
             angle: rotation,
-            child: IntroIdleMotion(child: _marbleImage(height, isMachine), enabled: !reduceMotion),
+            child: IntroIdleMotion(child: _marbleImage(height, isMachine), enabled: !reduceMotion && live),
           ),
         ),
       ]),
@@ -199,7 +199,7 @@ class ContentScene extends StatelessWidget {
         style: AppText.body(descriptionSize, color: introText.withValues(alpha: .8)))),
       if (scene.quote != null) _quote(mobile),
     ];
-    return IntroStaggeredCopy(live: live, visible: visible, reduceMotion: reduceMotion, children: children);
+    return IntroStaggeredCopy(live: live, visible: visible, reduceMotion: reduceMotion, motionIndex: index, children: children);
   }
 
   Widget _title(double size, bool mobile) => RichText(

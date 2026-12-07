@@ -3,10 +3,6 @@ part of 'intro_section.dart';
 extension IntroSectionFrame on IntroSectionState {
   Widget _buildState(BuildContext context, IntroState state) {
     final reduced = Layout.reduceMotion(context);
-    _syncBackgroundTicker(
-      state.phase == IntroPhase.released || reduced ||
-          _motion.isAnimating || _release.isAnimating,
-    );
     return TickerMode(
       enabled: state.phase != IntroPhase.released,
       child: Offstage(
@@ -123,12 +119,12 @@ extension IntroSectionFrame on IntroSectionState {
     required bool reduced,
     required ValueNotifier<Offset> bgOffset,
   }) => IntroSlide(
+    key: _slideKeys[index],
     index: index,
     size: size,
     reduceMotion: reduced,
     live: isSlideLive(index: index, state: state, progress: progress),
     visible: true,
-    backgroundTime: _backgroundTime,
     mouse: _mouse,
     bgOffset: bgOffset,
     openingExit: _openingExit,

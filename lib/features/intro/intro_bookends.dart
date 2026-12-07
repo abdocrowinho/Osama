@@ -1,8 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
-import 'package:osama_marble/features/intro/intro_delayed_reveal.dart';
 
 class IntroBookends {
   static const _openingImages = [
@@ -11,7 +11,6 @@ class IntroBookends {
     'assets/images/galaxy.png',
     'assets/images/calacatta.png',
   ];
-
   static const _closingImages = [
     'assets/images/calacatta.png',
     'assets/images/galaxy.png',
@@ -25,126 +24,80 @@ class IntroBookends {
     required int cacheWidth,
     required ValueListenable<double> exit,
     required bool reduceMotion,
-  }) => Stack(children: [
-    for (var i = 0; i < _openingImages.length; i++)
-      _openingMarble(i, size, cacheWidth, exit, reduceMotion),
-    _openingTitle(size, exit, reduceMotion),
-  ]);
+  }) {
+    final mobile = _isMobileSize(size);
+    final indexes = mobile ? [3, 2] : [0, 1, 2, 3];
+    final rowWidth = size.width * .88;
+    final rowHeight = size.height * (mobile ? .40 : .62);
+    final gap = rowWidth * (mobile ? .035 : .012);
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          width: rowWidth,
+          height: rowHeight,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(children: [
+              for (var slot = 0; slot < indexes.length; slot++)
+                _openingSlab(indexes[slot], slot, indexes.length, size, cacheWidth, exit,
+                  reduceMotion, gap: gap),
+            ]),
+          ),
+        ),
+        SizedBox(height: size.height * .035),
+        _openingTitle(size, exit, reduceMotion),
+      ]),
+    );
+  }
 
-  static Widget _openingMarble(
-    int index,
+  static Widget _openingSlab(
+    int imageIndex,
+    int slot,
+    int count,
     Size size,
     int cacheWidth,
     ValueListenable<double> exit,
-    bool reduceMotion,
-  ) {
-    final height = size.height * (_isMobileSize(size) ? .5 : .78);
-    final width = height * .75;
-    final side = index.isEven ? -1.0 : 1.0;
-    final travel = side * size.width * .32;
-    final angle = side * 7 * mathPiOver180;
-    final image = RepaintBoundary(
-      child: Image.asset(_openingImages[index], fit: BoxFit.contain,
-        cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true),
-    );
-    return Positioned(
-      left: size.width * (.10 + index * .22),
-      top: (size.height - height) / 2,
-      width: width,
-      height: height,
-      child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: reduceMotion ? 0 : -size.height * 1.2, end: 0),
-        duration: Duration(milliseconds: reduceMotion ? 0 : 1500 + index * 150),
-        curve: Curves.easeOutCubic,
-        builder: (context, y, child) => ValueListenableBuilder<double>(
-          valueListenable: exit,
-          child: child,
-          builder: (context, value, imageChild) {
-            final spread = easeInOutCubic(clamp01(value));
-            return Transform.translate(
-              offset: Offset(reduceMotion ? 0 : travel * spread, y),
-              child: Transform.rotate(
-                angle: reduceMotion ? 0 : angle * spread,
-                child: Opacity(
-                  opacity: reduceMotion ? .55 : .55 * (1 - spread * .6),
-                  child: imageChild,
-                ),
-              ),
-            );
-          },
-        ),
-        child: image,
-      ),
-    );
-  }
-
-  static Widget _openingTitle(
-    Size size,
-    ValueListenable<double> exit,
-    bool reduceMotion,
-  ) {
-    final letters = _openingLetters(reduceMotion);
-    final content = SizedBox(
-      width: size.width * .92,
-      child: RepaintBoundary(child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Directionality(
-            textDirection: TextDirection.ltr,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(mainAxisSize: MainAxisSize.min, children: letters),
-            ),
-          ),
-          const SizedBox(height: 14),
-          IntroDelayedReveal(
-            delay: const Duration(milliseconds: 1200),
-            duration: const Duration(milliseconds: 450),
-            reduceMotion: reduceMotion,
-            child: const Text(
-              'MARBLE · GRANITE · STONE',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 8),
-            ),
-          ),
-        ],
-      )),
-    );
-    return Center(
+    bool reduceMotion, {
+    required double gap,
+  }) => Expanded(
+    child: Padding(
+      padding: EdgeInsets.only(right: slot == count - 1 ? 0 : gap),
       child: ValueListenableBuilder<double>(
         valueListenable: exit,
-        child: content,
-        builder: (context, value, child) => Opacity(
-          opacity: 1 - value,
-          child: Transform.translate(offset: Offset(0, -value * 40), child: child),
+        builder: (context, value, child) => Transform.translate(
+          offset: Offset((slot.isEven ? -1 : 1) * size.width * .18 * value, 0),
+          child: Opacity(opacity: 1 - value * .35, child: child),
+        ),
+        child: _DelayedSlideIn(
+          delay: Duration(milliseconds: slot * 170),
+          offset: Offset(0, -size.height * .7),
+          reduceMotion: reduceMotion,
+          child: _slab(_openingImages[imageIndex], cacheWidth),
         ),
       ),
-    );
-  }
+    ),
+  );
 
-  static List<Widget> _openingLetters(bool reduceMotion) {
-    const name = 'OSAMA GHAREEB';
-    return [
-      for (var i = 0; i < name.length; i++)
-        IntroDelayedReveal(
-          key: ValueKey('opening-letter-$i'),
-          delay: Duration(milliseconds: reduceMotion ? 0 : i * 70),
-          duration: const Duration(milliseconds: 1000),
-          beginY: 60,
-          reduceMotion: reduceMotion,
-          child: Text(
-            name[i],
-            style: const TextStyle(
-              fontFamily: 'Amiri',
-              fontSize: 150,
-              letterSpacing: 8,
-              color: introText,
-              height: 1,
-            ),
-          ),
+  static Widget _openingTitle(Size size, ValueListenable<double> exit, bool reduceMotion) =>
+      ValueListenableBuilder<double>(
+        valueListenable: exit,
+        builder: (context, value, child) => Opacity(
+          opacity: 1 - value,
+          child: Transform.translate(offset: Offset(0, -value * 28), child: child),
         ),
-    ];
-  }
+        child: _DelayedSlideIn(
+          delay: const Duration(milliseconds: 850),
+          offset: const Offset(0, 24),
+          reduceMotion: reduceMotion,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('أسامة غريب', textAlign: TextAlign.center,
+              style: AppText.display(_isMobileSize(size) ? 48 : 76, color: introText)),
+            const SizedBox(height: 10),
+            const Text('MARBLE · GRANITE · STONE', textAlign: TextAlign.center,
+              style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 5)),
+          ]),
+        ),
+      );
 
   static Widget closing({
     required Size size,
@@ -152,74 +105,160 @@ class IntroBookends {
     required ValueListenable<double> progress,
     required bool reduceMotion,
   }) {
-    final text = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        RichText(
-          textDirection: TextDirection.rtl,
-          text: TextSpan(
-            style: AppText.display(_isMobileSize(size) ? 56 : 110, color: introText),
-            children: const [
-              TextSpan(text: 'الرخام… '),
-              TextSpan(text: 'فن', style: TextStyle(color: introGold)),
-            ],
+    final mobile = _isMobileSize(size);
+    final indexes = mobile ? [0, 1] : [0, 1, 2, 3, 4];
+    final rowWidth = size.width * .88;
+    final rowHeight = size.height * (mobile ? .40 : .62);
+    final gap = rowWidth * (mobile ? .035 : .012);
+    return Center(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
+          width: rowWidth,
+          height: rowHeight,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(children: [
+              for (var slot = 0; slot < indexes.length; slot++)
+                _closingSlab(indexes[slot], slot, size, cacheWidth, progress,
+                  reduceMotion, gap: gap, count: indexes.length),
+            ]),
           ),
         ),
-        const SizedBox(height: 16),
-        const Text('OSAMA GHAREEB', style: TextStyle(
-          color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 8,
-        )),
-      ],
+        SizedBox(height: size.height * .035),
+        _closingTitle(size, progress, reduceMotion),
+      ]),
     );
-    return Stack(children: [
-      for (var i = 0; i < _closingImages.length; i++)
-        _closingMarble(i, size, cacheWidth, progress, reduceMotion),
-      Center(
-        child: ValueListenableBuilder<double>(
-          valueListenable: progress,
-          child: RepaintBoundary(child: text),
-          builder: (context, value, child) => Opacity(
-            opacity: reduceMotion ? 1 : easeInOutCubic(clamp01((value - .43) / .57)),
-            child: child,
-          ),
-        ),
-      ),
-    ]);
   }
 
-  static Widget _closingMarble(
-    int index,
+  static Widget _closingSlab(
+    int imageIndex,
+    int slot,
     Size size,
     int cacheWidth,
     ValueListenable<double> progress,
-    bool reduceMotion,
-  ) {
-    final direction = index.isEven ? -1.0 : 1.0;
-    final width = size.width * .22;
-    final height = size.height * .72;
-    final left = size.width * (index * .19);
-    return Positioned(
-      left: left,
-      top: (size.height - height) / 2,
-      width: width,
-      height: height,
+    bool reduceMotion, {
+    required double gap,
+    required int count,
+  }) => Expanded(
+    child: Padding(
+      padding: EdgeInsets.only(right: slot == count - 1 ? 0 : gap),
       child: ValueListenableBuilder<double>(
         valueListenable: progress,
-        child: RepaintBoundary(child: Image.asset(_closingImages[index],
-          fit: BoxFit.contain, cacheWidth: cacheWidth, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
+        child: _slab(_closingImages[imageIndex], cacheWidth),
         builder: (context, value, child) {
+          final direction = slot.isEven ? -1.0 : 1.0;
           final enter = reduceMotion ? 1.0 : easeInOutCubic(clamp01(value));
           return Transform.translate(
-            offset: Offset(reduceMotion ? 0 : direction * size.width * 1.1 * (1 - enter), 0),
+            offset: Offset(direction * size.width * .95 * (1 - enter), 0),
             child: Transform.rotate(
-              angle: reduceMotion ? 0 : direction * 10 * mathPiOver180 * (1 - enter),
-              child: Opacity(opacity: .5, child: child),
+              angle: reduceMotion ? 0 : direction * 8 * mathPiOver180 * (1 - enter),
+              child: Opacity(opacity: .98, child: child),
             ),
           );
         },
       ),
-    );
+    ),
+  );
+
+  static Widget _closingTitle(Size size, ValueListenable<double> progress, bool reduceMotion) =>
+      ValueListenableBuilder<double>(
+        valueListenable: progress,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          RichText(
+            textDirection: TextDirection.rtl,
+            text: TextSpan(
+              style: AppText.display(_isMobileSize(size) ? 48 : 76, color: introText),
+              children: const [
+                TextSpan(text: 'الرخام… '),
+                TextSpan(text: 'فن', style: TextStyle(color: introGold)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text('OSAMA GHAREEB', textAlign: TextAlign.center,
+            style: TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 12, letterSpacing: 6)),
+        ]),
+        builder: (context, value, child) => Opacity(
+          opacity: reduceMotion ? 1 : easeInOutCubic(clamp01((value - .38) / .62)),
+          child: Transform.translate(
+            offset: Offset(0, reduceMotion ? 0 : 22 * (1 - value)),
+            child: child,
+          ),
+        ),
+      );
+
+  static Widget _slab(String asset, int cacheWidth) => ClipRRect(
+    borderRadius: BorderRadius.circular(8),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(boxShadow: [
+        BoxShadow(color: Color(0x99000000), blurRadius: 28, offset: Offset(0, 16)),
+      ]),
+      child: SizedBox.expand(
+        child: Image.asset(asset, fit: BoxFit.cover, cacheWidth: cacheWidth,
+          filterQuality: FilterQuality.medium, gaplessPlayback: true),
+      ),
+    ),
+  );
+}
+
+class _DelayedSlideIn extends StatefulWidget {
+  const _DelayedSlideIn({required this.child, required this.delay, required this.offset, required this.reduceMotion});
+  final Widget child;
+  final Duration delay;
+  final Offset offset;
+  final bool reduceMotion;
+
+  @override
+  State<_DelayedSlideIn> createState() => _DelayedSlideInState();
+}
+
+class _DelayedSlideInState extends State<_DelayedSlideIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 850),
+  );
+  Timer? _delay;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.reduceMotion) {
+      _controller.value = 1;
+    } else {
+      _delay = Timer(widget.delay, () {
+        if (mounted) _controller.forward();
+      });
+    }
   }
+
+  @override
+  void didUpdateWidget(covariant _DelayedSlideIn oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.reduceMotion && !oldWidget.reduceMotion) {
+      _delay?.cancel();
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _delay?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _controller,
+    child: widget.child,
+    builder: (context, child) {
+      final value = Curves.easeOutCubic.transform(_controller.value);
+      return Opacity(
+        opacity: value,
+        child: Transform.translate(offset: Offset.lerp(widget.offset, Offset.zero, value)!, child: child),
+      );
+    },
+  );
 }
 
 bool _isMobileSize(Size size) => size.width < 860;

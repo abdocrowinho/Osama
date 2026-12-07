@@ -50,7 +50,7 @@ void main() {
 
     testWidgets('copy stays visible after a completed forward or reverse transition', (tester) async {
       await tester.pumpWidget(app(live: true, visible: true));
-      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.pump();
       expect(opacity(tester), 1);
 
@@ -69,7 +69,7 @@ void main() {
         live: isSlideLive(index: 1, state: forward, progress: .56),
         visible: true,
       ));
-      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.pumpWidget(app(
         live: isSlideLive(index: 1, state: const IntroState(index: 1), progress: 1),
         visible: true,
@@ -85,7 +85,7 @@ void main() {
         live: isSlideLive(index: 0, state: reverse, progress: .44),
         visible: true,
       ));
-      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.pumpWidget(app(
         live: isSlideLive(index: 0, state: const IntroState(index: 0), progress: 0),
         visible: true,
@@ -101,9 +101,9 @@ void main() {
       expect(opacity(tester), 1);
     });
 
-    testWidgets('copy resets only after hidden and replays when visible again', (tester) async {
+    testWidgets('copy resets after leaving a slide and replays when returning', (tester) async {
       await tester.pumpWidget(app(live: true, visible: true));
-      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.pump();
       expect(opacity(tester), 1);
 
@@ -111,14 +111,18 @@ void main() {
       await tester.pump();
       await tester.pumpWidget(app(live: true, visible: true));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 950));
+      expect(opacity(tester), 0);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(opacity(tester), greaterThan(0));
+      expect(opacity(tester), lessThan(1));
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.pump();
       expect(opacity(tester), 1);
     });
 
     testWidgets('release and reenter keep the current visible copy mounted', (tester) async {
       await tester.pumpWidget(app(live: true, visible: true));
-      await tester.pump(const Duration(milliseconds: 950));
+      await tester.pump(const Duration(milliseconds: 1200));
       await tester.pump();
       await tester.pumpWidget(app(live: true, visible: true));
       await tester.pump();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:osama_marble/features/intro/intro_background.dart';
 import 'package:osama_marble/features/intro/content_scene.dart';
 import 'package:osama_marble/features/intro/intro_bookends.dart';
@@ -7,8 +8,8 @@ import 'package:osama_marble/features/intro/intro_scenes.dart';
 import 'package:osama_marble/features/intro/intro_pose.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 
-class IntroSlide extends StatelessWidget {
-  const IntroSlide({super.key, required this.index, required this.size, this.openingExit, this.reduceMotion = false, this.live = true, this.visible = true, this.closingProgress, this.backgroundTime, this.mouse, this.bgOffset});
+class IntroSlide extends StatefulWidget {
+  const IntroSlide({super.key, required this.index, required this.size, this.openingExit, this.reduceMotion = false, this.live = true, this.visible = true, this.closingProgress, this.mouse, this.bgOffset});
   final int index;
   final Size size;
   final ValueListenable<double>? openingExit;
@@ -16,33 +17,81 @@ class IntroSlide extends StatelessWidget {
   final bool live;
   final bool visible;
   final ValueListenable<double>? closingProgress;
-  final ValueListenable<double>? backgroundTime;
   final ValueListenable<Offset>? mouse;
   final ValueListenable<Offset>? bgOffset;
 
   @override
+  State<IntroSlide> createState() => _IntroSlideState();
+}
+
+class _IntroSlideState extends State<IntroSlide> with SingleTickerProviderStateMixin {
+  late final ValueNotifier<double> _backgroundTime = ValueNotifier(0);
+  late final Ticker _backgroundTicker;
+
+  @override
+  void initState() {
+    super.initState();
+    _backgroundTicker = createTicker((elapsed) {
+      _backgroundTime.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    });
+    if (widget.live && !widget.reduceMotion) _backgroundTicker.start();
+  }
+
+  @override
+  void didUpdateWidget(covariant IntroSlide oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final becameLive = widget.live && !oldWidget.live;
+    final becameInactive = !widget.live && oldWidget.live;
+    final motionChanged = widget.reduceMotion != oldWidget.reduceMotion;
+    if (becameInactive || motionChanged) {
+      _backgroundTicker.stop();
+      _backgroundTime.value = 0;
+    }
+    if (widget.live && !widget.reduceMotion &&
+        (becameLive || (oldWidget.reduceMotion && !widget.reduceMotion))) {
+      _backgroundTime.value = 0;
+      _backgroundTicker.start();
+    }
+  }
+
+  @override
+  void dispose() {
+    _backgroundTicker.dispose();
+    _backgroundTime.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final cacheWidth = introImageCacheWidth(size, MediaQuery.devicePixelRatioOf(context));
+    final cacheWidth = introImageCacheWidth(widget.size, MediaQuery.devicePixelRatioOf(context));
     return RepaintBoundary(child: Stack(children: [
-        if (backgroundTime != null && mouse != null && bgOffset != null)
-          IntroBackground(key: ValueKey('intro-background-$index'), index: index, size: size, time: backgroundTime!, mouse: mouse!, bgOffset: bgOffset!, reduceMotion: reduceMotion)
-        else
-          Positioned.fill(child: ColoredBox(color: introSlideColors[index])),
-        if (index == 0 && openingExit != null)
-          IntroBookends.opening(size: size, cacheWidth: cacheWidth, exit: openingExit!, reduceMotion: reduceMotion),
-        if (index > 0 && index < 7)
-          ContentScene(
-              scene: introScenes[index - 1],
-              index: index - 1,
-              progress: .5,
-              size: size,
-              cacheWidth: cacheWidth,
-              reduceMotion: reduceMotion,
-              live: live,
-              visible: visible,
-            ),
-        if (index == 7 && closingProgress != null)
-          IntroBookends.closing(size: size, cacheWidth: cacheWidth, progress: closingProgress!, reduceMotion: reduceMotion),
-      ]));
+      if (widget.mouse != null && widget.bgOffset != null)
+        IntroBackground(
+          key: ValueKey('intro-background-${widget.index}'),
+          index: widget.index,
+          size: widget.size,
+          time: _backgroundTime,
+          mouse: widget.mouse!,
+          bgOffset: widget.bgOffset!,
+          reduceMotion: widget.reduceMotion,
+        )
+      else
+        Positioned.fill(child: ColoredBox(color: introSlideColors[widget.index])),
+      if (widget.index == 0 && widget.openingExit != null)
+        IntroBookends.opening(size: widget.size, cacheWidth: cacheWidth, exit: widget.openingExit!, reduceMotion: widget.reduceMotion),
+      if (widget.index > 0 && widget.index < 7)
+        ContentScene(
+          scene: introScenes[widget.index - 1],
+          index: widget.index - 1,
+          progress: .5,
+          size: widget.size,
+          cacheWidth: cacheWidth,
+          reduceMotion: widget.reduceMotion,
+          live: widget.live,
+          visible: widget.visible,
+        ),
+      if (widget.index == 7 && widget.closingProgress != null)
+        IntroBookends.closing(size: widget.size, cacheWidth: cacheWidth, progress: widget.closingProgress!, reduceMotion: widget.reduceMotion),
+    ]));
   }
 }
