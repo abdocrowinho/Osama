@@ -71,7 +71,6 @@ void main() {
     expect(first.centers.map((point) => (point.x, point.y)).toList(),
         second.centers.map((point) => (point.x, point.y)).toList());
   });
-}
 
   test('mobile camera follows the alternating cards from first to last', () {
     final layout = mobileWorksLayout(
@@ -110,3 +109,5 @@ void main() {
       expect(center.x + layout.cardWidth / 2, lessThanOrEqualTo(390));
     }
   });
+
+}
