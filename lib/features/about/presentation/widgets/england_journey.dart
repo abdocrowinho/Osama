@@ -188,26 +188,26 @@ class EnglandRoutePainter extends CustomPainter {
   }
 
   void _paintPlane(Canvas canvas, PathMetric metric, double progress) {
-    final tangent = metric.getTangentForOffset(metric.length * progress.clamp(0, 1).toDouble())!;
+    final tangent = metric.getTangentForOffset(
+      metric.length * progress.clamp(0, 1).toDouble(),
+    )!;
+    final icon = Icons.flight;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(icon.codePoint),
+        style: TextStyle(
+          fontFamily: icon.fontFamily,
+          package: icon.fontPackage,
+          color: Colors.white,
+          fontSize: 17,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
     canvas.save();
     canvas.translate(tangent.position.dx, tangent.position.dy);
     canvas.rotate(tangent.angle + math.pi / 2);
-    final paint = Paint()..color = Colors.white;
-    canvas.drawShadow(
-      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 5)),
-      Colors.black54,
-      3,
-      false,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, -7)
-        ..lineTo(3, 2)
-        ..lineTo(0, 1)
-        ..lineTo(-3, 2)
-        ..close(),
-      paint,
-    );
+    painter.paint(canvas, Offset(-painter.width / 2, -painter.height / 2));
     canvas.restore();
   }
 
