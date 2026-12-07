@@ -178,7 +178,7 @@ class ContentScene extends StatelessWidget {
             child: _marbleImage(height, isMachine),
           ),
         ),
-        if (scene.secondaryImage != null && !mobile)
+        if (scene.secondaryImage != null)
           Positioned(
             left: width * .56,
             top: height * .2,
@@ -222,17 +222,6 @@ class ContentScene extends StatelessWidget {
             child: _marbleImage(height, isMachine),
           ),
         ),
-        if (scene.secondaryImage != null)
-          Positioned(
-            left: width * .56,
-            top: height * .2,
-            width: width * .6,
-            height: height * .6,
-            child: Transform.translate(
-              offset: Offset(size.width * ((1 - phase.enter) + phase.exit), 0),
-              child: Image.asset(scene.secondaryImage!, fit: BoxFit.contain),
-            ),
-          ),
       ]),
     );
   }
