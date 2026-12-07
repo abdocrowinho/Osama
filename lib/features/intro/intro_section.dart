@@ -56,6 +56,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void releaseForNavigation(VoidCallback afterRelease) {
     if (isReleased) { afterRelease(); return; }
     _motion.stop();
+    _configureDurations(Layout.reduceMotion(context), false);
     _releaseAnimation = true;
     _release.forward(from: 0).then((_) => afterRelease());
   }
@@ -63,6 +64,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void reenterHome() {
     if (!isReleased) { _motion.stop(); _cubit.onIntent(const IntroReenterHome()); return; }
     _reenterAnimation = true;
+    _configureDurations(Layout.reduceMotion(context), false);
     _cubit.onIntent(const IntroReenterHome());
     widget.onReentered?.call();
     _release.reverse(from: 1).then((_) {
@@ -74,6 +76,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   void reenterLast() {
     if (!isReleased) return;
     _reenterAnimation = true;
+    _configureDurations(Layout.reduceMotion(context), false);
     _cubit.onIntent(const IntroReenter(0));
     _release.reverse(from: 1);
   }
@@ -102,6 +105,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   }
 
   void _step(bool forward) {
+    _configureDurations(Layout.reduceMotion(context), true);
     if (isReleased) {
       if (!forward) reenterLast();
       return;
@@ -199,6 +203,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
               ),
             ),
           ),
+        ),
         ),
       ),
     ),
