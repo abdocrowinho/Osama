@@ -32,8 +32,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   late final AnimationController _release;
   late final Ticker _backgroundTicker;
   final ValueNotifier<double> _backgroundTime = ValueNotifier(0);
-  final ValueNotifier<Offset> _topBgOffset = ValueNotifier(Offset.zero);
-  final ValueNotifier<Offset> _underBgOffset = ValueNotifier(Offset.zero);
+  final List<ValueNotifier<Offset>> _slideBgOffsets = List.generate(8, (_) => ValueNotifier(Offset.zero));
   final ValueNotifier<double> _openingExit = ValueNotifier(0);
   final ValueNotifier<double> _closingProgress = ValueNotifier(1);
   String? _liveStamp;
@@ -106,8 +105,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     _inputGate.dispose();
     _backgroundTicker.dispose();
     _backgroundTime.dispose();
-    _topBgOffset.dispose();
-    _underBgOffset.dispose();
+    for (final offset in _slideBgOffsets) { offset.dispose(); }
     _openingExit.dispose();
     _closingProgress.dispose();
     _motion.dispose();
