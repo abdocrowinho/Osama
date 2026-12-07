@@ -108,7 +108,6 @@ class _WorksSectionState extends State<WorksSection> {
                     child: Stack(
                       children: [
                         WorksTitleOverlay(
-                          progress: 1,
                           size: Size(width, titleHeight),
                         ),
                       ],
