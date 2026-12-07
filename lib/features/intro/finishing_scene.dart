@@ -13,7 +13,6 @@ class FinishingScene extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mobile = size.width < 860;
-    final phase = reduceMotion ? const IntroPhase(enter: 1, exit: 0) : IntroPhase.fromProgress(1);
     final width = size.width * (mobile ? .86 : .42);
     final height = size.height * (mobile ? .40 : .76);
     final left = mobile ? (size.width - width) / 2 : size.width * .28 - width / 2;
