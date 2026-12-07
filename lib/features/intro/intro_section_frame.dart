@@ -86,7 +86,7 @@ extension IntroSectionFrame on IntroSectionState {
       progress: progress,
       size: size,
       reduced: reduced,
-      bgOffset: _topBgOffset,
+      bgOffset: _slideBgOffsets[topIndex],
     );
     final under = moving
         ? _slide(
@@ -95,7 +95,7 @@ extension IntroSectionFrame on IntroSectionState {
             progress: progress,
             size: size,
             reduced: reduced,
-            bgOffset: _underBgOffset,
+            bgOffset: _slideBgOffsets[underIndex],
           )
         : const SizedBox.shrink();
     return composeIntroSlides(
@@ -109,8 +109,8 @@ extension IntroSectionFrame on IntroSectionState {
       animation: _motion,
       top: top,
       under: under,
-      topBgOffset: _topBgOffset,
-      underBgOffset: _underBgOffset,
+      topBgOffset: _slideBgOffsets[topIndex],
+      underBgOffset: _slideBgOffsets[underIndex],
       openingExit: _openingExit,
       closingProgress: _closingProgress,
     );
