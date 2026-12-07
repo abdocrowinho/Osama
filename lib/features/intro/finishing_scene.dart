@@ -26,7 +26,7 @@ class FinishingScene extends StatelessWidget {
     final machine = Transform.translate(
       offset: Offset(drift + parallax.dx, parallax.dy),
       child: Transform.rotate(
-        angle: reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180,
+        angle: (reduceMotion ? 0 : (sweep - .5) * 6 * mathPiOver180) + ((parallax.dx / size.width + parallax.dy / size.height) * 9 * mathPiOver180),
         child: IntroIdleMotion(
           machine: true,
           width: width,
