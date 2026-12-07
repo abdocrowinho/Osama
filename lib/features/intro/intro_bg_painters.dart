@@ -129,11 +129,9 @@ class IntroBackgroundPainter extends CustomPainter {
     final durations = [16.0, 21.0, 25.0];
     final delays = [0.0, 5.0, 9.0];
     for (final sourceIndex in sourceIndexes) {
-      for (final metric in _veinMetrics[sourceIndex]) {
-        final progress = _veinProgress(seconds, durations[sourceIndex], delays[sourceIndex]);
-        for (final path in _pathsForVein(sourceIndex, progress)) {
-          canvas.drawPath(path, paint);
-        }
+      final progress = _veinProgress(seconds, durations[sourceIndex], delays[sourceIndex]);
+      for (final path in _pathsForVein(sourceIndex, progress)) {
+        canvas.drawPath(path, paint);
       }
     }
     canvas.restore();
