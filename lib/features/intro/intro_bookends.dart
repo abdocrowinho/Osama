@@ -43,7 +43,7 @@ class IntroBookends {
     final side = index.isEven ? -1.0 : 1.0;
     final travel = side * size.width * .32;
     final angle = side * 7 * mathPiOver180;
-    final image = Image.asset(_openingImages[index], fit: BoxFit.contain);
+    final image = RepaintBoundary(child: Image.asset(_openingImages[index], fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true));
     return Positioned(
       left: size.width * (.10 + index * .22),
       top: (size.height - height) / 2,
@@ -201,7 +201,7 @@ class IntroBookends {
           angle: reduceMotion ? 0 : direction * 10 * mathPiOver180 * (1 - enter),
           child: Opacity(
             opacity: .5,
-            child: Image.asset(_closingImages[index], fit: BoxFit.contain),
+            child: RepaintBoundary(child: Image.asset(_closingImages[index], fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true)),
           ),
         ),
       ),
