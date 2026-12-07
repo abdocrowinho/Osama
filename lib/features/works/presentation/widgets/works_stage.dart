@@ -43,7 +43,10 @@ class _WorksStageState extends State<WorksStage> {
   @override
   void didUpdateWidget(covariant WorksStage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.items.length != widget.items.length) _scheduleMeasure();
+    if (oldWidget.items.length != widget.items.length) {
+      _hoveredIndex.value = null;
+      _scheduleMeasure();
+    }
   }
 
   @override
