@@ -130,8 +130,8 @@ class ContentScene extends StatelessWidget {
             parallax.dy,
           ),
           child: Transform.rotate(
-            angle: rotation,
-            child: _marbleImage(height, isMachine),
+            angle: rotation + ((parallax.dx / size.width + parallax.dy / size.height) * 9 * mathPiOver180),
+            child: IntroIdleMotion(child: _marbleImage(height, isMachine), enabled: !reduceMotion),
           ),
         ),
       ]),
@@ -194,11 +194,11 @@ class ContentScene extends StatelessWidget {
 
   Widget _copyContent(bool mobile, double titleSize, double descriptionSize) {
     final children = <Widget>[
-      Text(scene.tag, textAlign: mobile ? TextAlign.center : TextAlign.start,
-        style: const TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4, fontWeight: FontWeight.w500)),
-      _title(titleSize, mobile),
-      Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start,
-        style: AppText.body(descriptionSize, color: introText.withValues(alpha: .8))),
+      Padding(padding: const EdgeInsets.only(bottom: 18), child: Text(scene.tag, textAlign: mobile ? TextAlign.center : TextAlign.start,
+        style: const TextStyle(color: introGold, fontFamily: 'Plex', fontSize: 11, letterSpacing: 4, fontWeight: FontWeight.w500))),
+      Padding(padding: const EdgeInsets.only(bottom: 14), child: _title(titleSize, mobile)),
+      Padding(padding: const EdgeInsets.only(bottom: 22), child: Text(scene.description, textAlign: mobile ? TextAlign.center : TextAlign.start,
+        style: AppText.body(descriptionSize, color: introText.withValues(alpha: .8)))),
       if (scene.quote != null) _quote(mobile),
     ];
     return IntroStaggeredCopy(live: live, children: children);
