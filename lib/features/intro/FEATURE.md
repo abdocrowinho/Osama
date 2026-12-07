@@ -10,7 +10,7 @@ The intro is a full-screen, eight-slide overlay. Input advances or reverses exac
 - `intro_indicators.dart`: read-only eight-step marker and animated opening hint
 - `intro_delayed_reveal.dart`: timed opening-letter and tagline reveals
 - `intro_staggered_copy.dart` and `intro_idle_motion.dart`: live text reveal and subtle idle movement
-- `intro_background.dart`, `intro_bg_painters.dart`, and `intro_bg_spec.dart`: per-slide animated dark backgrounds, cached shaders/text/path metrics, deterministic marble dust, HSL palette and parallax offsets; the shared 60-second ticker repaints only visible slide backgrounds and pauses on release, reduced motion, or app inactivity
+- `intro_background.dart`, `intro_bg_painters.dart`, and `intro_bg_spec.dart`: per-slide animated dark backgrounds, cached shaders/text/path metrics, deterministic marble dust, HSL palette and parallax offsets; the shared elapsed-time ticker repaints only visible slide backgrounds and pauses on release, reduced motion, or app inactivity
 - `intro_slide.dart`: one isolated slide layer
 - `content_scene.dart` and `finishing_scene.dart`: service slides and the floor-polisher scene
 - `intro_bookends.dart`: opening identity reveal and closing brand scene
