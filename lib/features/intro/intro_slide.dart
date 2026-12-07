@@ -20,26 +20,28 @@ class IntroSlide extends StatelessWidget {
   final ValueListenable<Offset>? bgOffset;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: Stack(children: [
+  Widget build(BuildContext context) {
+    final cacheWidth = introImageCacheWidth(size, MediaQuery.devicePixelRatioOf(context));
+    return RepaintBoundary(child: Stack(children: [
         if (backgroundTime != null && mouse != null && bgOffset != null)
           IntroBackground(key: ValueKey('intro-background-$index'), index: index, size: size, time: backgroundTime!, mouse: mouse!, bgOffset: bgOffset!, reduceMotion: reduceMotion)
         else
           Positioned.fill(child: ColoredBox(color: introSlideColors[index])),
         if (index == 0 && openingExit != null)
-          IntroBookends.opening(size: size, exit: openingExit!, reduceMotion: reduceMotion),
+          IntroBookends.opening(size: size, cacheWidth: cacheWidth, exit: openingExit!, reduceMotion: reduceMotion),
         if (index > 0 && index < 7)
           ContentScene(
               scene: introScenes[index - 1],
               index: index - 1,
               progress: .5,
               size: size,
+              cacheWidth: cacheWidth,
               reduceMotion: reduceMotion,
               live: live,
               visible: visible,
             ),
         if (index == 7 && closingProgress != null)
-          IntroBookends.closing(size: size, progress: closingProgress!, reduceMotion: reduceMotion),
-      ]),
-  );
+          IntroBookends.closing(size: size, cacheWidth: cacheWidth, progress: closingProgress!, reduceMotion: reduceMotion),
+      ]));
+  }
 }
