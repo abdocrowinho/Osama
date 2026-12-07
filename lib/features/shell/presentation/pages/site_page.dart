@@ -39,6 +39,8 @@ class SitePage extends StatefulWidget {
 
 class _SitePageState extends State<SitePage> {
   final ScrollController _scroll = ScrollController();
+  final GlobalKey<IntroSectionState> _introKey = GlobalKey<IntroSectionState>();
+  bool _introReleased = false;
   final ValueNotifier<double> _offset = ValueNotifier<double>(0);
   final Map<SiteSection, GlobalKey> _keys = {
     for (final s in SiteSection.values) s: GlobalKey(),
@@ -63,16 +65,38 @@ class _SitePageState extends State<SitePage> {
   void _onShellEvent(ShellEvent event) {
     switch (event) {
       case ScrollToSection(:final section):
-        final target = _keys[section]?.currentContext;
-        if (target == null) return;
-        Scrollable.ensureVisible(
-          target,
-          duration: Layout.reduceMotion(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 1100),
-          curve: Curves.easeInOutCubic,
-        );
+        if (section == SiteSection.home) {
+          if (_introReleased) {
+            _introKey.currentState?.reenterHome();
+            _scroll.jumpTo(0);
+          } else {
+            _scrollToSection(section);
+          }
+          return;
+        }
+        if (!_introReleased) {
+          _introKey.currentState?.releaseForNavigation(() => _scrollToSection(section));
+        } else {
+          _scrollToSection(section);
+        }
     }
+  }
+
+  void _scrollToSection(SiteSection section) {
+    final target = _keys[section]?.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(target, duration: Layout.reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 1100), curve: Curves.easeInOutCubic);
+  }
+
+  void _onIntroReleased(bool released) {
+    if (mounted) setState(() => _introReleased = released);
+    if (released && _scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
+  }
+
+  void _onPointerSignal(PointerSignalEvent event) {
+    if (!_introReleased || _scroll.offset > 2) return;
+    if (event is PointerScrollEvent && event.scrollDelta.dy < 0) _introKey.currentState?.reenterLast();
+    if (event is PointerPanZoomUpdateEvent && event.panDelta.dy < 0) _introKey.currentState?.reenterLast();
   }
 
   Future<void> _onContactEvent(ContactEvent event) async {
@@ -101,11 +125,16 @@ class _SitePageState extends State<SitePage> {
           backgroundColor: context.palette.background,
           body: ScrollOffsetScope(
             offset: _offset,
-            child: Stack(children: [
-              _buildScroll(),
-              const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
-              const Positioned.fill(child: Lightbox()),
-            ]),
+            child: Listener(
+              onPointerSignal: _onPointerSignal,
+              onPointerPanZoomUpdate: (event) => _onPointerSignal(event),
+              child: Stack(children: [
+                _buildScroll(),
+                Positioned.fill(child: IntroSection(key: _introKey, onReleased: _onIntroReleased)),
+                const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
+                const Positioned.fill(child: Lightbox()),
+              ]),
+            ),
           ),
         ),
       ),
@@ -114,6 +143,7 @@ class _SitePageState extends State<SitePage> {
 
   Widget _buildScroll() => SingleChildScrollView(
         controller: _scroll,
+        physics: _introReleased ? null : const NeverScrollableScrollPhysics(),
         child: Column(children: [
           _section(
             SiteSection.home,
@@ -139,17 +169,16 @@ class _TopLayer extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<ShellCubit, ShellState>(builder: (context, state) {
-        final introEnd = IntroSection.trackHeight(context);
-        if (ScrollOffsetScope.of(context) < introEnd) {
-          return const SizedBox.shrink();
-        }
         final height = MediaQuery.sizeOf(context).height;
-        return SizedBox(
+        return AnimatedOpacity(
+          opacity: 1,
+          duration: const Duration(milliseconds: 350),
+          child: SizedBox(
           height: state.isMenuOpen ? height : 76,
           child: Stack(children: [
             if (state.isMenuOpen) const Positioned.fill(child: MobileMenu()),
             const NavBar(),
           ]),
-        );
+        ));
       });
 }
