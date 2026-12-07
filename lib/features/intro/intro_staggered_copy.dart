@@ -2,9 +2,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class IntroStaggeredCopy extends StatefulWidget {
-  const IntroStaggeredCopy({super.key, required this.live, required this.children});
+  const IntroStaggeredCopy({super.key, required this.live, required this.children, this.reduceMotion = false});
   final bool live;
   final List<Widget> children;
+  final bool reduceMotion;
 
   @override
   State<IntroStaggeredCopy> createState() => _IntroStaggeredCopyState();
@@ -19,14 +20,14 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
   @override
   void initState() {
     super.initState();
-    if (widget.live) _controller.forward();
+    if (widget.live && !widget.reduceMotion) _controller.forward();
   }
 
   @override
   void didUpdateWidget(covariant IntroStaggeredCopy oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.live && !oldWidget.live) _controller.forward(from: 0);
-    if (!widget.live && oldWidget.live) _controller.reset();
+    if (widget.reduceMotion || !widget.live) _controller.reset();
+    if (widget.live && !oldWidget.live && !widget.reduceMotion) _controller.forward(from: 0);
   }
 
   @override
@@ -37,6 +38,7 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+    if (widget.reduceMotion) return Column(mainAxisSize: MainAxisSize.min, children: widget.children);
     const delays = [0, 120, 240, 380];
     return Column(
       mainAxisSize: MainAxisSize.min,
