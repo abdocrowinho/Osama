@@ -1,3 +1,4 @@
+import 'dart:ui' show PathMetric;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
@@ -172,7 +173,7 @@ class EnglandRoutePainter extends CustomPainter {
     canvas.rotate(tangent.angle + math.pi / 2);
     final paint = Paint()..color = Colors.white;
     canvas.drawShadow(
-      Path()..addOval(const Rect.fromCircle(center: Offset.zero, radius: 8)),
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 8)),
       Colors.black54,
       3,
       false,
