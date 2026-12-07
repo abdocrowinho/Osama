@@ -2,7 +2,6 @@ part of 'intro_section.dart';
 
 extension IntroSectionFrame on IntroSectionState {
   Widget _buildState(BuildContext context, IntroState state) {
-    final reduced = Layout.reduceMotion(context);
     return TickerMode(
       enabled: state.phase != IntroPhase.released,
       child: Offstage(
@@ -68,68 +67,38 @@ extension IntroSectionFrame on IntroSectionState {
   }
 
   Widget _buildSlides(BuildContext context, IntroState state, bool reduced) {
-    final size = MediaQuery.sizeOf(context);
+    // Released: no slides exist, so nothing keeps animating behind the page.
+    if (state.phase == IntroPhase.released) return const SizedBox.shrink();
     final moving = state.busy && state.target < 8 && state.from != state.target;
     final forward = state.target > state.from;
-    final topIndex = moving ? (forward ? state.target : state.from) : state.index;
-    final underIndex = moving ? (forward ? state.from : state.target) : state.index;
+    final current = moving ? state.target : state.index;
+    final top = moving ? (forward ? state.target : state.from) : current;
+    final under = forward ? state.from : state.target;
     _configureDurations(reduced);
-    final progress = reduced ? _motion.value : ease(_motion.value);
-    _liveStamp = _liveKey(state, progress);
-    final top = _slide(
-      index: topIndex,
-      state: state,
-      progress: progress,
-      size: size,
-      reduced: reduced,
-      bgOffset: _slideBgOffsets[topIndex],
-    );
-    final under = moving
-        ? _slide(
-            index: underIndex,
-            state: state,
-            progress: progress,
-            size: size,
-            reduced: reduced,
-            bgOffset: _slideBgOffsets[underIndex],
-          )
-        : const SizedBox.shrink();
-    return composeIntroSlides(
-      size: size,
-      reduced: reduced,
-      moving: moving,
-      forward: forward,
-      topIndex: topIndex,
-      underIndex: underIndex,
-      animation: _motion,
-      top: top,
-      under: under,
-      topBgOffset: _slideBgOffsets[topIndex],
-      underBgOffset: _slideBgOffsets[underIndex],
-      openingExit: _openingExit,
-      closingProgress: _closingProgress,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (final index in [if (moving) under, top])
+          IntroSlideLayer(
+            key: ValueKey('intro-slide-$index'),
+            animation: _motion,
+            size: MediaQuery.sizeOf(context),
+            topIndex: top,
+            isTop: index == top,
+            moving: moving,
+            forward: forward,
+            reduceMotion: reduced,
+            child: IntroSlide(
+              index: index,
+              size: MediaQuery.sizeOf(context),
+              mouse: _mouse,
+              active: index == current,
+              reduceMotion: reduced,
+            ),
+          ),
+      ],
     );
   }
-
-  Widget _slide({
-    required int index,
-    required IntroState state,
-    required double progress,
-    required Size size,
-    required bool reduced,
-    required ValueNotifier<Offset> bgOffset,
-  }) => IntroSlide(
-    key: _slideKeys[index],
-    index: index,
-    size: size,
-    reduceMotion: reduced,
-    live: isSlideLive(index: index, state: state, progress: progress),
-    visible: state.phase != IntroPhase.released,
-    mouse: _mouse,
-    bgOffset: bgOffset,
-    openingExit: _openingExit,
-    closingProgress: _closingProgress,
-  );
 
   void _configureDurations(bool reduced) {
     final motionDuration = Duration(milliseconds: reduced ? 250 : 1150);

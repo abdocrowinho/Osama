@@ -27,10 +27,8 @@ class _IntroIdleMotionState extends State<IntroIdleMotion> with SingleTickerProv
   @override
   void didUpdateWidget(covariant IntroIdleMotion oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.enabled && oldWidget.enabled) {
-      _controller.stop();
-      _controller.reset();
-    }
+    // Stop in place when the slide leaves; start from rest when it returns.
+    if (!widget.enabled && oldWidget.enabled) _controller.stop();
     if (widget.enabled && !oldWidget.enabled) {
       _controller.reset();
       _controller.repeat(reverse: true);
@@ -48,10 +46,8 @@ class _IntroIdleMotionState extends State<IntroIdleMotion> with SingleTickerProv
     animation: _controller,
     child: widget.child,
     builder: (context, child) {
-      if (!widget.enabled) return child!;
-      final value = _controller.value * 2 - 1;
-      final offset = widget.machine ? Offset(value * widget.width * .03, 0) : Offset(0, -9 * _controller.value);
-      final angle = widget.machine ? value * 3 : value * .7;
+      final offset = widget.machine ? Offset(_controller.value * widget.width * .04, 0) : Offset(0, -9 * _controller.value);
+      final angle = widget.machine ? _controller.value * 1.5 : _controller.value * .7;
       return Transform.translate(
         offset: offset,
         child: Transform.rotate(angle: angle * math.pi / 180, child: child),

@@ -4,12 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
-import 'package:osama_marble/features/intro/intro_pose.dart';
 import 'package:osama_marble/features/intro/intro_math.dart' show introImageCacheWidth;
 import 'package:osama_marble/features/intro/intro_input_gate.dart';
 import 'package:osama_marble/features/intro/intro_indicators.dart';
 import 'package:osama_marble/features/intro/intro_slide.dart';
-import 'package:osama_marble/features/intro/intro_slide_live.dart';
 import 'package:osama_marble/features/intro/intro_slide_transition.dart';
 import 'package:osama_marble/features/intro/presentation/cubit/intro_cubit.dart';
 import 'package:osama_marble/features/intro/presentation/intent/intro_intent.dart';
@@ -30,10 +28,6 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   late final IntroCubit _cubit;
   late final AnimationController _motion;
   late final AnimationController _release;
-  final List<ValueNotifier<Offset>> _slideBgOffsets = List.generate(8, (_) => ValueNotifier(Offset.zero));
-  final ValueNotifier<double> _openingExit = ValueNotifier(0);
-  final ValueNotifier<double> _closingProgress = ValueNotifier(1);
-  String? _liveStamp;
   bool _didPrecacheImages = false;
   static const _introImages = [
     'assets/images/galaxy.png',
@@ -50,15 +44,13 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   bool _releaseAnimation = false;
   bool _reenterAnimation = false;
 
-  final List<GlobalKey> _slideKeys = List.generate(8, (_) => GlobalKey());
-
   bool get isReleased => _cubit.state.phase == IntroPhase.released;
 
   @override
   void initState() {
     super.initState();
     _cubit = IntroCubit();
-    _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..addStatusListener(_onMotionStatus)..addListener(_onMotionTick);
+    _motion = AnimationController(vsync: this, duration: const Duration(milliseconds: 1150))..addStatusListener(_onMotionStatus);
     _release = AnimationController(vsync: this, duration: const Duration(milliseconds: 950))..addStatusListener(_onReleaseStatus);
   }
 
@@ -80,9 +72,6 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   @override
   void dispose() {
     _inputGate.dispose();
-    for (final offset in _slideBgOffsets) { offset.dispose(); }
-    _openingExit.dispose();
-    _closingProgress.dispose();
     _motion.dispose();
     _release.dispose();
     _focus.dispose();
@@ -95,6 +84,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     if (isReleased) { afterRelease(); return; }
     _motion.stop();
     _configureDurations(Layout.reduceMotion(context));
+    _reenterAnimation = false;
     _releaseAnimation = true;
     _release.forward(from: 0).then((_) => afterRelease());
   }
@@ -119,11 +109,9 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   }
 
   void _onMotionStatus(AnimationStatus status) {
-    if (status != AnimationStatus.completed && status != AnimationStatus.dismissed) return;
-    if (_cubit.state.target == 8) {
-      _releaseAnimation = true;
-      _release.forward(from: 0);
-    } else {
+    // Only "completed" ends a transition. forward(from: 0) first reports
+    // "dismissed", which must not finish the transition it is starting.
+    if (status == AnimationStatus.completed) {
       _cubit.onIntent(const IntroAnimationFinished());
     }
   }
@@ -155,29 +143,9 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     }
     _cubit.onIntent(forward ? const IntroNext() : const IntroPrevious());
     if (!_cubit.state.busy || _cubit.state.target == 8) return;
-    if (forward) { _motion.forward(from: 0); } else { _motion.reverse(from: 1); }
+    _motion.forward(from: 0);
   }
 
-
-  String _liveKey(IntroState state, double progress) {
-    if (!state.busy || state.target >= 8 || state.from == state.target) {
-      return '${state.index}:true';
-    }
-    final forward = state.target > state.from;
-    final top = forward ? state.target : state.from;
-    final under = forward ? state.from : state.target;
-    return '${isSlideLive(index: top, state: state, progress: progress)}:'
-        '${isSlideLive(index: under, state: state, progress: progress)}';
-  }
-
-  void _onMotionTick() {
-    final state = _cubit.state;
-    final progress = Layout.reduceMotion(context) ? _motion.value : ease(_motion.value);
-    final stamp = _liveKey(state, progress);
-    if (stamp == _liveStamp) return;
-    _liveStamp = stamp;
-    if (mounted) setState(() {});
-  }
 
   void _consumeDelta(double dy) {
     if (_inputGate.consume(dy, busy: _cubit.state.busy || isReleased)) _step(dy > 0);

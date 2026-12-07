@@ -23,20 +23,3 @@ double easeInOutCubic(double value) {
 
 double easeOutCubic(double value) =>
     1 - math.pow(1 - clamp01(value), 3).toDouble();
-
-class IntroPhase {
-  const IntroPhase({required this.enter, required this.exit});
-
-  factory IntroPhase.fromProgress(double progress) {
-    final u = clamp01(progress);
-    return IntroPhase(
-      enter: easeInOutCubic(clamp01(u / .28)),
-      exit: easeInOutCubic(clamp01((u - .72) / .28)),
-    );
-  }
-
-  final double enter;
-  final double exit;
-
-  double get opacity => enter * (1 - exit);
-}
