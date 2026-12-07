@@ -19,7 +19,8 @@ class NavBar extends StatelessWidget {
       BlocBuilder<ShellCubit, ShellState>(
         builder: (context, state) {
           final color = onIntro ? const Color(0xFFF3ECE1) : context.palette.textPrimary;
-          return Container(
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 350),
             height: 72,
             decoration: onIntro ? null : BoxDecoration(
               color: context.palette.surface,
