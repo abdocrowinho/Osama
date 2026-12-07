@@ -1,19 +1,23 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:visibility_detector/visibility_detector.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
-import 'package:osama_marble/core/constants/assets.dart';
-import 'package:osama_marble/core/constants/placeholders.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/animated_count.dart';
-import 'package:osama_marble/core/widgets/lazy_photo.dart';
-import 'package:osama_marble/core/widgets/living_marble_card.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
+import 'about_cards.dart';
+import 'england_journey.dart';
 
 class AboutSection extends StatelessWidget {
   const AboutSection({super.key});
+
+  static const _aboutParagraph =
+      'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.\n\n'
+      'أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات، من أول اختيار الخامة حتى آخر تفصيلة في المكان.\n\n'
+      'وفي كل عناصر المكان: الحوائط والأرضيات والسلالم والمطابخ والدفايات والشلالات.';
+
+  static const _englandParagraph =
+      'رحلة إلى إنجلترا كانت فرصة لاكتشاف تفاصيل جديدة في عالم الحجر الطبيعي، ومشاهدة كيف تلتقي الحرفة الدقيقة مع التصميم المعاصر. تجربة أضافت لي أفكاراً وإلهاماً أعود بهما دائماً إلى شغلي؛ فكل خامة لها حكاية، وكل تفصيلة تستحق أن تتعمل بإتقان.';
 
   @override
   Widget build(BuildContext context) {
@@ -33,258 +37,66 @@ class AboutSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
-            if (mobile)
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _AboutCopy(),
-                  SizedBox(height: 24),
-                  _AboutImage(),
-                ],
-              )
-            else
-              const Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(flex: 6, child: _AboutCopy()),
-                  SizedBox(width: 48),
-                  Expanded(flex: 5, child: _AboutImage()),
-                ],
-              ),
+            if (mobile) _buildMobileStory(context) else _buildDesktopStory(context),
           ],
         ),
       ),
     );
   }
-}
 
-class _AboutCopy extends StatelessWidget {
-  const _AboutCopy();
-
-  static const _aboutParagraph =
-      'أنا أسامة غريب، من مواليد السيدة عائشة سنة ١٩٦٦. بدأت العمل في الرخام وعمري ١٢ سنة، ولم أترك المهنة منذ ذلك الحين.\n\n'
-      'أعمل في كل خدمات الرخام: التوريد والتركيب والتشطيب والاستشارات، من أول اختيار الخامة حتى آخر تفصيلة في المكان.\n\n'
-      'وفي كل عناصر المكان: الحوائط والأرضيات والسلالم والمطابخ والدفايات والشلالات.';
-
-  @override
-  Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildMobileStory(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _GalalaAboutCard(
-            paragraph: _aboutParagraph,
-          ),
-          const SizedBox(height: 24),
-          Reveal(
-            delay: const Duration(milliseconds: 220),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                AnimatedCount(
-                  value: 46,
-                  style: AppText.display(58, color: context.palette.brass),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'عاماً من الخبرة\nفي صناعة الرخام',
-                    style: AppText.body(
-                      14,
-                      color: context.palette.muted,
-                      weight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 22),
-          Reveal(
-            delay: const Duration(milliseconds: 280),
-            child: LivingMarbleCard(
-              padding: const EdgeInsets.all(20),
+          const GalalaAboutCard(paragraph: _aboutParagraph),
+          const SizedBox(height: 26),
+          _ExperienceCount(),
+          const SizedBox(height: 8),
+          EnglandJourney(paragraph: _englandParagraph),
+        ],
+      );
+
+  Widget _buildDesktopStory(BuildContext context) => Column(
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox(
+              width: 440,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'رحلة إنجلترا',
-                    textDirection: TextDirection.rtl,
-                    style: AppText.display(
-                      22,
-                      color: context.palette.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 9),
-                  Text(
-                    Placeholders.englandTrip,
-                    textDirection: TextDirection.rtl,
-                    style: AppText.body(
-                      13,
-                      color: context.palette.textSecondary,
-                    ).copyWith(height: 1.85),
-                  ),
+                  const GalalaAboutCard(paragraph: _aboutParagraph),
+                  const SizedBox(height: 18),
+                  _ExperienceCount(),
                 ],
               ),
             ),
           ),
+          EnglandJourney(paragraph: _englandParagraph),
         ],
       );
 }
 
-
-class _GalalaAboutCard extends StatefulWidget {
-  const _GalalaAboutCard({required this.paragraph});
-
-  final String paragraph;
-
-  @override
-  State<_GalalaAboutCard> createState() => _GalalaAboutCardState();
-}
-
-class _GalalaAboutCardState extends State<_GalalaAboutCard>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion;
-  bool _visible = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _motion = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    );
-  }
-
-  void _onVisibilityChanged(VisibilityInfo info) {
-    final nextVisible = info.visibleFraction >= .14;
-    if (nextVisible == _visible) return;
-    setState(() => _visible = nextVisible);
-    if (nextVisible && !MediaQuery.of(context).disableAnimations) {
-      _motion.forward(from: 0);
-    } else {
-      _motion.reverse();
-    }
-  }
-
-  @override
-  void dispose() {
-    _motion.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
-
-    return VisibilityDetector(
-      key: const ValueKey('galala-about-card-visibility'),
-      onVisibilityChanged: _onVisibilityChanged,
-      child: AnimatedBuilder(
-        animation: _motion,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 390),
-            child: SizedBox(
-              height: Layout.isMobile(context) ? 500 : 520,
-              width: double.infinity,
-              child: Material(
-                elevation: 14,
-                shadowColor: Colors.black.withValues(alpha: .24),
-                borderRadius: BorderRadius.circular(22),
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      'assets/images/glala.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: Layout.isMobile(context) ? 22 : 30,
-                        vertical: Layout.isMobile(context) ? 28 : 34,
-                      ),
-                      child: Align(
-                        alignment: Alignment.center,
-                        child: Text(
-                          widget.paragraph,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.right,
-                          style: AppText.body(
-                            Layout.isMobile(context) ? 15 : 17,
-                            color: Colors.black,
-                          ).copyWith(height: 1.95),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        builder: (context, card) {
-          final t = reduceMotion
-              ? (_visible ? 1.0 : 0.0)
-              : Curves.easeOutCubic.transform(_motion.value);
-          // Transform the parent card, not its text or image independently.
-          return Opacity(
-            opacity: t,
-            child: Transform.translate(
-              offset: Offset(reduceMotion ? 0 : 72 * (1 - t), 0),
-              child: Transform.rotate(
-                alignment: Alignment.center,
-                angle: 7.0 * math.pi / 180,
-                child: card,
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _AboutImage extends StatelessWidget {
-  const _AboutImage();
-
+class _ExperienceCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Reveal(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: AspectRatio(
-            aspectRatio: 1.24,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                LazyPhoto(asset: Assets.work(15)),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    height: 78,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.38),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  start: 16,
-                  bottom: 14,
-                  child: Text(
-                    'حرفة • دقة • ثقة',
-                    style: AppText.label(color: Colors.white),
-                  ),
-                ),
-              ],
+        delay: const Duration(milliseconds: 220),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedCount(
+              value: 46,
+              style: AppText.display(58, color: context.palette.brass),
             ),
-          ),
+            const SizedBox(width: 12),
+            Text(
+              'عاماً من الخبرة\nفي صناعة الرخام',
+              style: AppText.body(
+                14,
+                color: context.palette.muted,
+                weight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
       );
 }
