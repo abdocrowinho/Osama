@@ -3,6 +3,7 @@ import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
+import 'package:osama_marble/features/intro/finishing_scene.dart';
 
 class ContentScene extends StatelessWidget {
   const ContentScene({
@@ -44,7 +45,7 @@ class ContentScene extends StatelessWidget {
         mathPiOver180;
     final textWidth = mobile ? size.width * .86 : (size.width * .44).clamp(0.0, 560.0).toDouble();
 
-    if (isMachine) return _finishingScene(mobile, phase);
+    if (isMachine) return FinishingScene(scene: scene, size: size, progress: progress, reduceMotion: reduceMotion);
 
     return Stack(children: [
       if (mobile)
@@ -55,104 +56,7 @@ class ContentScene extends StatelessWidget {
     ]);
   }
 
-  Widget _finishingScene(bool mobile, IntroPhase phase) {
-    final sweep = clamp01((progress - .25) / .5);
-    final titleSize = mobile ? 32.0 : 48.0;
-    final descriptionSize = mobile ? 14.0 : 17.0;
-    final machineWidth = size.width * (mobile ? .86 : .42);
-    final machineHeight = size.height * (mobile ? .40 : .76);
-    final machineLeft = mobile
-        ? (size.width - machineWidth) / 2
-        : size.width * .28 - machineWidth / 2;
-    final machineTop = mobile ? size.height * .035 : (size.height - machineHeight) / 2;
-    final machineShift = reduceMotion ? 0.0 : (sweep - .5) * machineWidth * .3;
-    final phaseShift = ((1 - phase.enter) + phase.exit) * size.width * 1.1;
-    final rotation = reduceMotion
-        ? 0.0
-        : ((1 - phase.enter) * 8 + phase.exit * 8) * mathPiOver180;
-
-    final machine = Opacity(
-      opacity: phase.opacity,
-      child: Transform.translate(
-        offset: Offset(-phaseShift + machineShift, 0),
-        child: Transform.rotate(
-          angle: rotation,
-          child: Image.asset(
-            scene.image,
-            fit: BoxFit.contain,
-            width: machineWidth,
-            height: machineHeight,
-          ),
-        ),
-      ),
-    );
-
-    if (mobile) {
-      return Stack(
-        children: [
-          Positioned(
-            left: machineLeft,
-            top: machineTop,
-            width: machineWidth,
-            height: machineHeight,
-            child: machine,
-          ),
-          Positioned.fill(
-            top: size.height * .45,
-            child: Align(
-              alignment: Alignment.center,
-              child: Opacity(
-                opacity: phase.opacity,
-                child: Transform.translate(
-                  offset: Offset(0, (1 - phase.enter) * 30 - phase.exit * 30),
-                  child: SizedBox(
-                    width: size.width * .86,
-                    child: _copyContent(true, titleSize, descriptionSize),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    final copyWidth = (size.width * .44).clamp(0.0, 560.0).toDouble();
-    return Stack(
-      children: [
-        Positioned(
-          left: machineLeft,
-          top: machineTop,
-          width: machineWidth,
-          height: machineHeight,
-          child: machine,
-        ),
-        Positioned.fill(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: EdgeInsets.only(right: size.width * .06),
-              child: Opacity(
-                opacity: phase.opacity,
-                child: Transform.translate(
-                  offset: Offset(
-                    (1 - phase.enter) * 40 - phase.exit * 40,
-                    0,
-                  ),
-                  child: SizedBox(
-                    width: copyWidth,
-                    child: _copyContent(false, titleSize, descriptionSize),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _desktopImage(
+    Widget _desktopImage(
     double height,
     double width,
     double dx,
