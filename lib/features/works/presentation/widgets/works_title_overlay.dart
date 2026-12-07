@@ -5,11 +5,9 @@ import 'package:osama_marble/features/works/presentation/widgets/works_wall_pale
 class WorksTitleOverlay extends StatelessWidget {
   const WorksTitleOverlay({
     super.key,
-    required this.progress,
     required this.size,
   });
 
-  final double progress;
   final Size size;
 
   @override
