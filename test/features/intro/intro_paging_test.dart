@@ -61,6 +61,22 @@ void main() {
       cubit.close();
     });
 
+    test('next then previous returns to the prior slide with a fresh transition', () {
+      final cubit = IntroCubit();
+      cubit.onIntent(const IntroNext());
+      cubit.onIntent(const IntroAnimationFinished());
+      expect(cubit.state.index, 1);
+
+      cubit.onIntent(const IntroPrevious());
+      expect(cubit.state.phase, IntroPhase.animating);
+      expect(cubit.state.from, 1);
+      expect(cubit.state.target, 0);
+      cubit.onIntent(const IntroAnimationFinished());
+      expect(cubit.state.index, 0);
+      expect(cubit.state.phase, IntroPhase.idle);
+      cubit.close();
+    });
+
     test('keeps index within 0..7 and releases after the last slide', () {
       final cubit = IntroCubit();
       cubit.onIntent(const IntroPrevious());
