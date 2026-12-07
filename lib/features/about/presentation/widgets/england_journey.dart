@@ -151,7 +151,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
           painter: EnglandRoutePainter(
             start: start,
             end: _destination ?? Offset(size.width * (mobile ? .5 : .25), mobile ? size.height : 150),
-            progress: _reduceMotion ? 1 : (_controller.value / .7).clamp(0.0, 1.0),
+            progress: _reduceMotion ? 1 : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
             mobile: mobile,
             accent: context.palette.brass,
           ),
@@ -181,7 +181,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
         final t = _reduceMotion
             ? 1.0
             : Curves.easeOutCubic.transform(
-                ((_controller.value - .62) / .38).clamp(0.0, 1.0),
+                ((_controller.value - .62) / .38).clamp(0.0, 1.0).toDouble(),
               );
         return Opacity(
           opacity: t,
