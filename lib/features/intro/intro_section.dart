@@ -172,7 +172,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   }
 
   void _step(bool forward) {
-    _configureDurations(Layout.reduceMotion(context), true);
+    _configureDurations(Layout.reduceMotion(context));
     if (isReleased) {
       if (!forward) reenterLast();
       return;
@@ -181,6 +181,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     if (forward && _cubit.state.index == 7) {
       _cubit.onIntent(const IntroNext());
       _releaseAnimation = true;
+      _syncBackgroundTicker(true);
       _release.forward(from: 0);
       return;
     }
