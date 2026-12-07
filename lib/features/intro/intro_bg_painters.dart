@@ -57,6 +57,7 @@ class IntroBackgroundPainter extends CustomPainter {
       text: TextSpan(text: (index + 1).toString().padLeft(2, '0'),
         style: TextStyle(fontFamily: 'Plex', fontWeight: FontWeight.w600,
           fontSize: math.max(size.width, size.height) * .72,
+          height: 1,
           foreground: Paint()..style = PaintingStyle.stroke..strokeWidth = 1
             ..color = introHsl(.09, hue, .30, .75))),
       textDirection: TextDirection.ltr,
@@ -186,5 +187,6 @@ class IntroBackgroundPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant IntroBackgroundPainter oldDelegate) =>
       oldDelegate.index != index || oldDelegate.bgOffset != bgOffset ||
+      oldDelegate.ticker != ticker || oldDelegate.mouse != mouse ||
       oldDelegate.reduceMotion != reduceMotion || oldDelegate.viewportSize != viewportSize;
 }
