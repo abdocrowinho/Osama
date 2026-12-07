@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class IntroStaggeredCopy extends StatefulWidget {
@@ -47,10 +48,8 @@ class _IntroStaggeredCopyState extends State<IntroStaggeredCopy> with SingleTick
             child: widget.children[i],
             builder: (context, child) {
               final start = delays[i] / 900;
-              final t = CurvedAnimation(
-                parent: _controller,
-                curve: Interval(start, 1, curve: Curves.easeOutCubic),
-              ).value;
+              final raw = ((_controller.value - start) / (1 - start)).clamp(0.0, 1.0).toDouble();
+              final t = 1 - math.pow(1 - raw, 3).toDouble();
               return Opacity(
                 opacity: t,
                 child: Transform.translate(
