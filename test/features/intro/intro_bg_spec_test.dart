@@ -24,7 +24,6 @@ void main() {
 
     test('top and under background offsets follow transition progress', () {
       const size = Size(1000, 800);
-      const direction = Offset(1, 0);
       final start = introPose(incoming: 1, progress: 0, size: size, forward: true);
       final middle = introPose(incoming: 1, progress: .5, size: size, forward: true);
       final end = introPose(incoming: 1, progress: 1, size: size, forward: true);
@@ -35,7 +34,6 @@ void main() {
       expect(start.bgOffsetUnder, Offset.zero);
       expect(middle.bgOffsetUnder, const Offset(50, 0));
       expect(end.bgOffsetUnder, const Offset(100, 0));
-      expect(direction.dx, 1);
     });
 
     test('large slide number alternates right and left', () {
