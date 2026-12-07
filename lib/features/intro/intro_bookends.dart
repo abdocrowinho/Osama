@@ -142,13 +142,14 @@ class IntroBookends {
     required double progress,
     required bool reduceMotion,
   }) {
-    final enter = reduceMotion ? 1.0 : easeInOutCubic(clamp01(progress / .8));
+    final enter = reduceMotion ? 1.0 : easeInOutCubic(clamp01(progress));
+    final textEnter = reduceMotion ? 1.0 : easeInOutCubic(clamp01((progress - .43) / .57));
     return Stack(children: [
       for (var i = 0; i < _closingImages.length; i++)
         _closingMarble(i, size, enter, reduceMotion),
       Center(
         child: Opacity(
-          opacity: enter,
+          opacity: textEnter,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
