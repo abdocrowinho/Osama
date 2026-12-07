@@ -12,7 +12,7 @@ const introSlideColors = <Color>[
 
 double ease(double t) {
   final v = t.clamp(0.0, 1.0).toDouble();
-  return v < .5 ? 4 * v * v * v : 1 - math.pow(-2 * v + 2, 3) / 2;
+  return v < .5 ? 4 * v * v * v : (1 - math.pow(-2 * v + 2, 3) / 2).toDouble();
 }
 
 class IntroPose {
