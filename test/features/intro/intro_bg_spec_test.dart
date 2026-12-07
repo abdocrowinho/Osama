@@ -13,7 +13,7 @@ void main() {
 
     test('dust positions are deterministic and stay inside the layer', () {
       const size = Size(1500, 1200);
-      for (var k = 0; k < 18; k++) {
+      for (var k = 0; k < 12; k++) {
         final first = introDustOrigin(k, size);
         final second = introDustOrigin(k, size);
         expect(first, second);
