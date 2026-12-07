@@ -129,7 +129,7 @@ class _SitePageState extends State<SitePage> {
             child: Stack(children: [
               _buildScroll(),
               Positioned.fill(child: IntroSection(key: _introKey, onReleased: _onIntroReleased)),
-              const Positioned(top: 0, left: 0, right: 0, child: _TopLayer()),
+              Positioned(top: 0, left: 0, right: 0, child: _TopLayer(introVisible: !_introReleased)),
               const Positioned.fill(child: Lightbox()),
             ]),
           ),
@@ -161,7 +161,8 @@ class _SitePageState extends State<SitePage> {
 }
 
 class _TopLayer extends StatelessWidget {
-  const _TopLayer();
+  const _TopLayer({required this.introVisible});
+  final bool introVisible;
 
   @override
   Widget build(BuildContext context) =>
@@ -174,7 +175,7 @@ class _TopLayer extends StatelessWidget {
           height: state.isMenuOpen ? height : 76,
           child: Stack(children: [
             if (state.isMenuOpen) const Positioned.fill(child: MobileMenu()),
-            const NavBar(),
+            NavBar(onIntro: introVisible),
           ]),
         ));
       });
