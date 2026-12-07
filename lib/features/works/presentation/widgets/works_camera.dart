@@ -49,7 +49,7 @@ WorksCameraTransform mobileWorksCamera({
     );
   }
   final t = clamp01(progress / .96) * (centers.length - 1);
-  final index = t.floor().clamp(0, centers.length - 2);
+  final index = t.floor().clamp(0, centers.length - 2).toInt();
   final fraction = ease(t - index);
   final x = lerp(centers[index].x, centers[index + 1].x, fraction);
   final y = lerp(centers[index].y, centers[index + 1].y, fraction);
