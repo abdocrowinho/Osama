@@ -105,10 +105,12 @@ class EnglandFlagPainter extends CustomPainter {
   void _paintFlagStrip(Canvas canvas, Rect rect, double stripWidth) {
     canvas.drawRect(rect, Paint()..color = Colors.white);
     final center = rect.left + stripWidth / 2;
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset(center, rect.center.dy), width: 3.6, height: rect.height),
-      Paint()..color = _red,
-    );
+    if (rect.left <= 30 && rect.right >= 30) {
+      canvas.drawRect(
+        Rect.fromLTWH(28.2, rect.top, 3.6, rect.height),
+        Paint()..color = _red,
+      );
+    }
     canvas.drawRect(
       Rect.fromCenter(center: rect.center, width: rect.width, height: 4.2),
       Paint()..color = _red,
@@ -116,6 +118,10 @@ class EnglandFlagPainter extends CustomPainter {
     canvas.drawRect(
       Rect.fromLTWH(rect.left, rect.top, 1, rect.height),
       Paint()..color = Colors.black.withValues(alpha: .09),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(rect.left, rect.top, rect.width, 1.2),
+      Paint()..color = Colors.black.withValues(alpha: .07),
     );
   }
 
