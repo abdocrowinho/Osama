@@ -11,20 +11,19 @@ import 'package:osama_marble/features/shell/presentation/state/shell_state.dart'
 import 'package:osama_marble/features/shell/presentation/widgets/theme_toggle.dart';
 
 class NavBar extends StatelessWidget {
-  const NavBar({super.key});
+  const NavBar({super.key, this.onIntro = false});
+  final bool onIntro;
 
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<ShellCubit, ShellState>(
         builder: (context, state) {
-          final color = context.palette.textPrimary;
+          final color = onIntro ? const Color(0xFFF3ECE1) : context.palette.textPrimary;
           return Container(
             height: 72,
-            decoration: BoxDecoration(
+            decoration: onIntro ? null : BoxDecoration(
               color: context.palette.surface,
-              border: Border(
-                bottom: BorderSide(color: context.palette.hairline),
-              ),
+              border: Border(bottom: BorderSide(color: context.palette.hairline)),
             ),
             child: Stack(
               children: [
