@@ -11,6 +11,7 @@ class WorkPolaroid extends StatefulWidget {
     required this.rotation,
     required this.pinColor,
     required this.interactive,
+    required this.hoverEnabled,
     required this.showPin,
     required this.onTap,
   });
@@ -20,6 +21,7 @@ class WorkPolaroid extends StatefulWidget {
   final double rotation;
   final Color pinColor;
   final bool interactive;
+  final bool hoverEnabled;
   final bool showPin;
   final VoidCallback onTap;
 
@@ -33,7 +35,7 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
   @override
   void didUpdateWidget(covariant WorkPolaroid oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!widget.interactive) _hovered.value = false;
+    if (!widget.interactive || !widget.hoverEnabled) _hovered.value = false;
   }
 
   @override
@@ -43,7 +45,7 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
   }
 
   void _setHovered(bool value) {
-    if (widget.interactive && _hovered.value != value) {
+    if (widget.interactive && widget.hoverEnabled && _hovered.value != value) {
       _hovered.value = value;
     }
   }
@@ -51,14 +53,12 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
         valueListenable: _hovered,
-        builder: (context, hovered, _) {
-          return Transform.rotate(
-            angle: (hovered ? 0 : widget.rotation) * 0.017453292519943295,
-            child: widget.showPin
-                ? _Pin(color: widget.pinColor, child: _card(hovered))
-                : _card(hovered),
-          );
-        },
+        builder: (context, hovered, _) => Transform.rotate(
+          angle: (hovered ? 0 : widget.rotation) * 0.017453292519943295,
+          child: widget.showPin
+              ? _Pin(color: widget.pinColor, child: _card(hovered))
+              : _card(hovered),
+        ),
       );
 
   Widget _card(bool hovered) => AnimatedScale(
