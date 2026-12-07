@@ -154,9 +154,9 @@ class IntroBackgroundPainter extends CustomPainter {
     final dy = -size.height * .04 * wave;
     final angle = (-2 + 4 * wave) * math.pi / 180;
     final right = introNumberOnRight(index);
-    final x = right ? size.width * .78 - _number.width : size.width * .22;
+    final x = right ? size.width * .92 - _number.width : size.width * .08;
     canvas.save();
-    canvas.translate(x + _number.width / 2, size.height * .86 + dy);
+    canvas.translate(x + _number.width / 2, size.height * 1.04 + dy);
     canvas.rotate(angle);
     _number.paint(canvas, Offset(-_number.width / 2, -_number.height));
     canvas.restore();
