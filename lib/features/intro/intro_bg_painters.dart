@@ -96,8 +96,8 @@ class IntroBackgroundPainter extends CustomPainter {
 
   void _paintGlows(Canvas canvas, Size size, double seconds, bool mobile) {
     final diameter = math.max(size.width, size.height) * (mobile ? .31 : .62);
-    final a = reduceMotion ? 0.0 : _wave(seconds, 19);
-    final b = reduceMotion ? 0.0 : _wave(seconds, 25, reverse: true);
+    final a = reduceMotion ? .5 : _wave(seconds, 19);
+    final b = reduceMotion ? .5 : _wave(seconds, 25, reverse: true);
     _drawGlow(canvas, _largeGlow, Offset(size.width * (.08 - .06 + .14 * a),
       size.height * (.04 - .04 + .10 * a)), diameter * (.92 + .20 * a));
     _drawGlow(canvas, _secondGlow, Offset(size.width * (.98 - .06 + .14 * b),
@@ -141,7 +141,7 @@ class IntroBackgroundPainter extends CustomPainter {
   }
 
   void _paintNumber(Canvas canvas, Size size, double seconds) {
-    final wave = reduceMotion ? 0.0 : _wave(seconds, 22);
+    final wave = reduceMotion ? .5 : _wave(seconds, 22);
     final dy = -size.height * .04 * wave;
     final angle = (-2 + 4 * wave) * math.pi / 180;
     final right = introNumberOnRight(index);
