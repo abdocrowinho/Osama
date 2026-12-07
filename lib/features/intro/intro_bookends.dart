@@ -25,9 +25,10 @@ class IntroBookends {
     required bool reduceMotion,
   }) {
     final x = easeInOutCubic(clamp01(progress / .9));
+    final spread = easeInOutCubic(clamp01(exit));
     return Stack(children: [
       for (var i = 0; i < _openingImages.length; i++)
-        _openingMarble(i, size, x, reduceMotion),
+        _openingMarble(i, size, spread, reduceMotion),
       _openingTitle(size, exit, reduceMotion),
     ]);
   }
