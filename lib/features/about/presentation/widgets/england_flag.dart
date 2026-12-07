@@ -94,12 +94,19 @@ class EnglandFlagPainter extends CustomPainter {
   void _paintCloth(Canvas canvas, Size size) {
     const strips = 24;
     final stripWidth = size.width / strips;
+    final bounds = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 1, size.width, 34),
+      const Radius.circular(3),
+    );
+    canvas.save();
+    canvas.clipRRect(bounds);
     for (var i = 0; i < strips; i++) {
       final x = i.toDouble() * stripWidth;
       final wave = math.sin(phase + i.toDouble() * .35) * (i.toDouble() * 1.2);
       final rect = Rect.fromLTWH(x, 1 + wave, stripWidth + .6, 34);
       _paintFlagStrip(canvas, rect);
     }
+    canvas.restore();
   }
 
   void _paintFlagStrip(Canvas canvas, Rect rect) {
