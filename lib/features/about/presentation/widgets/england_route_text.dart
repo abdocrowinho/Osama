@@ -17,10 +17,25 @@ class EnglandRouteText {
   static const Color _outline = Color(0xFF1C2420);
   static const Color _red = Color(0xFFE5253A);
 
+  /// Mobile lays the route out top-to-bottom, so instead of a curved sentence
+  /// the caption becomes a stacked column, one word per line, that reveals
+  /// word by word as the plane flies past.
+  static const List<List<_Segment>> _mobileLines = [
+    [_Segment('من', accent: true)],
+    [_Segment('السيدة', accent: true)],
+    [_Segment('عائشة', accent: true)],
+    [_Segment('ل'), _Segment('مانشستر', accent: true)],
+  ];
+  static const double _stackClearance = 34; // keeps the column off the flag
+  static const double _stackGap = 2;
+  static const double _stackStart = .35; // route progress when word 0 appears
+  static const double _stackStep = .13; // delay between words
+  static const double _stackSpan = .18; // fade/slide duration of each word
+
   final List<int> redIndices;
 
   _RouteTextLayout? _desktop;
-  _RouteTextLayout? _mobile;
+  _StackedLayout? _stacked;
 
   void paint(
     Canvas canvas,
@@ -30,9 +45,15 @@ class EnglandRouteText {
     required Color accent,
   }) {
     final value = progress.clamp(0.0, 1.0).toDouble();
-    if (value < .45 || metric.length <= 0) return;
+    if (metric.length <= 0) return;
 
-    final layout = _layout(mobile: mobile, accent: accent);
+    if (mobile) {
+      _paintStacked(canvas, metric, _stackedLayout(accent), value);
+      return;
+    }
+    if (value < .45) return;
+
+    final layout = _layout(accent: accent);
     final opacity = ((value - .45) / (.8 - .45)).clamp(0.0, 1.0).toDouble();
 
     canvas.saveLayer(
@@ -40,56 +61,75 @@ class EnglandRouteText {
       Paint()..color = Colors.white.withValues(alpha: opacity),
     );
 
-    if (mobile) {
-      _paintStraight(canvas, metric, layout, offset: 12);
-    } else {
-      _paintCurved(canvas, metric, layout, offset: 16);
-    }
+    _paintCurved(canvas, metric, layout, offset: 16);
 
     canvas.restore();
   }
 
-  _RouteTextLayout _layout({
-    required bool mobile,
-    required Color accent,
-  }) {
-    final cached = mobile ? _mobile : _desktop;
+  _RouteTextLayout _layout({required Color accent}) {
+    final cached = _desktop;
     if (cached != null && cached.accent == accent) return cached;
 
-    final result = _RouteTextLayout(
+    return _desktop = _RouteTextLayout(
       text: _sourceText.replaceAll(' ', '\u2004'),
-      fontSize: mobile ? 16 : 22,
+      fontSize: 22,
       accent: accent,
       redIndices: redIndices,
     );
-
-    if (mobile) {
-      _mobile = result;
-    } else {
-      _desktop = result;
-    }
-    return result;
   }
 
-  void _paintStraight(
+  _StackedLayout _stackedLayout(Color accent) {
+    final cached = _stacked;
+    if (cached != null && cached.accent == accent) return cached;
+
+    return _stacked = _StackedLayout(
+      lines: _mobileLines,
+      fontSize: 16,
+      gap: _stackGap,
+      accent: accent,
+    );
+  }
+
+  void _paintStacked(
     Canvas canvas,
     PathMetric metric,
-    _RouteTextLayout layout, {
-    required double offset,
-  }) {
+    _StackedLayout layout,
+    double progress,
+  ) {
     final tangent = metric.getTangentForOffset(metric.length / 2);
     if (tangent == null) return;
 
-    // Keep the mobile caption horizontal; the route is visually near-flat
-    // at this size, so a fixed upward offset is clearer than rotating text.
-    final position = tangent.position + Offset(0, -offset);
+    // The column sits beside the (near-vertical) route, centred on its
+    // midpoint, with each word centred inside the column.
+    final left = tangent.position.dx + _stackClearance;
+    var top = tangent.position.dy - layout.height / 2;
 
-    canvas.save();
-    canvas.translate(position.dx, position.dy);
-    canvas.translate(-layout.fill.width / 2, -layout.baseline);
-    layout.outline.paint(canvas, Offset.zero);
-    layout.fill.paint(canvas, Offset.zero);
-    canvas.restore();
+    for (var i = 0; i < layout.words.length; i++) {
+      final word = layout.words[i];
+      final raw = ((progress - (_stackStart + i * _stackStep)) / _stackSpan)
+          .clamp(0.0, 1.0)
+          .toDouble();
+      final t = Curves.easeOutCubic.transform(raw);
+
+      if (t > 0) {
+        // Slides in from the route side while fading up.
+        final offset = Offset(
+          left + (layout.width - word.width) / 2 - 10 * (1 - t),
+          top + 6 * (1 - t),
+        );
+        final fading = t < 1;
+        if (fading) {
+          canvas.saveLayer(
+            (offset & Size(word.width, word.height)).inflate(6),
+            Paint()..color = Colors.white.withValues(alpha: t),
+          );
+        }
+        word.outline.paint(canvas, offset);
+        word.fill.paint(canvas, offset);
+        if (fading) canvas.restore();
+      }
+      top += word.height + _stackGap;
+    }
   }
 
   void _paintCurved(
@@ -292,4 +332,85 @@ class _TextColorRange {
   final int start;
   final int end;
   final Color color;
+}
+
+class _Segment {
+  const _Segment(this.text, {this.accent = false});
+
+  final String text;
+  final bool accent;
+}
+
+class _StackedWord {
+  const _StackedWord(this.fill, this.outline);
+
+  final TextPainter fill;
+  final TextPainter outline;
+
+  double get width => fill.width;
+  double get height => fill.height;
+}
+
+class _StackedLayout {
+  _StackedLayout({
+    required List<List<_Segment>> lines,
+    required double fontSize,
+    required double gap,
+    required this.accent,
+  }) {
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeJoin = StrokeJoin.round
+      ..color = EnglandRouteText._outline;
+
+    final built = <_StackedWord>[];
+    for (final line in lines) {
+      final fill = TextPainter(
+        text: TextSpan(
+          style: TextStyle(
+            fontFamily: 'Ruqaa',
+            fontSize: fontSize,
+            color: EnglandRouteText._ink,
+          ),
+          children: [
+            for (final segment in line)
+              TextSpan(
+                text: segment.text,
+                style: TextStyle(
+                  color: segment.accent ? accent : EnglandRouteText._ink,
+                ),
+              ),
+          ],
+        ),
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+      )..layout();
+
+      final outline = TextPainter(
+        text: TextSpan(
+          text: line.map((segment) => segment.text).join(),
+          style: TextStyle(
+            fontFamily: 'Ruqaa',
+            fontSize: fontSize,
+            foreground: strokePaint,
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+        maxLines: 1,
+      )..layout();
+
+      built.add(_StackedWord(fill, outline));
+    }
+
+    words = List<_StackedWord>.unmodifiable(built);
+    width = built.fold<double>(0, (max, w) => math.max(max, w.width));
+    height = built.fold<double>(0, (sum, w) => sum + w.height) +
+        gap * (built.length - 1);
+  }
+
+  final Color accent;
+  late final List<_StackedWord> words;
+  late final double width;
+  late final double height;
 }
