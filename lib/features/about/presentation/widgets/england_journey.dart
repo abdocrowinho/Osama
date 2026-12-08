@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -200,8 +202,9 @@ class _EnglandJourneyState extends State<EnglandJourney>
                   curve: const Interval(.8, 1, curve: Curves.easeOutBack),
                 ),
           alignment: Alignment.bottomCenter,
-          child: Transform.translate(
-            offset: const Offset(-34, 16),
+          child: Transform.rotate(
+            angle: -40 * math.pi / 180,
+            alignment: const Alignment(-.82, .72),
             child: const EnglandFlag(),
           ),
         ),
