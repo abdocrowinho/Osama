@@ -156,43 +156,50 @@ class EnglandRouteText {
     double progress,
     double boundsHeight,
   ) {
-    final tangent = metric.getTangentForOffset(metric.length / 2);
-    if (tangent == null) return;
+    final length = metric.length;
+    if (length <= 0) return;
+    final count = layout.rows.length;
 
-    // The route runs vertically on mobile, so the column sits beside the line
-    // instead of on top of it, and it stays inside the box it was given.
-    final left = tangent.position.dx + _stackClearance;
-    var top = tangent.position.dy - layout.height / 2;
-    final maxTop = boundsHeight - layout.height - 10;
-    if (maxTop > 10) top = top.clamp(10.0, maxTop).toDouble();
-
-    for (var i = 0; i < layout.rows.length; i++) {
+    for (var i = 0; i < count; i++) {
       final row = layout.rows[i];
       final raw = ((progress - (_stackStart + i * _stackStep)) / _stackSpan)
           .clamp(0.0, 1.0)
           .toDouble();
+      if (raw <= 0) continue;
       final t = Curves.easeOutCubic.transform(raw);
 
-      if (t > 0) {
-        final x = left + (layout.width - row.width) / 2 - 16 * (1 - t);
-        final y = top + 14 * (1 - t);
-        final fading = t < 1;
-        if (fading) {
-          canvas.saveLayer(
-            (Offset(x, y) & Size(row.width, row.height)).inflate(8),
-            Paint()..color = Colors.white.withValues(alpha: t),
-          );
-        }
-        final baselineY = y + row.baseline;
-        for (final glyph in row.layout.glyphs) {
-          final px = x + glyph.center - glyph.width / 2;
-          final py = baselineY - glyph.baseline;
-          glyph.outline.paint(canvas, Offset(px, py));
-          glyph.fill.paint(canvas, Offset(px, py));
-        }
-        if (fading) canvas.restore();
+      // Each word rides its own point on the route, offset along the normal so
+      // the column bends with the curve instead of standing straight beside it.
+      final fraction = count == 1 ? .4 : .05 + .73 * i / (count - 1);
+      final tangent = metric.getTangentForOffset(length * fraction);
+      if (tangent == null) continue;
+
+      final angle = math.atan2(tangent.vector.dy, tangent.vector.dx);
+      final normal = Offset(math.sin(angle), -math.cos(angle));
+      final anchor = tangent.position + normal * _stackClearance;
+
+      canvas.save();
+      canvas.translate(anchor.dx - 16 * (1 - t), anchor.dy + 14 * (1 - t));
+      canvas.rotate(angle - math.pi / 2);
+      final fading = t < 1;
+      if (fading) {
+        canvas.saveLayer(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: row.width + 28,
+            height: row.height + 36,
+          ),
+          Paint()..color = Colors.white.withValues(alpha: t),
+        );
       }
-      top += row.height + layout.gap;
+      for (final glyph in row.layout.glyphs) {
+        final px = glyph.center - row.width / 2;
+        final py = row.height / 2 - glyph.baseline;
+        glyph.outline.paint(canvas, Offset(px, py));
+        glyph.fill.paint(canvas, Offset(px, py));
+      }
+      if (fading) canvas.restore();
+      canvas.restore();
     }
   }
 }

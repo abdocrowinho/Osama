@@ -32,15 +32,15 @@ class EnglandRoutePainter extends CustomPainter {
     final dx = end.dx - start.dx;
     final dy = end.dy - start.dy;
     if (mobile) {
-      // Mobile route runs top to bottom, so the curve bows out to the left of
-      // the caption column instead of rising like the desktop arc.
+      // Mobile route runs top to bottom, so the curve bows out to the right,
+      // the side the caption words ride on.
       const bow = 30.0;
       return Path()
         ..moveTo(start.dx, start.dy)
         ..cubicTo(
-          start.dx - bow,
+          start.dx + bow,
           start.dy + dy * .34,
-          end.dx - bow,
+          end.dx + bow,
           end.dy - dy * .34,
           end.dx,
           end.dy,
