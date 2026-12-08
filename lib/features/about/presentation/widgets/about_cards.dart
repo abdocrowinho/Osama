@@ -6,8 +6,8 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'marble_text_card.dart';
 
 class GalalaAboutCard extends StatefulWidget {
-  const GalalaAboutCard({super.key, required this.paragraph});
-  final String paragraph;
+  const GalalaAboutCard({super.key, required this.content});
+  final MarbleTextContent content;
 
   @override
   State<GalalaAboutCard> createState() => _GalalaAboutCardState();
@@ -79,19 +79,19 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
       child: AnimatedBuilder(
         animation: Listenable.merge([_entrance, _breath]),
         child: MarbleTextCard(
-          asset: 'assets/images/webp/glala.webp',
-          paragraph: widget.paragraph,
+          kind: MarbleCardKind.about,
+          content: widget.content,
         ),
         builder: (context, child) {
           final t = reduce ? 1.0 : Curves.easeOutCubic.transform(_entrance.value);
-          final scale = reduce ? 1.0 : 1 + .022 * _breath.value;
+          final scale = reduce ? 1.0 : 1 + .01 * _breath.value;
           return RepaintBoundary(
             child: Opacity(
               opacity: t,
               child: Transform.translate(
                 offset: Offset(reduce ? 0 : 72 * (1 - t), 0),
                 child: Transform.rotate(
-                  angle: 7 * math.pi / 180,
+                  angle: 5 * math.pi / 180,
                   child: Transform.scale(scale: scale, child: child),
                 ),
               ),
@@ -106,12 +106,12 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
 class CalacattaAboutCard extends StatefulWidget {
   const CalacattaAboutCard({
     super.key,
-    required this.paragraph,
+    required this.content,
     this.anchorKey,
     this.flag,
   });
 
-  final String paragraph;
+  final MarbleTextContent content;
   final GlobalKey? anchorKey;
   final Widget? flag;
 
@@ -160,16 +160,16 @@ class _CalacattaAboutCardState extends State<CalacattaAboutCard>
     return AnimatedBuilder(
       animation: _breath,
       child: MarbleTextCard(
-        asset: 'assets/images/webp/calacatta.webp',
-        paragraph: widget.paragraph,
+        kind: MarbleCardKind.england,
+        content: widget.content,
         anchorKey: widget.anchorKey,
         overlay: widget.flag,
       ),
       builder: (context, child) => RepaintBoundary(
         child: Transform.rotate(
-          angle: -7 * math.pi / 180,
+          angle: -5 * math.pi / 180,
           child: Transform.scale(
-            scale: reduce ? 1 : 1 + .022 * _breath.value,
+            scale: reduce ? 1 : 1 + .01 * _breath.value,
             child: child,
           ),
         ),

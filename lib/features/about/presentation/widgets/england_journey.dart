@@ -6,16 +6,17 @@ import 'about_cards.dart';
 import 'england_flag.dart';
 import 'england_route_painter.dart';
 import 'experience_count.dart';
+import 'marble_text_card.dart';
 
 class EnglandJourney extends StatefulWidget {
   const EnglandJourney({
     super.key,
-    required this.galalaParagraph,
-    required this.paragraph,
+    required this.galalaContent,
+    required this.content,
   });
 
-  final String galalaParagraph;
-  final String paragraph;
+  final MarbleTextContent galalaContent;
+  final MarbleTextContent content;
 
   @override
   State<EnglandJourney> createState() => _EnglandJourneyState();
@@ -90,7 +91,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
 
   Widget _buildMobile() => Column(
         children: [
-          GalalaAboutCard(paragraph: widget.galalaParagraph),
+          GalalaAboutCard(content: widget.galalaContent),
           const SizedBox(height: 14),
           const ExperienceCount(),
           const SizedBox(height: 2),
@@ -129,7 +130,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
                   top: 0,
                   right: 0,
                   width: 340,
-                  child: GalalaAboutCard(paragraph: widget.galalaParagraph),
+                  child: GalalaAboutCard(content: widget.galalaContent),
                 ),
                 const Positioned(
                   top: 480,
@@ -158,8 +159,11 @@ class _EnglandJourneyState extends State<EnglandJourney>
           size: size,
           painter: EnglandRoutePainter(
             start: start,
-            end: _destination ?? Offset(size.width * (mobile ? .5 : .25), mobile ? size.height : 150),
-            progress: _reduceMotion ? 1 : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
+            end: _destination ??
+                Offset(size.width * (mobile ? .5 : .25), mobile ? size.height : 150),
+            progress: _reduceMotion
+                ? 1
+                : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
             mobile: mobile,
             accent: context.palette.brass,
           ),
@@ -172,7 +176,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
     return AnimatedBuilder(
       animation: _controller,
       child: CalacattaAboutCard(
-        paragraph: widget.paragraph,
+        content: widget.content,
         anchorKey: _destinationKey,
         flag: ScaleTransition(
           scale: _reduceMotion
@@ -206,4 +210,3 @@ class _EnglandJourneyState extends State<EnglandJourney>
     );
   }
 }
-
