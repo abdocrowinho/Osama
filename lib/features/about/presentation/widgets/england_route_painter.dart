@@ -30,14 +30,13 @@ class EnglandRoutePainter extends CustomPainter {
   final Color captionInk;
   final Color captionOutline;
 
-  Path _path({bool second = false}) {
+  Path _path() {
     final dx = end.dx - start.dx;
     final dy = end.dy - start.dy;
     if (mobile) {
       // Mobile route runs top to bottom, so the curve bows out to the right,
-      // the side the caption words ride on. The second route mirrors it to the
-      // left, so the year runs alongside on the left, stop to stop.
-      final bow = second ? -30.0 : 30.0;
+      // the side the caption words ride on.
+      const bow = 30.0;
       return Path()
         ..moveTo(start.dx, start.dy)
         ..cubicTo(
@@ -49,33 +48,14 @@ class EnglandRoutePainter extends CustomPainter {
           end.dy,
         );
     }
-
     const lift = 76.0;
-    final c1 = Offset(start.dx + dx * .28, start.dy - lift);
-    final c2 = Offset(end.dx - dx * .28, end.dy - lift);
-    if (!second) {
-      return Path()
-        ..moveTo(start.dx, start.dy)
-        ..cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, end.dx, end.dy);
-    }
-
-    // The second route is the first one's left half, nudged out into the gap
-    // between the cards so it runs alongside on its left, from the mid stop
-    // down to the card.
-    final a = (start + c1) / 2;
-    final b = (c1 + c2) / 2;
-    final c = (c2 + end) / 2;
-    final d = (a + b) / 2;
-    final e = (b + c) / 2;
-    final mid = (d + e) / 2;
-    const nudge = Offset(24, 84);
     return Path()
-      ..moveTo(mid.dx, mid.dy)
+      ..moveTo(start.dx, start.dy)
       ..cubicTo(
-        e.dx + nudge.dx,
-        e.dy + nudge.dy,
-        c.dx + nudge.dx,
-        c.dy + nudge.dy,
+        start.dx + dx * .28,
+        start.dy - lift,
+        end.dx - dx * .28,
+        end.dy - lift,
         end.dx,
         end.dy,
       );
@@ -98,12 +78,11 @@ class EnglandRoutePainter extends CustomPainter {
     );
     _paintPlane(canvas, metric);
 
-    final second = _path(second: true).computeMetrics().first;
-    _paintTrack(canvas, second);
-    _paintStops(canvas, second);
+    // The year rides the same route as the caption, on the far side of the
+    // line, centred on the curve's midpoint.
     routeYear.paint(
       canvas,
-      second,
+      metric,
       progress: progress,
       mobile: mobile,
       color: captionAccent,

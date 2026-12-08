@@ -299,9 +299,19 @@ class EnglandRouteYear {
       );
     }
     if (mobile) {
-      _paintRowAt(canvas, metric, layout, fraction: .46, clearance: -28);
+      // Mobile route runs vertically: the year mirrors the words, riding the
+      // curve's midpoint on the far side of the line.
+      _paintRowAt(canvas, metric, layout, fraction: .5, clearance: -40);
     } else {
-      _paintAlongPath(canvas, metric, layout, offset: 12, centerFraction: .82);
+      // Desktop: the characters follow the route's curve below the line,
+      // centred on its midpoint, the mirror of the caption above it.
+      _paintAlongPath(
+        canvas,
+        metric,
+        layout,
+        offset: -24,
+        centerFraction: .5,
+      );
     }
     if (fading) canvas.restore();
   }
