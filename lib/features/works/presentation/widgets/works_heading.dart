@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 
 class WorksHeading extends StatelessWidget {
@@ -9,7 +10,7 @@ class WorksHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = (width * .054).clamp(34.0, 78.0).toDouble();
+    final size = Layout.isMobile(context) ? 31.0 : 44.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -23,7 +24,7 @@ class WorksHeading extends StatelessWidget {
             Text('أعمالنا', style: AppText.label(color: context.palette.muted)),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: AlignmentDirectional.centerStart,
@@ -31,7 +32,8 @@ class WorksHeading extends StatelessWidget {
             'حجرٌ يترك أثره في المكان',
             textAlign: TextAlign.right,
             maxLines: 1,
-            style: AppText.display(size, color: context.palette.textPrimary),
+            style: AppText.display(size, color: context.palette.textPrimary)
+                .copyWith(height: 1.55),
           ),
         ),
       ],

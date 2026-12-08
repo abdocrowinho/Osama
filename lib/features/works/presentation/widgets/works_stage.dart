@@ -163,7 +163,7 @@ class _WorksStageState extends State<WorksStage> {
     Widget world,
   ) =>
       ColoredBox(
-        color: context.palette.background,
+        color: context.palette.surface,
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: Layout.horizontalPadding(context),
@@ -191,7 +191,7 @@ class _WorksStageState extends State<WorksStage> {
   ) {
     final trackHeight = _trackHeight(viewport.height, mobile);
     return ColoredBox(
-      color: context.palette.background,
+      color: context.palette.surface,
       child: SizedBox(
         key: _trackKey,
         height: trackHeight,

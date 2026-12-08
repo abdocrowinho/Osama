@@ -29,7 +29,7 @@ class WorksStageFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ClipRect(
         child: ColoredBox(
-          color: context.palette.background,
+          color: context.palette.surface,
           child: Stack(
             children: [
               Positioned(
