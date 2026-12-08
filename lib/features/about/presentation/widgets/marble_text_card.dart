@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
@@ -74,9 +75,9 @@ class MarbleTextStyle {
       asset: isAbout
           ? 'assets/images/webp/glala.webp'
           : 'assets/images/webp/calacatta.webp',
-      panel: isAbout
-          ? const Color.fromRGBO(255, 252, 245, .66)
-          : const Color.fromRGBO(255, 255, 255, .66),
+      // Keep the same warm translucent glass treatment on both light cards.
+      // The lower opacity lets the Calacatta pattern remain visible.
+      panel: const Color.fromRGBO(255, 250, 241, .48),
       leadInk: const Color(0xFF1D2622),
       bodyInk: const Color(0xFF2A342F),
       accent: const Color(0xFF7A5C2C),
@@ -110,7 +111,7 @@ class MarbleTextCard extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: mobile ? 270 : 340),
         child: SizedBox(
-          height: mobile ? 390 : 460,
+          height: mobile ? 440 : 480,
           width: double.infinity,
           child: Stack(
             clipBehavior: Clip.none,
@@ -165,40 +166,49 @@ class MarbleTextCard extends StatelessWidget {
               padding: const EdgeInsets.all(22),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: mobile ? 16 : 20,
-                    ),
-                    decoration: BoxDecoration(
-                      color: style.panel,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: const [
-                        BoxShadow(
-                          offset: Offset(0, 4),
-                          blurRadius: 18,
-                          color: Color(0x26000000),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: FittedBox(
-                        fit: mobile ? BoxFit.scaleDown : BoxFit.contain,
-                        child: SizedBox(
-                          width: mobile ? 190 : 260,
-                          child: _textContent(style, mobile),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: _glassPanel(style, mobile),
               ),
             ),
           ],
         ),
       );
+
+  Widget _glassPanel(MarbleTextStyle style, bool mobile) {
+    final panel = Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: mobile ? 12 : 18,
+        vertical: mobile ? 16 : 20,
+      ),
+      decoration: BoxDecoration(
+        color: style.panel,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            offset: Offset(0, 4),
+            blurRadius: 18,
+            color: Color(0x26000000),
+          ),
+        ],
+      ),
+      child: Center(
+        // Both cards use the same fixed type scale. Their content wraps
+        // naturally instead of allowing FittedBox to shrink one card.
+        child: SizedBox(
+          width: mobile ? 202 : 260,
+          child: _textContent(style, mobile),
+        ),
+      ),
+    );
+
+    // BackdropFilter is expensive/unsupported in some Flutter Web render
+    // paths. Keep the translucent glass color on web without applying blur.
+    if (kIsWeb) return panel;
+
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 7, sigmaY: 7),
+      child: panel,
+    );
+  }
 
   Widget _textContent(MarbleTextStyle style, bool mobile) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -208,7 +218,7 @@ class MarbleTextCard extends StatelessWidget {
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
             style: AppText.hand(mobile ? 16 : 18, color: style.leadInk).copyWith(
-              height: 1.9,
+              height: 2.2,
               shadows: style.shadows,
             ),
           ),
@@ -233,8 +243,18 @@ class MarbleTextCard extends StatelessWidget {
       color: style.bodyInk,
       weight: FontWeight.w500,
     ).copyWith(height: 1.95, shadows: style.shadows);
+
     final keyword = content.highlight;
-    final start = keyword == null ? -1 : content.body.indexOf(keyword);
+    if (keyword == null) {
+      return Text(
+        content.body,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.right,
+        style: bodyStyle,
+      );
+    }
+
+    final start = content.body.indexOf(keyword);
     if (start < 0) {
       return Text(
         content.body,
@@ -243,6 +263,7 @@ class MarbleTextCard extends StatelessWidget {
         style: bodyStyle,
       );
     }
+
     final end = start + keyword.length;
     return Text.rich(
       TextSpan(
