@@ -13,6 +13,9 @@ class EnglandRoutePainter extends CustomPainter {
     required this.mobile,
     required this.accent,
     required this.routeText,
+    required this.captionAccent,
+    required this.captionInk,
+    required this.captionOutline,
   });
 
   final Offset start;
@@ -21,6 +24,9 @@ class EnglandRoutePainter extends CustomPainter {
   final bool mobile;
   final Color accent;
   final EnglandRouteText routeText;
+  final Color captionAccent;
+  final Color captionInk;
+  final Color captionOutline;
 
   Path _path() {
     final dx = end.dx - start.dx;
@@ -47,7 +53,9 @@ class EnglandRoutePainter extends CustomPainter {
       metric,
       progress: progress,
       mobile: mobile,
-      accent: accent,
+      accent: captionAccent,
+      ink: captionInk,
+      outline: captionOutline,
     );
     _paintPlane(canvas, metric);
   }
@@ -118,5 +126,8 @@ class EnglandRoutePainter extends CustomPainter {
       old.progress != progress ||
       old.mobile != mobile ||
       old.accent != accent ||
-      old.routeText != routeText;
+      old.routeText != routeText ||
+      old.captionAccent != captionAccent ||
+      old.captionInk != captionInk ||
+      old.captionOutline != captionOutline;
 }

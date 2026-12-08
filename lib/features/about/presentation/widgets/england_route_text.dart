@@ -3,23 +3,29 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
-/// Paints the England route caption while preserving Arabic shaping.
+/// Paints the England route caption.
 ///
-/// TextPainters and glyph selection boxes are cached per size/accent pair;
-/// animation frames only reuse their laid-out paragraphs and cached geometry.
+/// Desktop/web: every letter is drawn on its own along the route curve, the
+/// same look as the approved SVG `textPath` demo. Each letter is shaped with
+/// zero-width joiners so it keeps its correct Arabic form (initial / medial /
+/// final) without relying on selection boxes or clipping.
+///
+/// Mobile: the route runs top-to-bottom, so the caption becomes a column of
+/// words beside the route that reveals word by word as the plane passes.
+///
+/// All TextPainters are built once per colour set and reused on every frame.
 class EnglandRouteText {
   EnglandRouteText({List<int> redIndices = const [1, 2, 3]})
       : redIndices = List<int>.unmodifiable(redIndices);
 
   static const String _sourceText =
       'من السيدة عائشة لمدينة مانشستر في إنجلترا';
-  static const Color _ink = Color(0xFFDFE6E1);
-  static const Color _outline = Color(0xFF1C2420);
   static const Color _red = Color(0xFFE5253A);
 
-  /// Mobile lays the route out top-to-bottom, so instead of a curved sentence
-  /// the caption becomes a stacked column, one word per line, that reveals
-  /// word by word as the plane flies past.
+  // Words (by index in `_sourceText`) painted in the accent colour.
+  static const Set<int> _accentWords = {0, 1, 2, 4};
+  static const int _redWord = 6; // إنجلترا
+
   static const List<List<_Segment>> _mobileLines = [
     [_Segment('من', accent: true)],
     [_Segment('السيدة', accent: true)],
@@ -30,12 +36,13 @@ class EnglandRouteText {
   static const double _stackGap = 2;
   static const double _stackStart = .35; // route progress when word 0 appears
   static const double _stackStep = .13; // delay between words
-  static const double _stackSpan = .18; // fade/slide duration of each word
+  static const double _stackSpan = .18; // fade/slide time of each word
 
   final List<int> redIndices;
 
-  _RouteTextLayout? _desktop;
+  _CurvedLayout? _curved;
   _StackedLayout? _stacked;
+  _Palette? _palette;
 
   void paint(
     Canvas canvas,
@@ -43,52 +50,98 @@ class EnglandRouteText {
     required double progress,
     required bool mobile,
     required Color accent,
+    required Color ink,
+    required Color outline,
   }) {
-    final value = progress.clamp(0.0, 1.0).toDouble();
     if (metric.length <= 0) return;
+    final value = progress.clamp(0.0, 1.0).toDouble();
+
+    final palette = _Palette(accent, ink, outline);
+    if (_palette != palette) {
+      _palette = palette;
+      _curved = null;
+      _stacked = null;
+    }
 
     if (mobile) {
-      _paintStacked(canvas, metric, _stackedLayout(accent), value);
+      _paintStacked(canvas, metric, _stackedLayout(palette), value);
       return;
     }
     if (value < .45) return;
 
-    final layout = _layout(accent: accent);
     final opacity = ((value - .45) / (.8 - .45)).clamp(0.0, 1.0).toDouble();
-
-    canvas.saveLayer(
-      null,
-      Paint()..color = Colors.white.withValues(alpha: opacity),
-    );
-
-    _paintCurved(canvas, metric, layout, offset: 16);
-
-    canvas.restore();
+    final fading = opacity < 1;
+    if (fading) {
+      canvas.saveLayer(
+        null,
+        Paint()..color = Colors.white.withValues(alpha: opacity),
+      );
+    }
+    _paintCurved(canvas, metric, _curvedLayout(palette), offset: 16);
+    if (fading) canvas.restore();
   }
 
-  _RouteTextLayout _layout({required Color accent}) {
-    final cached = _desktop;
-    if (cached != null && cached.accent == accent) return cached;
+  _CurvedLayout _curvedLayout(_Palette palette) => _curved ??= _CurvedLayout(
+        text: _sourceText,
+        fontSize: 22,
+        palette: palette,
+        accentWords: _accentWords,
+        redWord: _redWord,
+        redIndices: redIndices.toSet(),
+      );
 
-    return _desktop = _RouteTextLayout(
-      text: _sourceText.replaceAll(' ', '\u2004'),
-      fontSize: 22,
-      accent: accent,
-      redIndices: redIndices,
-    );
+  _StackedLayout _stackedLayout(_Palette palette) =>
+      _stacked ??= _StackedLayout(
+        lines: _mobileLines,
+        fontSize: 16,
+        gap: _stackGap,
+        palette: palette,
+      );
+
+  // ───────────────────────── desktop / web ─────────────────────────
+
+  void _paintCurved(
+    Canvas canvas,
+    PathMetric metric,
+    _CurvedLayout layout, {
+    required double offset,
+  }) {
+    final length = metric.length;
+    final probe = metric.getTangentForOffset(length / 2);
+    if (probe == null) return;
+
+    // The sentence must read left-to-right on screen. The route runs from the
+    // About card (right) to England (left), so walk it from its left end.
+    final reversed = probe.vector.dx < 0;
+    final start = (length - layout.width) / 2;
+
+    for (final glyph in layout.glyphs) {
+      final along = start + glyph.center;
+      final distance = reversed ? length - along : along;
+      if (distance < 0 || distance > length) continue;
+
+      final tangent = metric.getTangentForOffset(distance);
+      if (tangent == null) continue;
+
+      // Screen angle computed from the vector (Tangent.angle has the opposite
+      // sign convention to Canvas.rotate).
+      var angle = math.atan2(tangent.vector.dy, tangent.vector.dx);
+      if (reversed) angle += math.pi;
+
+      final normal = Offset(math.sin(angle), -math.cos(angle));
+      final position = tangent.position + normal * offset;
+
+      canvas.save();
+      canvas.translate(position.dx, position.dy);
+      canvas.rotate(angle);
+      final origin = Offset(-glyph.width / 2, -layout.baseline);
+      glyph.outline.paint(canvas, origin);
+      glyph.fill.paint(canvas, origin);
+      canvas.restore();
+    }
   }
 
-  _StackedLayout _stackedLayout(Color accent) {
-    final cached = _stacked;
-    if (cached != null && cached.accent == accent) return cached;
-
-    return _stacked = _StackedLayout(
-      lines: _mobileLines,
-      fontSize: 16,
-      gap: _stackGap,
-      accent: accent,
-    );
-  }
+  // ─────────────────────────── mobile ───────────────────────────
 
   void _paintStacked(
     Canvas canvas,
@@ -99,8 +152,6 @@ class EnglandRouteText {
     final tangent = metric.getTangentForOffset(metric.length / 2);
     if (tangent == null) return;
 
-    // The column sits beside the (near-vertical) route, centred on its
-    // midpoint, with each word centred inside the column.
     final left = tangent.position.dx + _stackClearance;
     var top = tangent.position.dy - layout.height / 2;
 
@@ -112,7 +163,6 @@ class EnglandRouteText {
       final t = Curves.easeOutCubic.transform(raw);
 
       if (t > 0) {
-        // Slides in from the route side while fading up.
         final offset = Offset(
           left + (layout.width - word.width) / 2 - 10 * (1 - t),
           top + 6 * (1 - t),
@@ -131,208 +181,133 @@ class EnglandRouteText {
       top += word.height + _stackGap;
     }
   }
-
-  void _paintCurved(
-    Canvas canvas,
-    PathMetric metric,
-    _RouteTextLayout layout, {
-    required double offset,
-  }) {
-    final startDistance = (metric.length - layout.fill.width) / 2;
-
-    for (final rect in layout.glyphRects) {
-      final distance = startDistance + rect.center.dx;
-      if (distance < 0 || distance > metric.length) continue;
-
-      final tangent = metric.getTangentForOffset(distance);
-      if (tangent == null) continue;
-
-      final normal = Offset(
-        math.sin(tangent.angle),
-        -math.cos(tangent.angle),
-      );
-      final position = tangent.position + normal * offset;
-
-      canvas.save();
-      canvas.translate(position.dx, position.dy);
-      canvas.rotate(tangent.angle);
-      canvas.translate(-rect.center.dx, -layout.baseline);
-      final localGlyphRect = rect.shift(
-        Offset(-rect.center.dx, -layout.baseline),
-      );
-      canvas.clipRect(localGlyphRect);
-      layout.outline.paint(canvas, Offset.zero);
-      layout.fill.paint(canvas, Offset.zero);
-      canvas.restore();
-    }
-  }
 }
 
-class _RouteTextLayout {
-  _RouteTextLayout({
-    required String text,
-    required double fontSize,
-    required this.accent,
-    required List<int> redIndices,
-  }) {
-    final baseStyle = TextStyle(
-      fontFamily: 'Ruqaa',
-      fontSize: fontSize,
-      color: EnglandRouteText._ink,
-    );
-    final fillSpan = _buildFillSpan(text, baseStyle, accent, redIndices);
-
-    final strokePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeJoin = StrokeJoin.round
-      ..color = EnglandRouteText._outline;
-
-    fill = TextPainter(
-      text: fillSpan,
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.center,
-      maxLines: 1,
-    )..layout();
-
-    outline = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          fontFamily: 'Ruqaa',
-          fontSize: fontSize,
-          foreground: strokePaint,
-        ),
-      ),
-      textDirection: TextDirection.rtl,
-      textAlign: TextAlign.center,
-      maxLines: 1,
-    )..layout();
-
-    final metrics = fill.computeLineMetrics();
-    baseline = metrics.isEmpty ? fill.height : metrics.first.baseline;
-    glyphRects = _collectGlyphRects(text, fill);
-  }
+@immutable
+class _Palette {
+  const _Palette(this.accent, this.ink, this.outline);
 
   final Color accent;
-  late final TextPainter fill;
-  late final TextPainter outline;
-  late final double baseline;
-  late final List<Rect> glyphRects;
+  final Color ink;
+  final Color outline;
 
-  static TextSpan _buildFillSpan(
-    String text,
-    TextStyle baseStyle,
-    Color accent,
-    List<int> redIndices,
-  ) {
-    final ranges = <_TextColorRange>[];
+  @override
+  bool operator ==(Object other) =>
+      other is _Palette &&
+      other.accent == accent &&
+      other.ink == ink &&
+      other.outline == outline;
 
-    const firstAccent = 'من السيدة عائشة';
-    const secondAccent = 'مانشستر';
-    final firstStart = text.indexOf(firstAccent.replaceAll(' ', '\u2004'));
-    final secondStart = text.indexOf(secondAccent);
+  @override
+  int get hashCode => Object.hash(accent, ink, outline);
+}
 
-    if (firstStart >= 0) {
-      ranges.add(
-        _TextColorRange(
-          firstStart,
-          firstStart + firstAccent.length,
-          accent,
-        ),
-      );
-    }
-    if (secondStart >= 0) {
-      ranges.add(
-        _TextColorRange(
-          secondStart,
-          secondStart + secondAccent.length,
-          accent,
-        ),
-      );
-    }
+Paint _strokePaint(Color color) => Paint()
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = 4
+  ..strokeJoin = StrokeJoin.round
+  ..color = color;
 
-    const finalWord = 'إنجلترا';
-    final finalStart = text.indexOf(finalWord);
-    if (finalStart >= 0) {
-      for (final index in redIndices.toSet()) {
-        if (index < 0 || index >= finalWord.length) continue;
-        ranges.add(
-          _TextColorRange(
-            finalStart + index,
-            finalStart + index + 1,
-            EnglandRouteText._red,
+TextPainter _painter(String text, TextStyle style) => TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: TextDirection.rtl,
+      maxLines: 1,
+    )..layout();
+
+// ── per-letter layout (desktop / web) ───────────────────────────────
+
+class _Glyph {
+  _Glyph(this.fill, this.outline, {required this.startsWord});
+
+  final TextPainter fill;
+  final TextPainter outline;
+  final bool startsWord;
+  double center = 0; // x of the glyph centre, measured from the left edge
+
+  double get width => fill.width;
+}
+
+class _CurvedLayout {
+  _CurvedLayout({
+    required String text,
+    required double fontSize,
+    required _Palette palette,
+    required Set<int> accentWords,
+    required int redWord,
+    required Set<int> redIndices,
+  }) {
+    final stroke = _strokePaint(palette.outline);
+    TextStyle style(Color color) =>
+        TextStyle(fontFamily: 'Ruqaa', fontSize: fontSize, color: color);
+
+    final words = text.split(' ');
+    final built = <_Glyph>[]; // reading order: first glyph is the rightmost
+
+    for (var w = 0; w < words.length; w++) {
+      final word = words[w];
+      for (var i = 0; i < word.length; i++) {
+        final shaped = _shaped(word, i);
+        final color = w == redWord && redIndices.contains(i)
+            ? EnglandRouteText._red
+            : accentWords.contains(w)
+                ? palette.accent
+                : palette.ink;
+        built.add(
+          _Glyph(
+            _painter(shaped, style(color)),
+            _painter(
+              shaped,
+              TextStyle(
+                fontFamily: 'Ruqaa',
+                fontSize: fontSize,
+                foreground: stroke,
+              ),
+            ),
+            startsWord: i == 0 && w > 0,
           ),
         );
       }
     }
 
-    ranges.sort((a, b) => a.start.compareTo(b.start));
-    final spans = <TextSpan>[];
-    var cursor = 0;
+    final gap = fontSize * .34;
+    final gaps = words.length - 1;
+    width = built.fold<double>(0, (sum, g) => sum + g.width) + gap * gaps;
 
-    for (final range in ranges) {
-      if (range.start < cursor) continue;
-      if (range.start > cursor) {
-        spans.add(
-          TextSpan(text: text.substring(cursor, range.start)),
-        );
-      }
-      spans.add(
-        TextSpan(
-          text: text.substring(range.start, range.end),
-          style: TextStyle(color: range.color),
-        ),
-      );
-      cursor = range.end;
+    // Reading order runs right→left, so start at the right edge.
+    var right = width;
+    for (final glyph in built) {
+      if (glyph.startsWord) right -= gap;
+      glyph.center = right - glyph.width / 2;
+      right -= glyph.width;
     }
 
-    if (cursor < text.length) {
-      spans.add(TextSpan(text: text.substring(cursor)));
-    }
-
-    return TextSpan(style: baseStyle, children: spans);
+    glyphs = List<_Glyph>.unmodifiable(built);
+    baseline = built.first.fill
+        .computeDistanceToActualBaseline(TextBaseline.alphabetic);
   }
 
-  static List<Rect> _collectGlyphRects(String text, TextPainter painter) {
-    final rects = <Rect>[];
+  late final List<_Glyph> glyphs;
+  late final double width;
+  late final double baseline;
 
-    for (var i = 0; i < text.length; i++) {
-      if (text[i].trim().isEmpty) continue;
+  // Letters that never connect to the letter after them.
+  static const _noJoinNext = {
+    'ا', 'أ', 'إ', 'آ', 'د', 'ذ', 'ر', 'ز', 'و', 'ؤ', 'ة', 'ى', 'ء', //
+  };
 
-      final boxes = painter.getBoxesForSelection(
-        TextSelection(baseOffset: i, extentOffset: i + 1),
-      );
+  static bool _joinsNext(String ch) => !_noJoinNext.contains(ch);
 
-      for (final box in boxes) {
-        final rect = box.toRect();
-        var merged = false;
-
-        // Arabic ligatures and combining marks can return the same or
-        // overlapping selection box for more than one UTF-16 code unit.
-        for (var j = 0; j < rects.length; j++) {
-          if (rects[j].inflate(.25).overlaps(rect.inflate(.25))) {
-            rects[j] = rects[j].expandToInclude(rect);
-            merged = true;
-            break;
-          }
-        }
-
-        if (!merged) rects.add(rect);
-      }
-    }
-
-    return rects;
+  /// Wraps a letter in zero-width joiners so it is drawn in the same
+  /// contextual form it has inside the full word.
+  static String _shaped(String word, int i) {
+    final ch = word[i];
+    final joinPrev = i > 0 && _joinsNext(word[i - 1]);
+    final joinNext = i < word.length - 1 && _joinsNext(ch);
+    return '${joinPrev ? '\u200D' : ''}$ch${joinNext ? '\u200D' : ''}';
   }
 }
 
-class _TextColorRange {
-  const _TextColorRange(this.start, this.end, this.color);
-
-  final int start;
-  final int end;
-  final Color color;
-}
+// ── stacked words (mobile) ──────────────────────────────────────────
 
 class _Segment {
   const _Segment(this.text, {this.accent = false});
@@ -356,29 +331,25 @@ class _StackedLayout {
     required List<List<_Segment>> lines,
     required double fontSize,
     required double gap,
-    required this.accent,
+    required _Palette palette,
   }) {
-    final strokePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeJoin = StrokeJoin.round
-      ..color = EnglandRouteText._outline;
-
+    final stroke = _strokePaint(palette.outline);
     final built = <_StackedWord>[];
+
     for (final line in lines) {
       final fill = TextPainter(
         text: TextSpan(
           style: TextStyle(
             fontFamily: 'Ruqaa',
             fontSize: fontSize,
-            color: EnglandRouteText._ink,
+            color: palette.ink,
           ),
           children: [
             for (final segment in line)
               TextSpan(
                 text: segment.text,
                 style: TextStyle(
-                  color: segment.accent ? accent : EnglandRouteText._ink,
+                  color: segment.accent ? palette.accent : palette.ink,
                 ),
               ),
           ],
@@ -387,29 +358,24 @@ class _StackedLayout {
         maxLines: 1,
       )..layout();
 
-      final outline = TextPainter(
-        text: TextSpan(
-          text: line.map((segment) => segment.text).join(),
-          style: TextStyle(
-            fontFamily: 'Ruqaa',
-            fontSize: fontSize,
-            foreground: strokePaint,
-          ),
+      final outline = _painter(
+        line.map((segment) => segment.text).join(),
+        TextStyle(
+          fontFamily: 'Ruqaa',
+          fontSize: fontSize,
+          foreground: stroke,
         ),
-        textDirection: TextDirection.rtl,
-        maxLines: 1,
-      )..layout();
+      );
 
       built.add(_StackedWord(fill, outline));
     }
 
     words = List<_StackedWord>.unmodifiable(built);
-    width = built.fold<double>(0, (max, w) => math.max(max, w.width));
+    width = built.fold<double>(0, (m, w) => math.max(m, w.width));
     height = built.fold<double>(0, (sum, w) => sum + w.height) +
         gap * (built.length - 1);
   }
 
-  final Color accent;
   late final List<_StackedWord> words;
   late final double width;
   late final double height;

@@ -169,6 +169,11 @@ class _EnglandJourneyState extends State<EnglandJourney>
             mobile: mobile,
             accent: context.palette.brass,
             routeText: _routeText,
+            captionAccent: context.palette.isDark
+                ? const Color(0xFFD9B878)
+                : context.palette.brass,
+            captionInk: context.palette.textPrimary,
+            captionOutline: context.palette.surface,
           ),
         ),
       ),
