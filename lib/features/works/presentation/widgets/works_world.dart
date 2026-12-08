@@ -68,13 +68,13 @@ class WorksWorld extends StatelessWidget {
     final center = layout.centers[index];
     return Positioned(
       key: ValueKey(item.number),
-      left: center.x - layout.cardWidth / 2,
-      top: center.y - layout.cardHeight / 2,
-      width: layout.cardWidth,
+      left: center.x - layout.widthAt(index) / 2,
+      top: center.y - layout.heightAt(index) / 2,
+      width: layout.widthAt(index),
       child: WorkPolaroid(
         key: ValueKey('polaroid-${item.number}'),
         item: item,
-        width: layout.cardWidth,
+        width: layout.widthAt(index),
         rotation: layout.rotations[index],
         pinColor: workThreadColors[index % workThreadColors.length],
         interactive: true,

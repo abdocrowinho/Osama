@@ -117,6 +117,9 @@ class _WorksStageState extends State<WorksStage> {
     );
   }
 
+  List<double> get _ratios =>
+      widget.items.map((item) => item.aspectRatio).toList();
+
   WorksLayoutResult _layoutFor(
     Size viewport,
     bool mobile,
@@ -126,18 +129,21 @@ class _WorksStageState extends State<WorksStage> {
     if (reduceMotion && mobile) {
       return mobileStaticWorksLayout(
         count: widget.items.length,
+        ratios: _ratios,
         windowWidth: viewport.width,
       );
     }
     if (mobile) {
       return mobileWorksLayout(
         count: widget.items.length,
+        ratios: _ratios,
         windowWidth: viewport.width,
         windowHeight: windowHeight,
       );
     }
     return desktopWorksLayout(
       count: widget.items.length,
+      ratios: _ratios,
       windowWidth: viewport.width,
       windowHeight: windowHeight,
     );

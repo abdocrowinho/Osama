@@ -100,11 +100,16 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
         ),
       );
 
+  double get _ratio {
+    final ratio = widget.item.aspectRatio;
+    return ratio.isFinite && ratio > 0 ? ratio : 1.18;
+  }
+
   Widget _cardSurface(bool hovered) => AnimatedContainer(
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeOutCubic,
         width: widget.width,
-        padding: const EdgeInsets.fromLTRB(6, 6, 6, 22),
+        padding: const EdgeInsets.fromLTRB(6, 6, 6, 34),
         decoration: BoxDecoration(
           color: const Color(0xFFF1EDE5),
           boxShadow: [
@@ -118,14 +123,13 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
           ],
         ),
         child: SizedBox(
-          height: (widget.width - 12) / 1.18,
+          height: (widget.width - 12) / _ratio,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
                 child: LazyPhoto(
                   asset: Assets.work(widget.item.number),
-                  fit: widget.item.uncropped ? BoxFit.contain : BoxFit.cover,
                 ),
               ),
               _caption(),
@@ -135,16 +139,17 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
       );
 
   Widget _caption() => Positioned(
-        top: (widget.width - 12) / 1.18 + 2,
+        top: (widget.width - 12) / _ratio + 2,
         left: 0,
         right: 0,
-        height: 16,
+        height: 28,
         child: Align(
-          alignment: Alignment.centerLeft,
+          alignment: Alignment.topCenter,
           child: Text(
             widget.item.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.visible,
             style: const TextStyle(
               color: Color(0xFF1B1A18),
               fontSize: 11,
