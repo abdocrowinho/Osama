@@ -1,13 +1,15 @@
 {
-    "name": "osama_marble",
-    "short_name": "osama_marble",
+    "name": "أسامة غريب | مقاول رخام",
+    "short_name": "أسامة غريب",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#FFFFFF",
+    "description": "مقاول رخام. توريد وتركيب وتشطيب الرخام.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "lang": "ar",
+    "dir": "rtl",
     "icons": [
         {
             "src": "icons/Icon-192.png",
