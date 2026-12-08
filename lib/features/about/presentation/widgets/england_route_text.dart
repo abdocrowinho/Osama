@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 
 /// Paints the England route caption while preserving Arabic shaping.
 ///
-/// TextPainters and glyph selection boxes are cached per size/accent pair;
-/// animation frames only reuse their laid-out paragraphs and cached geometry.
+/// Desktop glyph geometry and the mobile stacked rows are cached. Animation
+/// frames reuse the cached paragraphs rather than laying out text repeatedly.
 class EnglandRouteText {
   EnglandRouteText({List<int> redIndices = const [1, 2, 3]})
       : redIndices = List<int>.unmodifiable(redIndices);
@@ -20,7 +20,7 @@ class EnglandRouteText {
   final List<int> redIndices;
 
   _RouteTextLayout? _desktop;
-  _RouteTextLayout? _mobile;
+  _MobileRouteTextLayout? _mobile;
 
   void paint(
     Canvas canvas,
@@ -32,7 +32,6 @@ class EnglandRouteText {
     final value = progress.clamp(0.0, 1.0).toDouble();
     if (value < .45 || metric.length <= 0) return;
 
-    final layout = _layout(mobile: mobile, accent: accent);
     final opacity = ((value - .45) / (.8 - .45)).clamp(0.0, 1.0).toDouble();
 
     canvas.saveLayer(
@@ -41,55 +40,58 @@ class EnglandRouteText {
     );
 
     if (mobile) {
-      _paintStraight(canvas, metric, layout, offset: 12);
+      _paintStacked(canvas, metric, _mobileLayout(accent), offset: 12);
     } else {
-      _paintCurved(canvas, metric, layout, offset: 16);
+      _paintCurved(canvas, metric, _desktopLayout(accent), offset: 16);
     }
 
     canvas.restore();
   }
 
-  _RouteTextLayout _layout({
-    required bool mobile,
-    required Color accent,
-  }) {
-    final cached = mobile ? _mobile : _desktop;
+  _RouteTextLayout _desktopLayout(Color accent) {
+    final cached = _desktop;
     if (cached != null && cached.accent == accent) return cached;
 
     final result = _RouteTextLayout(
       text: _sourceText.replaceAll(' ', '\u2004'),
-      fontSize: mobile ? 16 : 22,
+      fontSize: 22,
       accent: accent,
       redIndices: redIndices,
     );
-
-    if (mobile) {
-      _mobile = result;
-    } else {
-      _desktop = result;
-    }
+    _desktop = result;
     return result;
   }
 
-  void _paintStraight(
+  _MobileRouteTextLayout _mobileLayout(Color accent) {
+    final cached = _mobile;
+    if (cached != null && cached.accent == accent) return cached;
+
+    final result = _MobileRouteTextLayout(
+      accent: accent,
+      redIndices: redIndices,
+    );
+    _mobile = result;
+    return result;
+  }
+
+  void _paintStacked(
     Canvas canvas,
     PathMetric metric,
-    _RouteTextLayout layout, {
+    _MobileRouteTextLayout layout, {
     required double offset,
   }) {
     final tangent = metric.getTangentForOffset(metric.length / 2);
     if (tangent == null) return;
 
-    // Keep the mobile caption horizontal; the route is visually near-flat
-    // at this size, so a fixed upward offset is clearer than rotating text.
-    final position = tangent.position + Offset(0, -offset);
+    final center = tangent.position + Offset(0, -offset);
+    var y = center.dy - layout.totalHeight / 2;
 
-    canvas.save();
-    canvas.translate(position.dx, position.dy);
-    canvas.translate(-layout.fill.width / 2, -layout.baseline);
-    layout.outline.paint(canvas, Offset.zero);
-    layout.fill.paint(canvas, Offset.zero);
-    canvas.restore();
+    for (final row in layout.rows) {
+      final x = center.dx - row.fill.width / 2;
+      row.outline.paint(canvas, Offset(x, y));
+      row.fill.paint(canvas, Offset(x, y));
+      y += row.height + layout.rowSpacing;
+    }
   }
 
   void _paintCurved(
@@ -284,6 +286,134 @@ class _RouteTextLayout {
 
     return rects;
   }
+}
+
+class _MobileRouteTextLayout {
+  _MobileRouteTextLayout({
+    required this.accent,
+    required List<int> redIndices,
+  }) {
+    const fontSize = 16.0;
+    final baseStyle = TextStyle(
+      fontFamily: 'Ruqaa',
+      fontSize: fontSize,
+      color: EnglandRouteText._ink,
+    );
+
+    final lineSpans = <TextSpan>[
+      _singleColorLine('من', accent, baseStyle),
+      _singleColorLine('السيدة', accent, baseStyle),
+      _singleColorLine('عائشة', accent, baseStyle),
+      TextSpan(
+        style: baseStyle,
+        children: [
+          const TextSpan(text: 'لمدينة '),
+          TextSpan(text: 'مانشستر', style: TextStyle(color: accent)),
+        ],
+      ),
+      _finalLine(baseStyle, redIndices),
+    ];
+
+    final strokePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeJoin = StrokeJoin.round
+      ..color = EnglandRouteText._outline;
+
+    rows = lineSpans.map((span) {
+      final fill = TextPainter(
+        text: span,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+      )..layout();
+
+      final plainText = span.toPlainText();
+      final outline = TextPainter(
+        text: TextSpan(
+          text: plainText,
+          style: TextStyle(
+            fontFamily: 'Ruqaa',
+            fontSize: fontSize,
+            foreground: strokePaint,
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+      )..layout();
+
+      return _MobileRouteTextRow(
+        fill: fill,
+        outline: outline,
+        height: math.max(fill.height, outline.height),
+      );
+    }).toList(growable: false);
+
+    totalHeight = rows.fold<double>(
+          0,
+          (sum, row) => sum + row.height,
+        ) +
+        rowSpacing * (rows.length - 1);
+  }
+
+  final Color accent;
+  static const double rowSpacing = 1.5;
+  late final List<_MobileRouteTextRow> rows;
+  late final double totalHeight;
+
+  static TextSpan _singleColorLine(
+    String text,
+    Color color,
+    TextStyle baseStyle,
+  ) =>
+      TextSpan(
+        style: baseStyle,
+        children: [
+          TextSpan(text: text, style: TextStyle(color: color)),
+        ],
+      );
+
+  static TextSpan _finalLine(
+    TextStyle baseStyle,
+    List<int> redIndices,
+  ) {
+    const word = 'إنجلترا';
+    final red = redIndices.toSet()
+      ..removeWhere((index) => index < 1 || index > 3);
+    final spans = <TextSpan>[const TextSpan(text: 'في ')];
+
+    var cursor = 0;
+    for (final index in (red.toList()..sort())) {
+      if (index > cursor) {
+        spans.add(TextSpan(text: word.substring(cursor, index)));
+      }
+      spans.add(
+        TextSpan(
+          text: word.substring(index, index + 1),
+          style: const TextStyle(color: EnglandRouteText._red),
+        ),
+      );
+      cursor = index + 1;
+    }
+    if (cursor < word.length) {
+      spans.add(TextSpan(text: word.substring(cursor)));
+    }
+
+    return TextSpan(style: baseStyle, children: spans);
+  }
+}
+
+class _MobileRouteTextRow {
+  const _MobileRouteTextRow({
+    required this.fill,
+    required this.outline,
+    required this.height,
+  });
+
+  final TextPainter fill;
+  final TextPainter outline;
+  final double height;
 }
 
 class _TextColorRange {
