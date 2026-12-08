@@ -98,7 +98,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
           const ExperienceCount(),
           const SizedBox(height: 2),
           SizedBox(
-            height: 100,
+            height: 152,
             width: double.infinity,
             child: LayoutBuilder(
               builder: (context, constraints) => _routeLayer(
@@ -108,6 +108,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
               ),
             ),
           ),
+          const SizedBox(height: 12),
           _destinationCard(mobile: true),
         ],
       );
