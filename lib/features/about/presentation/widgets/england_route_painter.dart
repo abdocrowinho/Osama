@@ -3,6 +3,8 @@ import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
 
+import 'england_route_text.dart';
+
 class EnglandRoutePainter extends CustomPainter {
   const EnglandRoutePainter({
     required this.start,
@@ -10,6 +12,7 @@ class EnglandRoutePainter extends CustomPainter {
     required this.progress,
     required this.mobile,
     required this.accent,
+    required this.routeText,
   });
 
   final Offset start;
@@ -17,6 +20,7 @@ class EnglandRoutePainter extends CustomPainter {
   final double progress;
   final bool mobile;
   final Color accent;
+  final EnglandRouteText routeText;
 
   Path _path() {
     final dx = end.dx - start.dx;
@@ -38,6 +42,13 @@ class EnglandRoutePainter extends CustomPainter {
     final metric = _path().computeMetrics().first;
     _paintTrack(canvas, metric);
     _paintStops(canvas, metric);
+    routeText.paint(
+      canvas,
+      metric,
+      progress: progress,
+      mobile: mobile,
+      accent: accent,
+    );
     _paintPlane(canvas, metric);
   }
 
@@ -106,5 +117,6 @@ class EnglandRoutePainter extends CustomPainter {
       old.end != end ||
       old.progress != progress ||
       old.mobile != mobile ||
-      old.accent != accent;
+      old.accent != accent ||
+      old.routeText != routeText;
 }
