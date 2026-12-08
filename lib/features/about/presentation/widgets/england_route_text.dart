@@ -90,7 +90,7 @@ class EnglandRouteText {
       final x = center.dx - row.fill.width / 2;
       row.outline.paint(canvas, Offset(x, y));
       row.fill.paint(canvas, Offset(x, y));
-      y += row.height + layout.rowSpacing;
+      y += row.height + _MobileRouteTextLayout.rowSpacing;
     }
   }
 
