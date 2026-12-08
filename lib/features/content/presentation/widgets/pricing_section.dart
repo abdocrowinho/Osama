@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
-import 'package:osama_marble/core/constants/placeholders.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/action_button.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
@@ -61,8 +60,15 @@ class _PriceList extends StatelessWidget {
       BlocBuilder<ContentCubit, ContentState>(builder: (context, state) {
         final prices = state.content.prices;
         if (prices.isEmpty) {
-          return Text(Placeholders.prices,
-              style: AppText.body(15, color: context.palette.muted));
+          return ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: Text(
+              'التكلفة بتختلف على حسب نوع الرخام والمساحة والتفاصيل المطلوبة، '
+              'فبنحددها بعد ما نشوف المكان ونعرف المقاسات. ابعتلنا تفاصيل المكان '
+              'ونرجّعلك بعرض سعر واضح.',
+              style: AppText.body(16, color: context.palette.onPanel),
+            ),
+          );
         }
         return Column(children: [for (final p in prices) _PriceRow(item: p)]);
       });

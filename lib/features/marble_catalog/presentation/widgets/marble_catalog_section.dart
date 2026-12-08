@@ -38,16 +38,16 @@ class MarbleCatalogSection extends StatelessWidget { const MarbleCatalogSection(
 }
 
 class _MarbleCard extends StatelessWidget { const _MarbleCard({required this.item, required this.onInquire}); final MarbleItem item; final ValueChanged<MarbleItem> onInquire;
-  String get price { if (item.priceMin == 0 || item.priceMax == 0) return 'لا يوجد سعر مستقر'; if (!item.hasPrice || (item.priceMin == null && item.priceMax == null)) return 'السعر مش منشور'; final p = item.priceMin != null && item.priceMax != null ? '${item.priceMin} – ${item.priceMax}' : '${item.priceMin ?? item.priceMax}'; return '$p ${item.unit}'; }
+  String get price { if (item.priceMin == 0 || item.priceMax == 0) return 'لا يوجد سعر مستقر'; if (!item.hasPrice || (item.priceMin == null && item.priceMax == null)) return 'السعر مش منشور'; final p = item.priceMin != null && item.priceMax != null ? '${item.priceMin} إلى ${item.priceMax}' : '${item.priceMin ?? item.priceMax}'; return '${_arDigits(p)} ${_unitAr(item.unit)}'; }
   @override Widget build(BuildContext context) => Material(color: context.palette.surface, borderRadius: BorderRadius.circular(13), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => _details(context), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Expanded(flex: 7, child: Container(color: context.palette.soft.withValues(alpha: .22), child: Stack(fit: StackFit.expand, children: [if (item.imageUrl != null && item.imageUrl!.isNotEmpty) Image.network(item.imageUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _placeholder(context)) else _placeholder(context), Positioned(top: 10, right: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: context.palette.panel, borderRadius: BorderRadius.circular(20)), child: Text(item.origin == 'local' ? 'محلي' : 'مستورد', style: AppText.body(10, color: context.palette.onPanel))))]))),
+    Expanded(flex: 7, child: Container(color: context.palette.soft.withValues(alpha: .22), child: Stack(fit: StackFit.expand, children: [if (item.imageUrl != null && item.imageUrl!.isNotEmpty) Image.network(item.imageUrl!, fit: BoxFit.cover, cacheWidth: 800, errorBuilder: (_, __, ___) => _placeholder(context)) else _placeholder(context), Positioned(top: 10, right: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: context.palette.panel, borderRadius: BorderRadius.circular(20)), child: Text(item.origin == 'local' ? 'محلي' : 'مستورد', style: AppText.body(10, color: context.palette.onPanel))))]))),
     Expanded(flex: 5, child: Padding(padding: const EdgeInsets.fromLTRB(11, 10, 11, 9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.nameAr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.display(18, color: context.palette.textPrimary)), const SizedBox(height: 3), Text(price, style: AppText.body(13, color: context.palette.brass, weight: FontWeight.w600)), const SizedBox(height: 6), Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: _prosCons(context, 'المميزات', item.pros.take(2).toList())), const SizedBox(width: 8), Expanded(child: _prosCons(context, 'العيوب', item.cons.take(2).toList()))])), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('التفاصيل ←', style: AppText.body(11, color: context.palette.muted)), _InquirePill(onTap: () => onInquire(item))])])))
   ])));
   Widget _prosCons(BuildContext context, String title, List<String> values) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppText.body(11, color: context.palette.textSecondary, weight: FontWeight.w600)), for (final v in values) Text('• $v', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body(10, color: context.palette.muted))]);
   Widget _placeholder(BuildContext context) => Container(color: context.palette.soft.withValues(alpha: .3), alignment: Alignment.center, child: Icon(Icons.diamond_outlined, size: 42, color: context.palette.muted));
   void _details(BuildContext context) => showDialog<void>(context: context, builder: (ctx) => Dialog(backgroundColor: ctx.palette.surface, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 650, maxHeight: 720), child: Directionality(textDirection: TextDirection.rtl, child: SingleChildScrollView(padding: const EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Row(children: [Expanded(child: Text(item.nameAr, style: AppText.display(25, color: ctx.palette.textPrimary))), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close))]),
-    if (item.imageUrl != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(item.imageUrl!, height: 320, width: double.infinity, fit: BoxFit.contain, errorBuilder: (_, __, ___) => _placeholder(ctx))),
+    if (item.imageUrl != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(item.imageUrl!, height: 320, width: double.infinity, fit: BoxFit.contain, cacheWidth: 900, errorBuilder: (_, __, ___) => _placeholder(ctx))),
     if (item.imageLicense != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('حقوق الصورة: ${item.sourceName ?? 'المصدر الأصلي'}${item.imageSourceUrl == null ? '' : ' • ${item.imageSourceUrl}'} • الترخيص: ${item.imageLicense}', style: AppText.body(11, color: ctx.palette.muted))),
     const SizedBox(height: 14), Text(price, style: AppText.body(15, color: ctx.palette.brass, weight: FontWeight.w600)),
     Padding(padding: const EdgeInsets.only(top: 10), child: Align(alignment: AlignmentDirectional.centerStart, child: _InquirePill(onTap: () => onInquire(item)))),
@@ -169,3 +169,16 @@ class _WhatsappGlyphPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _WhatsappGlyphPainter oldDelegate) => oldDelegate.color != color;
 }
+
+String _arDigits(String s) {
+  const digits = '٠١٢٣٤٥٦٧٨٩';
+  return s.split('').map((c) {
+    final i = '0123456789'.indexOf(c);
+    return i < 0 ? c : digits[i];
+  }).join();
+}
+
+String _unitAr(String unit) => unit
+    .replaceAll('per m²', 'للمتر المربع')
+    .replaceAll('per m2', 'للمتر المربع')
+    .replaceAll('per m', 'للمتر المربع');

@@ -6,9 +6,9 @@ abstract final class AppColors {
   static const paper = Color(0xFFFFFFFF);
   static const charcoal = Color(0xFF202A25);
   static const ink = Color(0xFF202A25);
-  static const stone = Color(0xFF78827C);
+  static const stone = Color(0xFF6A736D);
   static const beige = Color(0xFFDDE3DD);
-  static const brass = Color(0xFF758579);
+  static const brass = Color(0xFF5F6B60);
   static const hairline = Color(0x1F202A25);
   static const hairlineLight = Color(0x26FFFFFF);
 }
