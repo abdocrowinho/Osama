@@ -3,13 +3,17 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class LazyPhoto extends StatefulWidget {
-  const LazyPhoto({super.key, required this.asset, this.cacheWidth = 640});
+  const LazyPhoto({super.key, required this.asset, this.cacheWidth = 640, this.fit = BoxFit.cover});
 
   final String asset;
 
   /// Decode width in physical pixels: the polaroids render at a few hundred
   /// logical pixels, so decoding the full asset wastes memory on phones.
   final int cacheWidth;
+
+  /// [BoxFit.contain] keeps a photo whole when the card frame is a different
+  /// shape; the default fills the frame.
+  final BoxFit fit;
 
   @override
   State<LazyPhoto> createState() => _LazyPhotoState();
@@ -33,7 +37,7 @@ class _LazyPhotoState extends State<LazyPhoto> {
           child: _load
               ? Image.asset(
                   widget.asset,
-                  fit: BoxFit.cover,
+                  fit: widget.fit,
                   cacheWidth: widget.cacheWidth,
                   gaplessPlayback: true,
                   errorBuilder: (_, __, ___) => const SizedBox.expand(),

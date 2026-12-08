@@ -123,7 +123,10 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: LazyPhoto(asset: Assets.work(widget.item.number)),
+                child: LazyPhoto(
+                  asset: Assets.work(widget.item.number),
+                  fit: widget.item.uncropped ? BoxFit.contain : BoxFit.cover,
+                ),
               ),
               _caption(),
             ],

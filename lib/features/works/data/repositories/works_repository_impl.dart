@@ -9,17 +9,17 @@ class WorksRepositoryImpl implements WorksRepository {
   List<WorkItem> load() => _works;
 
   static const _works = [
-    WorkItem(number: 1, title: 'أرضية لوبي رخامية', aspectRatio: 1.79),
-    WorkItem(number: 2, title: 'جدار رخامي بعروق دافئة', aspectRatio: 0.75),
-    WorkItem(number: 3, title: 'سلم داخلي حلزوني', aspectRatio: 0.562),
-    WorkItem(number: 4, title: 'جدار رخامي بتصميم متماثل', aspectRatio: 1.334),
-    WorkItem(number: 5, title: 'عمود رخامي', aspectRatio: 0.562),
+    WorkItem(number: 1, title: 'أرضية لوبي رخامية', aspectRatio: 1.793, uncropped: true),
+    WorkItem(number: 2, title: 'جدار رخامي بعروق دافئة', aspectRatio: 0.749, uncropped: true),
+    WorkItem(number: 3, title: 'سلم داخلي حلزوني', aspectRatio: 0.563, uncropped: true),
+    WorkItem(number: 4, title: 'جدار رخامي بتصميم متماثل', aspectRatio: 1.335, uncropped: true),
+    WorkItem(number: 5, title: 'عمود رخامي', aspectRatio: 0.651, uncropped: true),
     WorkItem(number: 6, title: 'حائط رخامي وخزائن', aspectRatio: 0.56),
     WorkItem(number: 7, title: 'سطح مطبخ رخامي', aspectRatio: 0.611),
     WorkItem(number: 14, title: 'سلم رخامي بدرابزين', aspectRatio: 1.79),
     WorkItem(number: 8, title: 'درجات رخامية بإضاءة', aspectRatio: 0.557),
     WorkItem(number: 9, title: 'سلم من الأسفل', aspectRatio: 0.563),
-    WorkItem(number: 15, title: 'سلم وجدار رخامي', aspectRatio: 1.757),
+    WorkItem(number: 15, title: 'سلم وجدار رخامي', aspectRatio: 1.758, uncropped: true),
     WorkItem(number: 10, title: 'حمام رخامي', aspectRatio: 0.556),
     WorkItem(number: 11, title: 'سلم من الأعلى', aspectRatio: 0.561),
     WorkItem(number: 12, title: 'سطح رخامي أبيض', aspectRatio: 0.983),
