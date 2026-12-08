@@ -18,7 +18,11 @@ class MarbleCatalogSection extends StatelessWidget { const MarbleCatalogSection(
       BlocBuilder<MarbleCatalogCubit, MarbleCatalogState>(builder: (context, state) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(spacing: 8, children: [for (final entry in [(MarbleOrigin.all, 'الكل'), (MarbleOrigin.local, 'محلي'), (MarbleOrigin.imported, 'مستورد')]) ChoiceChip(label: Text(entry.$2), selected: state.origin == entry.$1, onSelected: (_) => cubit.setOrigin(entry.$1))]),
         const SizedBox(height: 12),
-        TextField(textDirection: TextDirection.rtl, onChanged: cubit.setQuery, decoration: InputDecoration(hintText: 'ابحث باسم الرخام...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: context.palette.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+        LayoutBuilder(builder: (context, box) => Center(child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: box.maxWidth > 650 ? 1000 : 330),
+          child: TextField(textDirection: TextDirection.rtl, onChanged: cubit.setQuery, decoration: InputDecoration(hintText: 'ابحث باسم الرخام...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: context.palette.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+        ))),
+        const SizedBox(height: 20),
         if (state.offline && state.updatedAt != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text('بيانات محفوظة دون اتصال • آخر تحديث: ${state.updatedAt}', style: AppText.body(11, color: context.palette.muted))),
         if (state.error != null) Padding(padding: const EdgeInsets.all(24), child: Center(child: Column(children: [Text(state.error!, style: AppText.body(14, color: context.palette.textPrimary)), TextButton(onPressed: cubit.load, child: const Text('إعادة المحاولة'))]))),
         if (state.loading && state.items.isEmpty) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
