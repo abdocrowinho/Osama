@@ -37,7 +37,7 @@ class EnglandRouteText {
   ];
   static const double _stackClearance = 40; // keeps the column off the flag
   static const double _stackGap = 4;
-  static const double _mobileFontSize = 15;
+  static const double _mobileFontSize = 20;
   static const double _stackStart = .24; // route progress when word 0 appears
   static const double _stackStep = .08; // delay between words
   static const double _stackSpan = .16; // fade/slide time of each word
@@ -257,6 +257,7 @@ class _CurvedLayout {
     required Set<int> accentWords,
     required int redWord,
     required Set<int> redIndices,
+    this.tracking = 0,
   }) {
     final stroke = _strokePaint(palette.outline);
     TextStyle style(Color color) =>
@@ -293,14 +294,16 @@ class _CurvedLayout {
 
     final gap = fontSize * .34;
     final gaps = words.length - 1;
-    width = built.fold<double>(0, (sum, g) => sum + g.width) + gap * gaps;
+    width = built.fold<double>(0, (sum, g) => sum + g.width) +
+        gap * gaps +
+        tracking * (built.length - 1);
 
     // Reading order runs right→left, so start at the right edge.
     var right = width;
     for (final glyph in built) {
       if (glyph.startsWord) right -= gap;
       glyph.center = right - glyph.width / 2;
-      right -= glyph.width;
+      right -= glyph.width + tracking;
     }
 
     var tallest = 0.0;
@@ -319,6 +322,7 @@ class _CurvedLayout {
     maxBaseline = deepest;
   }
 
+  final double tracking;
   late final List<_Glyph> glyphs;
   late final double width;
   late final double baseline;
@@ -381,6 +385,7 @@ class _StackedLayout {
         accentWords: segment.accent ? const {0} : const <int>{},
         redWord: segment.red ? 0 : -1,
         redIndices: redIndices,
+        tracking: fontSize * .2,
       );
       rows.add(
         _StackedRow(layout, layout.width, layout.height, layout.maxBaseline),
