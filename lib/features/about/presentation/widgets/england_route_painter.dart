@@ -56,6 +56,7 @@ class EnglandRoutePainter extends CustomPainter {
       accent: captionAccent,
       ink: captionInk,
       outline: captionOutline,
+      boundsHeight: size.height,
     );
     _paintPlane(canvas, metric);
   }

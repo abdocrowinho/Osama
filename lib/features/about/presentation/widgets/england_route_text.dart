@@ -30,13 +30,17 @@ class EnglandRouteText {
     [_Segment('من', accent: true)],
     [_Segment('السيدة', accent: true)],
     [_Segment('عائشة', accent: true)],
-    [_Segment('ل'), _Segment('مانشستر', accent: true)],
+    [_Segment('لمدينة')],
+    [_Segment('مانشستر', accent: true)],
+    [_Segment('في')],
+    [_Segment('إنجلترا', red: true)],
   ];
-  static const double _stackClearance = 34; // keeps the column off the flag
-  static const double _stackGap = 2;
-  static const double _stackStart = .35; // route progress when word 0 appears
-  static const double _stackStep = .13; // delay between words
-  static const double _stackSpan = .18; // fade/slide time of each word
+  static const double _stackClearance = 40; // keeps the column off the flag
+  static const double _stackGap = 4;
+  static const double _mobileFontSize = 14;
+  static const double _stackStart = .24; // route progress when word 0 appears
+  static const double _stackStep = .08; // delay between words
+  static const double _stackSpan = .16; // fade/slide time of each word
 
   final List<int> redIndices;
 
@@ -52,6 +56,7 @@ class EnglandRouteText {
     required Color accent,
     required Color ink,
     required Color outline,
+    required double boundsHeight,
   }) {
     if (metric.length <= 0) return;
     final value = progress.clamp(0.0, 1.0).toDouble();
@@ -64,7 +69,7 @@ class EnglandRouteText {
     }
 
     if (mobile) {
-      _paintStacked(canvas, metric, _stackedLayout(palette), value);
+      _paintStacked(canvas, metric, _stackedLayout(palette), value, boundsHeight);
       return;
     }
     if (value < .45) return;
@@ -93,8 +98,9 @@ class EnglandRouteText {
   _StackedLayout _stackedLayout(_Palette palette) =>
       _stacked ??= _StackedLayout(
         lines: _mobileLines,
-        fontSize: 16,
+        fontSize: _mobileFontSize,
         gap: _stackGap,
+        redIndices: redIndices.toSet(),
         palette: palette,
       );
 
@@ -148,37 +154,45 @@ class EnglandRouteText {
     PathMetric metric,
     _StackedLayout layout,
     double progress,
+    double boundsHeight,
   ) {
     final tangent = metric.getTangentForOffset(metric.length / 2);
     if (tangent == null) return;
 
+    // The route runs vertically on mobile, so the column sits beside the line
+    // instead of on top of it, and it stays inside the box it was given.
     final left = tangent.position.dx + _stackClearance;
     var top = tangent.position.dy - layout.height / 2;
+    final maxTop = boundsHeight - layout.height - 10;
+    if (maxTop > 10) top = top.clamp(10.0, maxTop).toDouble();
 
-    for (var i = 0; i < layout.words.length; i++) {
-      final word = layout.words[i];
+    for (var i = 0; i < layout.rows.length; i++) {
+      final row = layout.rows[i];
       final raw = ((progress - (_stackStart + i * _stackStep)) / _stackSpan)
           .clamp(0.0, 1.0)
           .toDouble();
       final t = Curves.easeOutCubic.transform(raw);
 
       if (t > 0) {
-        final offset = Offset(
-          left + (layout.width - word.width) / 2 - 10 * (1 - t),
-          top + 6 * (1 - t),
-        );
+        final x = left + (layout.width - row.width) / 2 - 10 * (1 - t);
+        final y = top + 6 * (1 - t);
         final fading = t < 1;
         if (fading) {
           canvas.saveLayer(
-            (offset & Size(word.width, word.height)).inflate(6),
+            (Offset(x, y) & Size(row.width, row.height)).inflate(8),
             Paint()..color = Colors.white.withValues(alpha: t),
           );
         }
-        word.outline.paint(canvas, offset);
-        word.fill.paint(canvas, offset);
+        final baselineY = y + row.baseline;
+        for (final glyph in row.layout.glyphs) {
+          final px = x + glyph.center - glyph.width / 2;
+          final py = baselineY - glyph.baseline;
+          glyph.outline.paint(canvas, Offset(px, py));
+          glyph.fill.paint(canvas, Offset(px, py));
+        }
         if (fading) canvas.restore();
       }
-      top += word.height + _stackGap;
+      top += row.height + layout.gap;
     }
   }
 }
@@ -223,6 +237,7 @@ class _Glyph {
   final TextPainter outline;
   final bool startsWord;
   double center = 0; // x of the glyph centre, measured from the left edge
+  double baseline = 0; // distance from the glyph top to its baseline
 
   double get width => fill.width;
 }
@@ -281,14 +296,27 @@ class _CurvedLayout {
       right -= glyph.width;
     }
 
+    var tallest = 0.0;
+    var deepest = 0.0;
+    for (final glyph in built) {
+      glyph.baseline =
+          glyph.fill.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+      tallest = math.max(tallest, glyph.fill.height);
+      deepest = math.max(deepest, glyph.baseline);
+    }
+
     glyphs = List<_Glyph>.unmodifiable(built);
     baseline = built.first.fill
         .computeDistanceToActualBaseline(TextBaseline.alphabetic);
+    height = tallest;
+    maxBaseline = deepest;
   }
 
   late final List<_Glyph> glyphs;
   late final double width;
   late final double baseline;
+  late final double height;
+  late final double maxBaseline;
 
   // Letters that never connect to the letter after them.
   static const _noJoinNext = {
@@ -310,73 +338,56 @@ class _CurvedLayout {
 // ── stacked words (mobile) ──────────────────────────────────────────
 
 class _Segment {
-  const _Segment(this.text, {this.accent = false});
+  const _Segment(this.text, {this.accent = false, this.red = false});
 
   final String text;
   final bool accent;
+  final bool red;
 }
 
-class _StackedWord {
-  const _StackedWord(this.fill, this.outline);
+class _StackedRow {
+  const _StackedRow(this.layout, this.width, this.height, this.baseline);
 
-  final TextPainter fill;
-  final TextPainter outline;
-
-  double get width => fill.width;
-  double get height => fill.height;
+  final _CurvedLayout layout;
+  final double width;
+  final double height;
+  final double baseline;
 }
 
+/// One word per line, each word drawn letter by letter exactly like the
+/// desktop caption, so the sliced look is the same on both.
 class _StackedLayout {
   _StackedLayout({
     required List<List<_Segment>> lines,
     required double fontSize,
     required double gap,
+    required Set<int> redIndices,
     required _Palette palette,
-  }) {
-    final stroke = _strokePaint(palette.outline);
-    final built = <_StackedWord>[];
-
+  }) : gap = gap {
+    final rows = <_StackedRow>[];
     for (final line in lines) {
-      final fill = TextPainter(
-        text: TextSpan(
-          style: TextStyle(
-            fontFamily: 'Ruqaa',
-            fontSize: fontSize,
-            color: palette.ink,
-          ),
-          children: [
-            for (final segment in line)
-              TextSpan(
-                text: segment.text,
-                style: TextStyle(
-                  color: segment.accent ? palette.accent : palette.ink,
-                ),
-              ),
-          ],
-        ),
-        textDirection: TextDirection.rtl,
-        maxLines: 1,
-      )..layout();
-
-      final outline = _painter(
-        line.map((segment) => segment.text).join(),
-        TextStyle(
-          fontFamily: 'Ruqaa',
-          fontSize: fontSize,
-          foreground: stroke,
-        ),
+      final segment = line.first;
+      final layout = _CurvedLayout(
+        text: segment.text,
+        fontSize: fontSize,
+        palette: palette,
+        accentWords: segment.accent ? const {0} : const <int>{},
+        redWord: segment.red ? 0 : -1,
+        redIndices: redIndices,
       );
-
-      built.add(_StackedWord(fill, outline));
+      rows.add(
+        _StackedRow(layout, layout.width, layout.height, layout.maxBaseline),
+      );
     }
 
-    words = List<_StackedWord>.unmodifiable(built);
-    width = built.fold<double>(0, (m, w) => math.max(m, w.width));
-    height = built.fold<double>(0, (sum, w) => sum + w.height) +
-        gap * (built.length - 1);
+    this.rows = List<_StackedRow>.unmodifiable(rows);
+    width = rows.fold<double>(0, (m, r) => math.max(m, r.width));
+    height = rows.fold<double>(0, (sum, r) => sum + r.height) +
+        gap * (rows.length - 1);
   }
 
-  late final List<_StackedWord> words;
+  final double gap;
+  late final List<_StackedRow> rows;
   late final double width;
   late final double height;
 }

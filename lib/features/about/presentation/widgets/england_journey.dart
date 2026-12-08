@@ -98,7 +98,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
           const ExperienceCount(),
           const SizedBox(height: 2),
           SizedBox(
-            height: 100,
+            height: 262,
             width: double.infinity,
             child: LayoutBuilder(
               builder: (context, constraints) => _routeLayer(
@@ -108,7 +108,11 @@ class _EnglandJourneyState extends State<EnglandJourney>
               ),
             ),
           ),
-          _destinationCard(mobile: true),
+          const SizedBox(height: 12),
+          Transform.scale(
+            scale: .94,
+            child: _destinationCard(mobile: true),
+          ),
         ],
       );
 
@@ -194,7 +198,10 @@ class _EnglandJourneyState extends State<EnglandJourney>
                   curve: const Interval(.8, 1, curve: Curves.easeOutBack),
                 ),
           alignment: Alignment.bottomCenter,
-          child: const EnglandFlag(),
+          child: Transform.translate(
+            offset: const Offset(-34, 16),
+            child: const EnglandFlag(),
+          ),
         ),
       ),
       builder: (context, child) {
