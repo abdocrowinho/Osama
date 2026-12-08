@@ -246,8 +246,8 @@ void _paintRowAt(
   canvas.restore();
 }
 
-/// The year ١٩٩٧, one character per box, laid along a semicircle that opens
-/// towards the route and turned as a group, sitting below the route's midpoint.
+/// Labels the second route curve with the year, sliced and spaced exactly like
+/// the main caption.
 class EnglandRouteYear {
   EnglandRouteYear({this.text = '١٩٩٧'});
 
@@ -255,7 +255,7 @@ class EnglandRouteYear {
 
   static const Color _red = Color(0xFFE5253A);
 
-  List<_CurvedLayout>? _digits;
+  _CurvedLayout? _layout;
   _Palette? _palette;
 
   void paint(
@@ -270,33 +270,28 @@ class EnglandRouteYear {
     final value = progress.clamp(0.0, 1.0).toDouble();
     if (value < .34) return;
 
-    final palette = _Palette(color, color, outline);
+    // The year is always red, never the theme accent.
+    final palette = _Palette(_red, _red, outline);
     if (_palette != palette) {
       _palette = palette;
-      _digits = null;
+      _layout = null;
     }
 
-    final size = mobile ? 26.0 : 32.0;
-    final digits = _digits ??= [
-      for (final ch in text.split(''))
-        _CurvedLayout(
-          text: ch,
-          fontSize: size,
-          palette: palette,
-          accentWords: const {0},
-          redWord: -1,
-          redIndices: const <int>{},
-          color: _red,
-        ),
-    ];
-
-    final tangent = metric.getTangentForOffset(metric.length * .5);
-    if (tangent == null) return;
-
-    // Below the line on desktop, on the far side of the vertical route on
-    // mobile: either way, away from the caption's side.
-    final away = mobile ? const Offset(-1, 0) : const Offset(0, 1);
-    final anchor = tangent.position + away * (mobile ? 34 : 44);
+    final size = mobile
+        ? EnglandRouteText._mobileFontSize
+        : EnglandRouteText._desktopFontSize;
+    // Arabic-Indic digits read left to right, but the sliced layout puts the
+    // first character rightmost (correct for Arabic words). Feed the digits in
+    // reverse so the year still reads ١٩٩٧ on screen.
+    final layout = _layout ??= _CurvedLayout(
+      text: text.split('').reversed.join(),
+      fontSize: size,
+      palette: palette,
+      accentWords: const {0},
+      redWord: -1,
+      redIndices: const <int>{},
+      tracking: size * .2,
+    );
 
     final opacity = ((value - .34) / .4).clamp(0.0, 1.0).toDouble();
     final fading = opacity < 1;
@@ -306,27 +301,20 @@ class EnglandRouteYear {
         Paint()..color = Colors.white.withValues(alpha: opacity),
       );
     }
-
-    // One box per digit, set along a half circle whose opening faces the
-    // route: the middle box sits deepest, the two ends curl back towards the
-    // line. The group is turned as a whole.
-    final radius = mobile ? 34.0 : 46.0;
-    // The row of boxes runs across the arc, so it turns with the route: left
-    // to right under a flat route, top to bottom beside a vertical one.
-    final chord = Offset(away.dy, -away.dx);
-    final count = digits.length;
-    for (var i = 0; i < count; i++) {
-      final phi = math.pi - math.pi * i / (count - 1);
-      final box = digits[i];
-      final point = anchor +
-          chord * (radius * math.cos(phi)) +
-          away * (radius * math.sin(phi));
-      canvas.save();
-      canvas.translate(point.dx, point.dy);
-      final origin = Offset(-box.width / 2, -box.height / 2);
-      box.glyphs.first.outline.paint(canvas, origin);
-      box.glyphs.first.fill.paint(canvas, origin);
-      canvas.restore();
+    if (mobile) {
+      // Mobile route runs vertically: the year mirrors the words, riding the
+      // curve's midpoint on the far side of the line.
+      _paintRowAt(canvas, metric, layout, fraction: .5, clearance: -52);
+    } else {
+      // Desktop: the characters follow the route's curve below the line,
+      // centred on its midpoint, the mirror of the caption above it.
+      _paintAlongPath(
+        canvas,
+        metric,
+        layout,
+        offset: -40,
+        centerFraction: .5,
+      );
     }
     if (fading) canvas.restore();
   }
@@ -386,7 +374,6 @@ class _CurvedLayout {
     required int redWord,
     required Set<int> redIndices,
     this.tracking = 0,
-    Color? color,
   }) {
     final stroke = _strokePaint(palette.outline);
     TextStyle style(Color color) =>
@@ -399,15 +386,14 @@ class _CurvedLayout {
       final word = words[w];
       for (var i = 0; i < word.length; i++) {
         final shaped = _shaped(word, i);
-        final tint = color ??
-            (w == redWord && redIndices.contains(i)
-                ? EnglandRouteText._red
-                : accentWords.contains(w)
-                    ? palette.accent
-                    : palette.ink);
+        final color = w == redWord && redIndices.contains(i)
+            ? EnglandRouteText._red
+            : accentWords.contains(w)
+                ? palette.accent
+                : palette.ink;
         built.add(
           _Glyph(
-            _painter(shaped, style(tint)),
+            _painter(shaped, style(color)),
             _painter(
               shaped,
               TextStyle(
