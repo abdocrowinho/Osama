@@ -30,6 +30,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
   final _routeKey = GlobalKey();
   final _destinationKey = GlobalKey();
   final EnglandRouteText _routeText = EnglandRouteText();
+  final EnglandRouteYear _routeYear = EnglandRouteYear();
   late final AnimationController _controller;
   Offset? _destination;
   bool _reduceMotion = false;
@@ -175,6 +176,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
             mobile: mobile,
             accent: context.palette.brass,
             routeText: _routeText,
+            routeYear: _routeYear,
             captionAccent: context.palette.isDark
                 ? const Color(0xFFD9B878)
                 : const Color(0xFF7A5A22),

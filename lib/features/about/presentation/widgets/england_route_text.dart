@@ -113,41 +113,8 @@ class EnglandRouteText {
     PathMetric metric,
     _CurvedLayout layout, {
     required double offset,
-  }) {
-    final length = metric.length;
-    final probe = metric.getTangentForOffset(length / 2);
-    if (probe == null) return;
-
-    // The sentence must read left-to-right on screen. The route runs from the
-    // About card (right) to England (left), so walk it from its left end.
-    final reversed = probe.vector.dx < 0;
-    final start = (length - layout.width) / 2;
-
-    for (final glyph in layout.glyphs) {
-      final along = start + glyph.center;
-      final distance = reversed ? length - along : along;
-      if (distance < 0 || distance > length) continue;
-
-      final tangent = metric.getTangentForOffset(distance);
-      if (tangent == null) continue;
-
-      // Screen angle computed from the vector (Tangent.angle has the opposite
-      // sign convention to Canvas.rotate).
-      var angle = math.atan2(tangent.vector.dy, tangent.vector.dx);
-      if (reversed) angle += math.pi;
-
-      final normal = Offset(math.sin(angle), -math.cos(angle));
-      final position = tangent.position + normal * offset;
-
-      canvas.save();
-      canvas.translate(position.dx, position.dy);
-      canvas.rotate(angle);
-      final origin = Offset(-glyph.width / 2, -layout.baseline);
-      glyph.outline.paint(canvas, origin);
-      glyph.fill.paint(canvas, origin);
-      canvas.restore();
-    }
-  }
+  }) =>
+      _paintAlongPath(canvas, metric, layout, offset: offset);
 
   // ─────────────────────────── mobile ───────────────────────────
 
@@ -203,6 +170,140 @@ class EnglandRouteText {
       if (fading) canvas.restore();
       canvas.restore();
     }
+  }
+}
+
+// ── shared painting helpers ─────────────────────────────────────────
+
+/// Draws a sliced layout along the route, one glyph per point on the curve,
+/// each rotated to the tangent so the letters follow the path.
+void _paintAlongPath(
+  Canvas canvas,
+  PathMetric metric,
+  _CurvedLayout layout, {
+  required double offset,
+  double centerFraction = .5,
+}) {
+  final length = metric.length;
+  final probe = metric.getTangentForOffset(length / 2);
+  if (probe == null) return;
+
+  // The sentence must read left-to-right on screen. The route runs from the
+  // About card (right) to England (left), so walk it from its left end.
+  final reversed = probe.vector.dx < 0;
+  final start = (length - layout.width) * centerFraction;
+
+  for (final glyph in layout.glyphs) {
+    final along = start + glyph.center;
+    final distance = reversed ? length - along : along;
+    if (distance < 0 || distance > length) continue;
+
+    final tangent = metric.getTangentForOffset(distance);
+    if (tangent == null) continue;
+
+    // Screen angle computed from the vector (Tangent.angle has the opposite
+    // sign convention to Canvas.rotate).
+    var angle = math.atan2(tangent.vector.dy, tangent.vector.dx);
+    if (reversed) angle += math.pi;
+
+    final normal = Offset(math.sin(angle), -math.cos(angle));
+    final position = tangent.position + normal * offset;
+
+    canvas.save();
+    canvas.translate(position.dx, position.dy);
+    canvas.rotate(angle);
+    final origin = Offset(-glyph.width / 2, -layout.baseline);
+    glyph.outline.paint(canvas, origin);
+    glyph.fill.paint(canvas, origin);
+    canvas.restore();
+  }
+}
+
+/// Draws a sliced layout as one horizontal row pinned to a point on the route,
+/// leaning with the tangent the way the mobile words do.
+void _paintRowAt(
+  Canvas canvas,
+  PathMetric metric,
+  _CurvedLayout layout, {
+  required double fraction,
+  required double clearance,
+}) {
+  final tangent = metric.getTangentForOffset(metric.length * fraction);
+  if (tangent == null) return;
+  final angle = math.atan2(tangent.vector.dy, tangent.vector.dx);
+  final normal = Offset(math.sin(angle), -math.cos(angle));
+  final anchor = tangent.position + normal * clearance;
+
+  canvas.save();
+  canvas.translate(anchor.dx, anchor.dy);
+  canvas.rotate(angle - math.pi / 2);
+  for (final glyph in layout.glyphs) {
+    final px = glyph.center - layout.width / 2;
+    final py = layout.height / 2 - glyph.baseline;
+    glyph.outline.paint(canvas, Offset(px, py));
+    glyph.fill.paint(canvas, Offset(px, py));
+  }
+  canvas.restore();
+}
+
+/// Labels the second route curve with the year, sliced and spaced exactly like
+/// the main caption.
+class EnglandRouteYear {
+  EnglandRouteYear({this.text = '١٩٩٧'});
+
+  final String text;
+
+  _CurvedLayout? _layout;
+  _Palette? _palette;
+
+  void paint(
+    Canvas canvas,
+    PathMetric metric, {
+    required double progress,
+    required bool mobile,
+    required Color color,
+    required Color outline,
+  }) {
+    if (metric.length <= 0) return;
+    final value = progress.clamp(0.0, 1.0).toDouble();
+    if (value < .34) return;
+
+    final palette = _Palette(color, color, outline);
+    if (_palette != palette) {
+      _palette = palette;
+      _layout = null;
+    }
+
+    final size = mobile
+        ? EnglandRouteText._mobileFontSize
+        : EnglandRouteText._desktopFontSize;
+    // Arabic-Indic digits read left to right, but the sliced layout puts the
+    // first character rightmost (correct for Arabic words). Feed the digits in
+    // reverse so the year still reads ١٩٩٧ on screen.
+    final layout = _layout ??= _CurvedLayout(
+      text: text.split('').reversed.join(),
+      fontSize: size,
+      palette: palette,
+      accentWords: const {0},
+      redWord: -1,
+      redIndices: const <int>{},
+      tracking: size * .2,
+    );
+
+    final opacity = ((value - .34) / .4).clamp(0.0, 1.0).toDouble();
+    final fading = opacity < 1;
+    if (fading) {
+      canvas.saveLayer(
+        null,
+        Paint()..color = Colors.white.withValues(alpha: opacity),
+      );
+    }
+    if (mobile) {
+      _paintRowAt(canvas, metric, layout, fraction: .46, clearance: -28);
+    } else {
+      _paintAlongPath(canvas, metric, layout, offset: 12, centerFraction: .82);
+    }
+    if (fading) canvas.restore();
   }
 }
 
