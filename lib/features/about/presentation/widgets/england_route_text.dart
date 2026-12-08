@@ -37,6 +37,7 @@ class EnglandRouteText {
   ];
   static const double _stackClearance = 40; // keeps the column off the flag
   static const double _stackGap = 4;
+  static const double _desktopFontSize = 24;
   static const double _mobileFontSize = 20;
   static const double _stackStart = .24; // route progress when word 0 appears
   static const double _stackStep = .08; // delay between words
@@ -88,11 +89,12 @@ class EnglandRouteText {
 
   _CurvedLayout _curvedLayout(_Palette palette) => _curved ??= _CurvedLayout(
         text: _sourceText,
-        fontSize: 22,
+        fontSize: _desktopFontSize,
         palette: palette,
         accentWords: _accentWords,
         redWord: _redWord,
         redIndices: redIndices.toSet(),
+        tracking: _desktopFontSize * .2,
       );
 
   _StackedLayout _stackedLayout(_Palette palette) =>
