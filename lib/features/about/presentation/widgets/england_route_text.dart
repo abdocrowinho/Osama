@@ -37,7 +37,7 @@ class EnglandRouteText {
   ];
   static const double _stackClearance = 40; // keeps the column off the flag
   static const double _stackGap = 4;
-  static const double _mobileFontSize = 14;
+  static const double _mobileFontSize = 15;
   static const double _stackStart = .24; // route progress when word 0 appears
   static const double _stackStep = .08; // delay between words
   static const double _stackSpan = .16; // fade/slide time of each word
@@ -174,8 +174,8 @@ class EnglandRouteText {
       final t = Curves.easeOutCubic.transform(raw);
 
       if (t > 0) {
-        final x = left + (layout.width - row.width) / 2 - 10 * (1 - t);
-        final y = top + 6 * (1 - t);
+        final x = left + (layout.width - row.width) / 2 - 16 * (1 - t);
+        final y = top + 14 * (1 - t);
         final fading = t < 1;
         if (fading) {
           canvas.saveLayer(
