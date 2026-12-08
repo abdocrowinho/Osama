@@ -5,6 +5,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'about_cards.dart';
 import 'england_flag.dart';
 import 'england_route_painter.dart';
+import 'england_route_text.dart';
 import 'experience_count.dart';
 import 'marble_text_card.dart';
 
@@ -26,6 +27,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
     with SingleTickerProviderStateMixin {
   final _routeKey = GlobalKey();
   final _destinationKey = GlobalKey();
+  final EnglandRouteText _routeText = EnglandRouteText();
   late final AnimationController _controller;
   Offset? _destination;
   bool _reduceMotion = false;
@@ -96,7 +98,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
           const ExperienceCount(),
           const SizedBox(height: 2),
           SizedBox(
-            height: 100,
+            height: 152,
             width: double.infinity,
             child: LayoutBuilder(
               builder: (context, constraints) => _routeLayer(
@@ -106,6 +108,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
               ),
             ),
           ),
+          const SizedBox(height: 12),
           _destinationCard(mobile: true),
         ],
       );
@@ -166,6 +169,7 @@ class _EnglandJourneyState extends State<EnglandJourney>
                 : (_controller.value / .7).clamp(0.0, 1.0).toDouble(),
             mobile: mobile,
             accent: context.palette.brass,
+            routeText: _routeText,
           ),
         ),
       ),
