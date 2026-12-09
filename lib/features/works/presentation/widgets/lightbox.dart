@@ -32,10 +32,10 @@ class _LightboxBody extends StatelessWidget {
     final key = event.logicalKey;
     if (key == LogicalKeyboardKey.escape) cubit.onIntent(const WorkClosed());
     if (key == LogicalKeyboardKey.arrowLeft) {
-      cubit.onIntent(const WorkStepped(1));
+      cubit.onIntent(const WorkStepped(-1));
     }
     if (key == LogicalKeyboardKey.arrowRight) {
-      cubit.onIntent(const WorkStepped(-1));
+      cubit.onIntent(const WorkStepped(1));
     }
     return KeyEventResult.handled;
   }
@@ -66,11 +66,63 @@ class _LightboxBody extends StatelessWidget {
               left: 0,
               child: _TopBar(title: item.title),
             ),
+            _Arrow(
+              alignment: Alignment.centerLeft,
+              icon: Icons.chevron_left_rounded,
+              tooltip: 'اللي قبله',
+              onTap: () => cubit.onIntent(const WorkStepped(-1)),
+            ),
+            _Arrow(
+              alignment: Alignment.centerRight,
+              icon: Icons.chevron_right_rounded,
+              tooltip: 'اللي بعده',
+              onTap: () => cubit.onIntent(const WorkStepped(1)),
+            ),
           ]),
         ),
       ),
     );
   }
+}
+
+class _Arrow extends StatelessWidget {
+  const _Arrow({
+    required this.alignment,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final Alignment alignment;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: alignment,
+        child: Tooltip(
+          message: tooltip,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0x66000000),
+              ),
+              child: Icon(
+                icon,
+                size: 30,
+                color: AppColors.textLight,
+                textDirection: TextDirection.ltr,
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _TopBar extends StatelessWidget {

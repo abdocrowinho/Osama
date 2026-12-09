@@ -139,6 +139,14 @@ class _SitePageState extends State<SitePage> {
           backgroundColor: context.palette.background,
           body: ScrollOffsetScope(
             offset: _offset,
+            jumpTo: (target) {
+              if (!_scroll.hasClients) return;
+              _scroll.animateTo(
+                target.clamp(0.0, _scroll.position.maxScrollExtent),
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.easeOutCubic,
+              );
+            },
             child: Listener(
             onPointerDown: _onPointerDown,
             onPointerUp: _onPointerUp,
