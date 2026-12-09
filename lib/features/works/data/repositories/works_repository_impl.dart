@@ -11,7 +11,7 @@ class WorksRepositoryImpl implements WorksRepository {
   static const _works = [
     WorkItem(number: 1, title: 'أرضية لوبي رخامية', aspectRatio: 1.793),
     WorkItem(number: 2, title: 'جدار رخامي بعروق دافئة', aspectRatio: 0.749),
-    WorkItem(number: 3, title: 'سلم داخلي حلزوني', aspectRatio: 0.5647, containPhoto: true),
+    WorkItem(number: 3, title: 'سلم داخلي حلزوني', aspectRatio: 0.5647),
     WorkItem(number: 4, title: 'جدار رخامي بتصميم متماثل', aspectRatio: 1.335),
     WorkItem(number: 5, title: 'عمود رخامي', aspectRatio: 0.651),
     WorkItem(number: 6, title: 'حائط رخامي وخزائن', aspectRatio: 1.0),
