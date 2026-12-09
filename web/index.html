@@ -108,8 +108,9 @@
     }
     #boot .logo {
       position: relative;
-      width: min(calc(clamp(150px, 30vh, 260px) * 3.2327586), 90vw);
-      aspect-ratio: 375 / 116;
+      height: clamp(150px, 30vh, 260px);
+      aspect-ratio: 116 / 375;
+      max-width: min(60vw, 100%);
     }
     #boot .logo-dark-theme { display: none; }
     @media (prefers-color-scheme: dark) {
@@ -231,11 +232,14 @@
       var frame = 0;
       var fallback;
 
-      var slabs = boot.querySelector('.slabs');
+      var slabs = boot.querySelectorAll('.slabs');
       var diamond = boot.querySelector('.diamond');
       var ring = boot.querySelector('.ring');
       var copy = boot.querySelector('.copy');
 
+      function setSlabs(clip) {
+        for (var i = 0; i < slabs.length; i++) slabs[i].style.clipPath = clip;
+      }
       function clamp01(value) {
         return Math.min(1, Math.max(0, value));
       }
@@ -263,7 +267,7 @@
         var progress = clamp01((now - startTime) / 3200);
 
         var build = stepped(interval(progress, .05, .5));
-        slabs.style.clipPath = 'inset(' + (100 - 81 * build) + '% 0 0 0)';
+        setSlabs('inset(' + (100 - 81 * build) + '% 0 0 0)');
 
         var land = interval(progress, .5, .72);
         diamond.style.opacity = land;
@@ -295,7 +299,7 @@
         window.clearTimeout(fallback);
 
         if (reducedMotion) {
-          slabs.style.clipPath = 'inset(19% 0 0 0)';
+          setSlabs('inset(19% 0 0 0)');
           diamond.style.opacity = '1';
           diamond.style.transform = 'none';
           copy.style.opacity = '1';
