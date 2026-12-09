@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
-import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/features/content/domain/entities/service_item.dart';
+import 'package:osama_marble/features/works/presentation/widgets/work_photo.dart';
 import 'package:osama_marble/features/content/presentation/cubit/content_cubit.dart';
 import 'package:osama_marble/features/content/presentation/state/content_state.dart';
 
@@ -90,8 +90,8 @@ class _Preview extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 280),
-            child: Image.asset(
-              Assets.work(item.photoNumber),
+            child: WorkPhoto(
+              number: item.photoNumber,
               key: ValueKey(item.photoNumber),
               fit: BoxFit.cover,
               width: double.infinity,
@@ -175,8 +175,8 @@ class _ServiceRow extends StatelessWidget {
                   child: SizedBox(
                     width: 76,
                     height: 62,
-                    child: Image.asset(
-                      Assets.work(item.photoNumber),
+                    child: WorkPhoto(
+                      number: item.photoNumber,
                       fit: BoxFit.cover,
                     ),
                   ),

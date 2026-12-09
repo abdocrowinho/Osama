@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:osama_marble/features/works/presentation/widgets/work_photo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
@@ -143,7 +144,7 @@ class _HeroImage extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset('assets/images/webp/work_16.webp', fit: BoxFit.cover),
+              const WorkPhoto(number: 16, fit: BoxFit.cover),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
