@@ -30,5 +30,6 @@ class WorksRepositoryImpl implements WorksRepository {
     WorkItem(number: 23, title: 'بلكونة بالترافرتين', aspectRatio: 1344 / 756),
     WorkItem(number: 24, title: 'مدفأة رخام', aspectRatio: 864 / 1152),
     WorkItem(number: 25, title: 'شلال جرانيت', aspectRatio: 1344 / 756),
+    WorkItem(number: 26, title: 'حوض منحوت', aspectRatio: 864 / 1152),
   ];
 }
