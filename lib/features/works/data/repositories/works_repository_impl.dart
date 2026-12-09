@@ -1,12 +1,73 @@
-// The approved photos. Aspect ratios are the real image proportions.
+// The approved photos. Titles and proportions are the real ones; the address
+// of each image comes from the `works-list` function of the same Supabase
+// project the marble catalogue and the behind-the-scenes clips talk to.
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:osama_marble/features/works/data/dto/work_dto.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/domain/repositories/works_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+/// The list is cached so a repeat visit paints from disk, and [fallback] keeps
+/// the grid full when neither the endpoint nor the cache answers.
 class WorksRepositoryImpl implements WorksRepository {
-  const WorksRepositoryImpl();
+  WorksRepositoryImpl({http.Client? client}) : _client = client ?? http.Client();
+
+  final http.Client _client;
+
+  static const endpoint =
+      'https://pffnxgtxffjxhvocdfsw.supabase.co/functions/v1/works-list';
+  static const _key = 'osama_works_v1';
 
   @override
-  List<WorkItem> load() => _works;
+  List<WorkItem> load() => fallback();
+
+  /// The grid's floor: the photos as they were last approved, drawn from the
+  /// bundled assets until the endpoint answers.
+  static List<WorkItem> fallback() => _works;
+
+  @override
+  Future<List<WorkItem>?> cached() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_key);
+    if (raw == null) return null;
+    try {
+      final works = _parse(jsonDecode(raw) as Map<String, dynamic>);
+      return works.isEmpty ? null : works;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<List<WorkItem>> fetch() async {
+    final response = await _client
+        .get(Uri.parse(endpoint))
+        .timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('works-list ${response.statusCode}');
+    }
+    final json =
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    final works = _parse(json);
+    if (works.isEmpty) throw Exception('works-list returned no photos');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, jsonEncode(json));
+    return works;
+  }
+
+  List<WorkItem> _parse(Map<String, dynamic> json) {
+    final raw = json['items'] as List? ?? const [];
+    final works = <WorkItem>[];
+    for (final entry in raw) {
+      if (entry is! Map) continue;
+      final dto = WorkDto.fromJson(Map<String, dynamic>.from(entry));
+      if (dto == null) continue;
+      works.add(dto.toEntity());
+    }
+    return works;
+  }
 
   static const _works = [
     WorkItem(number: 1, title: 'أرضية لوبي رخامية', aspectRatio: 1.793),

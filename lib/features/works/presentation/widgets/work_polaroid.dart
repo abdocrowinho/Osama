@@ -125,6 +125,7 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
               Positioned.fill(
                 child: LazyPhoto(
                   asset: Assets.work(widget.item.number),
+                  url: widget.item.imageUrl,
                   fit: widget.item.containPhoto
                       ? BoxFit.contain
                       : BoxFit.cover,

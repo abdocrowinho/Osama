@@ -14,12 +14,26 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
   final GetWorks _getWorks;
   final StepWorkSelection _step;
 
+  /// Swaps the grid over to the photos the endpoint serves. A failure at any
+  /// step leaves what is already on screen.
+  Future<void> _hydrate() async {
+    final cached = await _getWorks.cached();
+    if (cached != null && !isClosed) emit(state.withWorks(cached));
+    try {
+      final live = await _getWorks.fetch();
+      if (!isClosed) emit(state.withWorks(live));
+    } catch (_) {
+      // Keep the bundled or cached list; the grid never goes empty.
+    }
+  }
+
   @override
   void onIntent(WorksIntent intent) {
     switch (intent) {
       case WorksStarted():
-        final works = _getWorks();
-        emit(WorksState(works: works));
+        // The bundled list paints first, then the cache, then the endpoint.
+        emit(WorksState(works: _getWorks()));
+        _hydrate();
       case WorkOpened(:final number):
         final index = state.works.indexWhere((w) => w.number == number);
         emit(state.withSelection(index < 0 ? null : index));

@@ -25,7 +25,7 @@ void configureDependencies() {
   serviceLocator
     ..registerLazySingleton<SiteContentRepository>(
         () => const SiteContentRepositoryImpl())
-    ..registerLazySingleton<WorksRepository>(() => const WorksRepositoryImpl())
+    ..registerLazySingleton<WorksRepository>(() => WorksRepositoryImpl())
     ..registerLazySingleton<ThemeStore>(() => const SharedThemeStore())
     ..registerLazySingleton<ContactRepository>(
         () => const ContactRepositoryImpl())

@@ -8,9 +8,20 @@ class GetWorks {
   final WorksRepository _repository;
 
   /// Sorted by the photo number, so the captions run ١ ٢ ٣ down the page.
-  List<WorkItem> call() {
-    final works = [..._repository.load()];
-    works.sort((a, b) => a.number.compareTo(b.number));
-    return works;
+  List<WorkItem> call() => _sorted(_repository.load());
+
+  /// The list saved from the last successful visit, when there is one.
+  Future<List<WorkItem>?> cached() async {
+    final works = await _repository.cached();
+    return works == null ? null : _sorted(works);
+  }
+
+  /// The live list from the works endpoint.
+  Future<List<WorkItem>> fetch() async => _sorted(await _repository.fetch());
+
+  List<WorkItem> _sorted(List<WorkItem> works) {
+    final list = [...works];
+    list.sort((a, b) => a.number.compareTo(b.number));
+    return list;
   }
 }

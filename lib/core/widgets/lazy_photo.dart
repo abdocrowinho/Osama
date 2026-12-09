@@ -3,9 +3,13 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class LazyPhoto extends StatefulWidget {
-  const LazyPhoto({super.key, required this.asset, this.cacheWidth = 640, this.fit = BoxFit.cover, this.background});
+  const LazyPhoto({super.key, this.asset = '', this.url, this.cacheWidth = 640, this.fit = BoxFit.cover, this.background});
 
   final String asset;
+
+  /// Address of the photo when it comes from the works endpoint. Falls back to
+  /// [asset] if the request fails.
+  final String? url;
 
   /// Decode width in physical pixels: the polaroids render at a few hundred
   /// logical pixels, so decoding the full asset wastes memory on phones.
@@ -32,27 +36,47 @@ class _LazyPhotoState extends State<LazyPhoto> {
     setState(() => _load = true);
   }
 
+  bool get _remote => widget.url != null && widget.url!.isNotEmpty;
+
   @override
   Widget build(BuildContext context) => ColoredBox(
         color: widget.background ?? context.palette.background,
         child: VisibilityDetector(
           key: _key,
           onVisibilityChanged: _onVisibility,
-          child: _load
-              ? Image.asset(
-                  widget.asset,
-                  fit: widget.fit,
-                  cacheWidth: widget.cacheWidth,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, __, ___) => const SizedBox.expand(),
-                  frameBuilder: (context, child, frame, sync) =>
-                      AnimatedOpacity(
-                    opacity: sync || frame != null ? 1 : 0,
-                    duration: const Duration(milliseconds: 220),
-                    child: child,
-                  ),
-                )
-              : const SizedBox.expand(),
+          child: _load ? _photo() : const SizedBox.expand(),
         ),
+      );
+
+  Widget _photo() {
+    if (_remote) {
+      return Image.network(
+        widget.url!,
+        fit: widget.fit,
+        cacheWidth: widget.cacheWidth,
+        gaplessPlayback: true,
+        errorBuilder: (_, __, ___) => _local(),
+        frameBuilder: _fade,
+      );
+    }
+    return _local();
+  }
+
+  Widget _local() => widget.asset.isEmpty
+      ? const SizedBox.expand()
+      : Image.asset(
+          widget.asset,
+          fit: widget.fit,
+          cacheWidth: widget.cacheWidth,
+          gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => const SizedBox.expand(),
+          frameBuilder: _fade,
+        );
+
+  Widget _fade(BuildContext context, Widget child, int? frame, bool sync) =>
+      AnimatedOpacity(
+        opacity: sync || frame != null ? 1 : 0,
+        duration: const Duration(milliseconds: 220),
+        child: child,
       );
 }

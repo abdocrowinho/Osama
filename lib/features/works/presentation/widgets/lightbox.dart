@@ -54,11 +54,17 @@ class _LightboxBody extends StatelessWidget {
           child: Stack(children: [
             // The whole photo, at its own proportions, inside the viewport.
             Positioned.fill(
-              child: Image.asset(
-                Assets.work(item.number),
-                fit: BoxFit.contain,
-                alignment: Alignment.center,
-              ),
+              child: item.imageUrl != null && item.imageUrl!.isNotEmpty
+                  ? Image.network(
+                      item.imageUrl!,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.center,
+                    )
+                  : Image.asset(
+                      Assets.work(item.number),
+                      fit: BoxFit.contain,
+                      alignment: Alignment.center,
+                    ),
             ),
             Positioned(
               top: -52,

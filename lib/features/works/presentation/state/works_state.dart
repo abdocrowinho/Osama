@@ -14,6 +14,11 @@ class WorksState extends Equatable {
   WorkItem? get selected =>
       selectedIndex == null ? null : works[selectedIndex!];
 
+  WorksState withWorks(List<WorkItem> next) => WorksState(
+        works: next,
+        selectedIndex: null,
+      );
+
   WorksState withSelection(int? index) => WorksState(
         works: works,
         selectedIndex: index,
