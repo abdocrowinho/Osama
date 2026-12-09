@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
-import 'package:osama_marble/core/widgets/lazy_photo.dart';
+import 'package:osama_marble/core/widgets/lazy_network_photo.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:video_player/video_player.dart';
 
@@ -173,9 +173,9 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    LazyPhoto(
-                      asset: widget.item.posterAsset,
-                      cacheWidth: 640,
+                    LazyNetworkPhoto(
+                      url: widget.item.posterUrl,
+                      cacheWidth: 720,
                     ),
                     if (_isReady) _video(),
                     _scrim(),
