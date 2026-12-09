@@ -62,7 +62,7 @@ class IntroCopy extends StatelessWidget {
         textAlign: _align,
         style: const TextStyle(
           color: introGold,
-          fontFamily: 'Plex',
+          fontFamily: 'ReemKufi',
           fontSize: 11,
           letterSpacing: 4,
           fontWeight: FontWeight.w500,

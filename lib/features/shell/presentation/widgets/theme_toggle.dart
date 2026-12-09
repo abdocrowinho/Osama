@@ -43,7 +43,7 @@ class ThemeToggle extends StatelessWidget {
                 Text(
                   state.isDarkTheme ? 'نهاري' : 'ليلي',
                   style: TextStyle(
-                    fontFamily: 'Plex',
+                    fontFamily: 'ReemKufi',
                     fontSize: 15,
                     height: 1.4,
                     color: color,

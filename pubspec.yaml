@@ -38,6 +38,9 @@ flutter:
         - asset: assets/fonts/Amiri-Regular.ttf
         - asset: assets/fonts/Amiri-Bold.ttf
           weight: 700
+    - family: ReemKufi
+      fonts:
+        - asset: assets/fonts/ReemKufi-Regular.ttf
     - family: Plex
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf

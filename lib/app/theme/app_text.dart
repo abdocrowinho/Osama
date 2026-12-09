@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-/// Two voices: Amiri for titles (calligraphic serif), Plex Arabic for text.
+/// Two voices: Amiri for titles (calligraphic serif), Reem Kufi for UI text.
 abstract final class AppText {
   static TextStyle display(double size, {Color? color}) =>
       TextStyle(
@@ -14,7 +14,7 @@ abstract final class AppText {
   static TextStyle body(double size,
           {Color? color, FontWeight weight = FontWeight.w400}) =>
       TextStyle(
-        fontFamily: 'Plex',
+        fontFamily: 'ReemKufi',
         fontSize: size,
         height: 1.68,
         color: color,
@@ -31,7 +31,7 @@ abstract final class AppText {
       );
 
   static TextStyle label({Color? color}) => TextStyle(
-        fontFamily: 'Plex',
+        fontFamily: 'ReemKufi',
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,

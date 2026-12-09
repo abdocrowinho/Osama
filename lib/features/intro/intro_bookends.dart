@@ -112,7 +112,7 @@ class IntroBookendScene extends StatelessWidget {
             textDirection: TextDirection.ltr,
             style: const TextStyle(
               color: introGold,
-              fontFamily: 'Plex',
+              fontFamily: 'ReemKufi',
               fontSize: 12,
               letterSpacing: 5,
             ),
