@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
@@ -6,6 +9,8 @@ import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_heading.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_stage_frame.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
+import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
+import 'package:osama_marble/features/works/presentation/state/works_state.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_world.dart';
 
 class WorksStage extends StatefulWidget {
@@ -27,10 +32,18 @@ class _WorksStageState extends State<WorksStage> {
   double _sectionStart = 0;
   Size _viewport = Size.zero;
   bool _mobile = false;
+  WorksCubit? _cubit;
+  StreamSubscription<WorksState>? _selection;
+  int? _lastSelected;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (_selection == null) {
+      _cubit = context.read<WorksCubit>();
+      _lastSelected = _cubit!.state.selectedIndex;
+      _selection = _cubit!.stream.listen(_onSelection);
+    }
     final next = context
         .getInheritedWidgetOfExactType<ScrollOffsetScope>()
         ?.notifier;
@@ -52,8 +65,24 @@ class _WorksStageState extends State<WorksStage> {
     }
   }
 
+  /// A phone closes the photo viewer back onto the wall: the page slides to the
+  /// photo the reader stopped on instead of the start of the wall.
+  void _onSelection(WorksState state) {
+    final selected = state.selectedIndex;
+    final previous = _lastSelected;
+    _lastSelected = selected;
+    if (selected != null || previous == null || !_mobile) return;
+    final count = widget.items.length;
+    if (count < 2) return;
+    final maxScroll = _trackHeight(_viewport.height, true) - _viewport.height;
+    if (maxScroll <= 0) return;
+    final progress = (.96 * previous / (count - 1)).clamp(0.0, 1.0);
+    ScrollOffsetScope.jump(context, _sectionStart + progress * maxScroll);
+  }
+
   @override
   void dispose() {
+    _selection?.cancel();
     _scrollNotifier?.removeListener(_handleScroll);
     _progress.dispose();
     _completeProgress.dispose();

@@ -1,6 +1,7 @@
 // Behind-the-scenes clips, hung under the works wall as paper prints.
 // Posters only: no clip is fetched until its own play badge is pressed.
 import 'package:flutter/material.dart';
+import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
@@ -21,6 +22,7 @@ class BehindScenesSection extends StatefulWidget {
 
 class _BehindScenesSectionState extends State<BehindScenesSection> {
   final ValueNotifier<int?> _playing = ValueNotifier(null);
+  final Map<int, GlobalKey> _cardKeys = {};
   final ClipRepositoryImpl _repository = ClipRepositoryImpl();
 
   /// Starts from the last known clips so the wall is never empty, then takes
@@ -105,7 +107,10 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
               child: Reveal(
                 delay: Duration(milliseconds: 60 * (index % columns)),
                 child: ClipPolaroid(
-                  key: ValueKey('clip-${_clips[index].number}'),
+                  key: _cardKeys.putIfAbsent(
+                    _clips[index].number,
+                    () => GlobalKey(debugLabel: 'clip-card'),
+                  ),
                   item: _clips[index],
                   width: tileWidth,
                   rotation: _rotation(index),
@@ -127,16 +132,34 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
   /// can exist, and it takes the sound with it when it closes.
   Future<void> _open(BuildContext context, ClipItem item) async {
     final index = _clips.indexWhere((clip) => clip.number == item.number);
+    var seen = item.number;
     _playing.value = item.number;
     await showDialog<void>(
       context: context,
       barrierColor: const Color(0xF2000000),
+      barrierDismissible: false,
       builder: (_) => ClipOverlay(
         items: List<ClipItem>.of(_clips),
         index: index < 0 ? 0 : index,
+        onIndexChanged: (i) => seen = _clips[i].number,
       ),
     );
     _playing.value = null;
+    if (!context.mounted) return;
+    _comeBackTo(context, seen);
+  }
+
+  /// Closing the clip leaves the wall on the card the reader stopped on.
+  void _comeBackTo(BuildContext context, int number) {
+    final box = _cardKeys[number]?.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final screen = MediaQuery.sizeOf(context);
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = top + box.size.height;
+    final comfortable = screen.height * .15;
+    if (top >= comfortable && bottom <= screen.height - comfortable) return;
+    final documentTop = top + ScrollOffsetScope.of(context);
+    ScrollOffsetScope.jump(context, documentTop - screen.height * .32);
   }
 
   int _columns(double width) {

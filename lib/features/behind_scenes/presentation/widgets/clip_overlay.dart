@@ -11,10 +11,14 @@ class ClipOverlay extends StatefulWidget {
     super.key,
     required this.items,
     required this.index,
+    this.onIndexChanged,
   });
 
   final List<ClipItem> items;
   final int index;
+
+  /// Tells the wall which clip is on screen, so closing can come back to it.
+  final ValueChanged<int>? onIndexChanged;
 
   @override
   State<ClipOverlay> createState() => _ClipOverlayState();
@@ -32,6 +36,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
   @override
   void initState() {
     super.initState();
+    widget.onIndexChanged?.call(_index);
     _open();
   }
 
@@ -44,6 +49,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
       _index = (_index + delta + count) % count;
       _failed = false;
     });
+    widget.onIndexChanged?.call(_index);
     _open();
   }
 
