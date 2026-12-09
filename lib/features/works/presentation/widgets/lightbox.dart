@@ -113,7 +113,12 @@ class _Arrow extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: Color(0x66000000),
               ),
-              child: Icon(icon, size: 30, color: AppColors.textLight),
+              child: Icon(
+                icon,
+                size: 30,
+                color: AppColors.textLight,
+                textDirection: TextDirection.ltr,
+              ),
             ),
           ),
         ),

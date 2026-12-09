@@ -145,7 +145,11 @@ class _ClipOverlayState extends State<ClipOverlay> {
                 padding: const EdgeInsets.all(6),
                 child: IconButton(
                   onPressed: () => _step(-1),
-                  icon: const Icon(Icons.chevron_left_rounded, size: 34),
+                  icon: const Icon(
+                    Icons.chevron_left_rounded,
+                    size: 34,
+                    textDirection: TextDirection.ltr,
+                  ),
                   color: const Color(0xFFF1EDE5),
                   tooltip: 'اللي قبله',
                 ),
@@ -159,7 +163,11 @@ class _ClipOverlayState extends State<ClipOverlay> {
                 padding: const EdgeInsets.all(6),
                 child: IconButton(
                   onPressed: () => _step(1),
-                  icon: const Icon(Icons.chevron_right_rounded, size: 34),
+                  icon: const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 34,
+                    textDirection: TextDirection.ltr,
+                  ),
                   color: const Color(0xFFF1EDE5),
                   tooltip: 'اللي بعده',
                 ),
