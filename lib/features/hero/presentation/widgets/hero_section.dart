@@ -115,14 +115,13 @@ class _HeroCopy extends StatelessWidget {
               children: [
                 _MarbleHeroButton(
                   label: 'شاهد أعمالنا',
-                  image: 'assets/images/webp/galaxy.webp',
+                  primary: true,
                   onTap: () => context
                       .read<ShellCubit>()
                       .onIntent(const SectionRequested(SiteSection.works)),
                 ),
                 _MarbleHeroButton(
                   label: 'اطلب معاينة',
-                  image: 'assets/images/webp/calacatta.webp',
                   onTap: () => context.read<ContactCubit>().onIntent(
                       const ChannelPressed(ContactChannel.whatsapp)),
                 ),
@@ -180,50 +179,81 @@ class _HeroImage extends StatelessWidget {
 }
 
 
-class _MarbleHeroButton extends StatelessWidget {
+class _MarbleHeroButton extends StatefulWidget {
   const _MarbleHeroButton({
     required this.label,
-    required this.image,
     required this.onTap,
+    this.primary = false,
   });
 
   final String label;
-  final String image;
   final VoidCallback onTap;
+  final bool primary;
+
+  @override
+  State<_MarbleHeroButton> createState() => _MarbleHeroButtonState();
+}
+
+class _MarbleHeroButtonState extends State<_MarbleHeroButton> {
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
-    final dark = context.palette.isDark;
-    return Material(
-      color: dark ? const Color(0xFF202629) : const Color(0xFFF8F7F4),
-      borderRadius: BorderRadius.circular(9),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 14, 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(5),
-                child: Image.asset(
-                  image,
-                  width: 30,
-                  height: 30,
-                  fit: BoxFit.cover,
-                ),
+    final palette = context.palette;
+    final dark = palette.isDark;
+    final primary = widget.primary;
+    final base = primary
+        ? palette.panel
+        : (dark ? const Color(0xFF202629) : const Color(0xFFF8F7F4));
+    final idleBorder = primary
+        ? palette.panel
+        : (dark ? const Color(0x24FFFFFF) : const Color(0x1A202A25));
+    final idleText = primary ? palette.onPanel : palette.textPrimary;
+    // A true warm gold for the hover state: the palette's "brass" token is a
+    // muted sage (#5F6B60), which reads olive on this surface.
+    final gold = dark ? const Color(0xFFC9A75A) : const Color(0xFFB08D3F);
+    final hoverFill = primary
+        ? gold
+        : Color.alphaBlend(gold.withValues(alpha: .10), base);
+    final hoverText = primary ? const Color(0xFF202A25) : gold;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
+          constraints: const BoxConstraints(minHeight: 46),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 13),
+          decoration: BoxDecoration(
+            color: _hovered ? hoverFill : base,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(
+              color: _hovered ? gold : idleBorder,
+            ),
+            boxShadow: _hovered
+                ? [
+                    BoxShadow(
+                      color: gold.withValues(alpha: .26),
+                      blurRadius: 18,
+                      offset: const Offset(0, 7),
+                    ),
+                  ]
+                : const [],
+          ),
+          child: Center(
+            child: Text(
+              widget.label,
+              style: AppText.body(
+                13,
+                color: _hovered ? hoverText : idleText,
+                weight: FontWeight.w500,
               ),
-              const SizedBox(width: 9),
-              Text(
-                label,
-                style: AppText.body(
-                  12,
-                  color: context.palette.textPrimary,
-                  weight: FontWeight.w500,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

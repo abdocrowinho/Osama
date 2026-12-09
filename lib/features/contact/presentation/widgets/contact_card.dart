@@ -3,7 +3,6 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/contact/presentation/intent/contact_intent.dart';
-import 'package:osama_marble/features/contact/presentation/widgets/contact_channel_icon.dart';
 
 class ContactCard extends StatefulWidget {
   const ContactCard({
@@ -39,13 +38,6 @@ class _ContactCardState extends State<ContactCard> {
         ContactChannel.email => const Color(0xFF7770A8),
       };
 
-  String _marbleAsset() => switch (widget.channel) {
-        ContactChannel.whatsapp => 'assets/images/webp/indian_green.webp',
-        ContactChannel.call => 'assets/images/webp/calacatta.webp',
-        ContactChannel.map => 'assets/images/webp/glala.webp',
-        ContactChannel.email => 'assets/images/webp/galaxy.webp',
-      };
-
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -64,83 +56,55 @@ class _ContactCardState extends State<ContactCard> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
+          transform: Matrix4.translationValues(0, _hovered ? -2 : 0, 0),
           constraints: BoxConstraints.tightFor(
             height: mobile ? 82 : 92,
           ),
           padding: EdgeInsets.symmetric(
-            horizontal: mobile ? 9 : 12,
-            vertical: mobile ? 8 : 10,
+            horizontal: mobile ? 14 : 16,
+            vertical: mobile ? 10 : 12,
           ),
           decoration: BoxDecoration(
-            color: palette.panel,
+            color: _hovered
+                ? Color.alphaBlend(accent.withValues(alpha: .07), palette.panel)
+                : palette.panel,
             borderRadius: BorderRadius.circular(11),
             border: Border.all(
-              color: accent.withValues(alpha: _hovered ? .65 : .22),
+              color: accent.withValues(alpha: _hovered ? .85 : .22),
             ),
             boxShadow: [
               BoxShadow(
-                color: accent.withValues(alpha: _hovered ? .12 : .045),
-                blurRadius: _hovered ? 13 : 7,
-                offset: const Offset(0, 3),
+                color: accent.withValues(alpha: _hovered ? .18 : .045),
+                blurRadius: _hovered ? 18 : 7,
+                offset: Offset(0, _hovered ? 7 : 3),
               ),
             ],
           ),
-          child: Row(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: Image.asset(
-                  _marbleAsset(),
-                  width: mobile ? 27 : 32,
-                  height: mobile ? 27 : 32,
-                  fit: BoxFit.cover,
+              Text(
+                widget.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.label(color: accent).copyWith(
+                  fontSize: mobile ? 11 : 12,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(width: mobile ? 7 : 9),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        ChannelIcon(
-                          channel: widget.channel,
-                          size: mobile ? 14 : 16,
-                          color: accent,
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            widget.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.label(color: accent).copyWith(
-                              fontSize: mobile ? 10 : 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      value,
-                      maxLines: widget.showMap ? 2 : 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.body(
-                        mobile ? 9 : 10,
-                        color: hasValue ? palette.textPrimary : palette.muted,
-                        weight: FontWeight.w500,
-                      ).copyWith(height: 1.25),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.arrow_outward_rounded,
-                size: 13,
-                color: accent.withValues(alpha: .8),
+              const SizedBox(height: 6),
+              Text(
+                value,
+                maxLines: widget.showMap ? 2 : 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.body(
+                  mobile ? 10 : 11,
+                  color: hasValue
+                      ? palette.onPanel
+                      : palette.onPanel.withValues(alpha: .48),
+                  weight: FontWeight.w500,
+                ).copyWith(height: 1.25),
               ),
             ],
           ),
@@ -152,4 +116,3 @@ class _ContactCardState extends State<ContactCard> {
 
 String _isolate(String value) =>
     value.startsWith('+') || value.contains('@') ? '\u202A$value\u202C' : value;
-
