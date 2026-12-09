@@ -136,33 +136,12 @@ class _WorksStageState extends State<WorksStage> {
         windowHeight: windowHeight,
       );
     }
-    final base = desktopWorksLayout(
-      count: widget.items.length,
-      windowWidth: viewport.width,
-      windowHeight: windowHeight,
-    );
-    final widths = [
-      for (final item in widget.items) base.cardWidth * item.cardScale,
-    ];
-    final heights = [
-      for (var i = 0; i < widget.items.length; i++)
-        _cardHeight(widget.items[i], widths[i]),
-    ];
     return desktopWorksLayout(
       count: widget.items.length,
       windowWidth: viewport.width,
       windowHeight: windowHeight,
-      itemHeights: heights,
-      itemWidths: widths,
     );
   }
-
-  /// A card is its paper margin, the photo area at the card's own proportions,
-  /// and the caption band.
-  double _cardHeight(WorkItem item, double width) =>
-      item.photoInset +
-      (width - item.photoInset * 2) / (item.frameAspect ?? 1.18) +
-      22;
 
   Widget _world(WorksLayoutResult layout, bool mobile, bool reduceMotion) =>
       RepaintBoundary(
