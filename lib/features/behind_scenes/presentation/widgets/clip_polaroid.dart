@@ -19,6 +19,7 @@ class ClipPolaroid extends StatefulWidget {
     required this.pinColor,
     required this.playing,
     required this.onPlay,
+    this.onOpen,
   });
 
   final ClipItem item;
@@ -27,6 +28,10 @@ class ClipPolaroid extends StatefulWidget {
   final Color pinColor;
   final ValueListenable<int?> playing;
   final ValueChanged<int?> onPlay;
+
+  /// Set on a phone: the tile hands the clip to the overlay instead of
+  /// playing it inside the frame.
+  final ValueChanged<ClipItem>? onOpen;
 
   @override
   State<ClipPolaroid> createState() => _ClipPolaroidState();
@@ -66,6 +71,11 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
   }
 
   Future<void> _toggle() async {
+    final open = widget.onOpen;
+    if (open != null) {
+      open(widget.item);
+      return;
+    }
     final existing = _controller;
     if (existing != null && existing.value.isInitialized) {
       if (existing.value.isPlaying) {

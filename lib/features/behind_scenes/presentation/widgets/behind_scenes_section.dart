@@ -7,6 +7,7 @@ import 'package:osama_marble/core/widgets/reveal.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/features/behind_scenes/data/repositories/clip_repository_impl.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
+import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_overlay.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_polaroid.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_threads_painter.dart'
     show workThreadColors;
@@ -111,6 +112,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
                   pinColor: workThreadColors[index % workThreadColors.length],
                   playing: _playing,
                   onPlay: (number) => _playing.value = number,
+                  onOpen: mobile ? (item) => _open(context, item) : null,
                 ),
               ),
             ),
@@ -121,6 +123,18 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
 
   /// Sixteen-by-nine prints like a video shelf: five across keeps the ten in
   /// two even rows on a desktop, a phone gets two columns.
+  /// A phone gets the clip on its own screen: the dialog is the only one that
+  /// can exist, and it takes the sound with it when it closes.
+  Future<void> _open(BuildContext context, ClipItem item) async {
+    _playing.value = item.number;
+    await showDialog<void>(
+      context: context,
+      barrierColor: const Color(0xF2000000),
+      builder: (_) => ClipOverlay(item: item),
+    );
+    _playing.value = null;
+  }
+
   int _columns(double width) {
     if (width < 520) return 2;
     if (width < 780) return 3;
