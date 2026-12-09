@@ -14,6 +14,8 @@ class WorksLayoutResult {
     required this.cardHeight,
     required this.centers,
     required this.rotations,
+    this.heights = const [],
+    this.widths = const [],
   });
 
   final double worldWidth;
@@ -22,6 +24,11 @@ class WorksLayoutResult {
   final double cardHeight;
   final List<WorkPoint> centers;
   final List<double> rotations;
+
+  /// Per-card box size. Empty means every card uses [cardWidth]/[cardHeight];
+  /// a card that takes a photo's own proportions is taller than the rest.
+  final List<double> heights;
+  final List<double> widths;
 }
 
 const workRotations = <double>[
@@ -40,6 +47,8 @@ WorksLayoutResult desktopWorksLayout({
   required int count,
   required double windowWidth,
   required double windowHeight,
+  List<double>? itemHeights,
+  List<double>? itemWidths,
 }) {
   if (count <= 0) {
     return _emptyDesktopLayout(windowWidth, windowHeight);
@@ -54,13 +63,19 @@ WorksLayoutResult desktopWorksLayout({
     cellHeight,
   );
   final cardHeight = (cardWidth - 12) / 1.18 + 28;
+  final heights = itemHeights != null && itemHeights.length == count
+      ? itemHeights
+      : List<double>.filled(count, cardHeight);
+  final widths = itemWidths != null && itemWidths.length == count
+      ? itemWidths
+      : List<double>.filled(count, cardWidth);
   final centers = _desktopCenters(
     count,
     columns,
     windowWidth,
     windowHeight,
-    cardWidth,
-    cardHeight,
+    heights,
+    widths,
   );
   return WorksLayoutResult(
     worldWidth: windowWidth,
@@ -69,6 +84,8 @@ WorksLayoutResult desktopWorksLayout({
     cardHeight: cardHeight,
     centers: centers,
     rotations: List.generate(count, (index) => workRotation(index, mobile: false)),
+    heights: heights,
+    widths: widths,
   );
 }
 
@@ -124,8 +141,8 @@ List<WorkPoint> _desktopCenters(
   int columns,
   double worldWidth,
   double worldHeight,
-  double cardWidth,
-  double cardHeight,
+  List<double> heights,
+  List<double> widths,
 ) {
   final rows = (count / columns).ceil();
   final cellWidth = worldWidth / columns;
@@ -135,6 +152,8 @@ List<WorkPoint> _desktopCenters(
     final logicalColumn = index % columns;
     final column = row.isEven ? logicalColumn : columns - 1 - logicalColumn;
     final radians = workRotation(index, mobile: false).abs() * math.pi / 180;
+    final cardWidth = widths[index];
+    final cardHeight = heights[index];
     final rotatedWidth = cardWidth * math.cos(radians) +
         cardHeight * math.sin(radians);
     final pinExtent = math.max(6.0, cardWidth * math.sin(radians) / 2).toDouble();

@@ -66,11 +66,15 @@ class WorksWorld extends StatelessWidget {
   Widget _positionedCard(BuildContext context, int index) {
     final item = items[index];
     final center = layout.centers[index];
+    final cardWidth =
+        index < layout.widths.length ? layout.widths[index] : layout.cardWidth;
+    final cardHeight =
+        index < layout.heights.length ? layout.heights[index] : layout.cardHeight;
     return Positioned(
       key: ValueKey(item.number),
-      left: center.x - layout.cardWidth / 2,
-      top: center.y - layout.cardHeight / 2,
-      width: layout.cardWidth,
+      left: center.x - cardWidth / 2,
+      top: center.y - cardHeight / 2,
+      width: cardWidth,
       child: WorkPolaroid(
         key: ValueKey('polaroid-${item.number}'),
         item: item,

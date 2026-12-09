@@ -7,6 +7,9 @@ class WorkItem extends Equatable {
     required this.title,
     required this.aspectRatio,
     this.containPhoto = false,
+    this.frameAspect,
+    this.cardScale = 1,
+    this.photoInset = 6,
   });
 
   final int number;
@@ -19,6 +22,17 @@ class WorkItem extends Equatable {
   /// The empty sides are painted with the polaroid's own paper colour.
   final bool containPhoto;
 
+  /// Let the card take the photo's own proportions instead of the shared
+  /// landscape frame, so the photo fills it edge to edge with no bands.
+  final double? frameAspect;
+
+  /// Multiplies the card width (a slightly wider card leaves a thin margin).
+  final double cardScale;
+
+  /// Paper margin between the card edge and the photo.
+  final double photoInset;
+
   @override
-  List<Object?> get props => [number, title, aspectRatio, containPhoto];
+  List<Object?> get props =>
+      [number, title, aspectRatio, containPhoto, frameAspect, cardScale, photoInset];
 }

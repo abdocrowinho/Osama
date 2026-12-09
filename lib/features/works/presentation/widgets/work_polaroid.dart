@@ -100,11 +100,17 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
         ),
       );
 
-  Widget _cardSurface(bool hovered) => AnimatedContainer(
+  Widget _cardSurface(bool hovered) {
+    final cardWidth = widget.width * widget.item.cardScale;
+    final inset = widget.item.photoInset;
+    final photoWidth = cardWidth - inset * 2;
+    final photoHeight =
+        photoWidth / (widget.item.frameAspect ?? 1.18);
+    return AnimatedContainer(
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeOutCubic,
-        width: widget.width,
-        padding: const EdgeInsets.fromLTRB(6, 6, 6, 22),
+        width: cardWidth,
+        padding: EdgeInsets.fromLTRB(inset, inset, inset, 22),
         decoration: BoxDecoration(
           color: const Color(0xFFF1EDE5),
           boxShadow: [
@@ -118,7 +124,7 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
           ],
         ),
         child: SizedBox(
-          height: (widget.width - 12) / 1.18,
+          height: photoHeight,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -133,14 +139,15 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
                       : null,
                 ),
               ),
-              _caption(),
+              _caption(photoHeight),
             ],
           ),
         ),
       );
+  }
 
-  Widget _caption() => Positioned(
-        top: (widget.width - 12) / 1.18 + 2,
+  Widget _caption(double photoHeight) => Positioned(
+        top: photoHeight + 2,
         left: 0,
         right: 0,
         height: 16,
