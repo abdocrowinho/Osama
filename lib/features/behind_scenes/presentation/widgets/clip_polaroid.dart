@@ -290,7 +290,9 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
         left: 0,
         right: 0,
         height: 16,
-        child: Row(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
           children: [
             Text(
               'مقطع ${arabicNumber(widget.item.number)}',
@@ -312,6 +314,7 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
               ),
             ),
           ],
+          ),
         ),
       );
 
