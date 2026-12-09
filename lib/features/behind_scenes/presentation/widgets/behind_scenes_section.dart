@@ -20,7 +20,28 @@ class BehindScenesSection extends StatefulWidget {
 
 class _BehindScenesSectionState extends State<BehindScenesSection> {
   final ValueNotifier<int?> _playing = ValueNotifier(null);
-  final List<ClipItem> _clips = const ClipRepositoryImpl().load();
+  final ClipRepositoryImpl _repository = ClipRepositoryImpl();
+
+  /// Starts from the last known clips so the wall is never empty, then takes
+  /// the cache and finally the endpoint.
+  List<ClipItem> _clips = ClipRepositoryImpl.fallback();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final cached = await _repository.cached();
+    if (cached != null && mounted) setState(() => _clips = cached);
+    try {
+      final fresh = await _repository.fetch();
+      if (mounted) setState(() => _clips = fresh);
+    } catch (error) {
+      debugPrint('bts list unavailable: $error');
+    }
+  }
 
   @override
   void dispose() {
@@ -98,10 +119,12 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
     );
   }
 
+  /// Sixteen-by-nine prints like a video shelf: five across keeps the ten in
+  /// two even rows on a desktop, a phone gets two columns.
   int _columns(double width) {
     if (width < 520) return 2;
-    if (width < 860) return 3;
-    if (width < 1100) return 4;
+    if (width < 780) return 3;
+    if (width < 1000) return 4;
     return 5;
   }
 

@@ -182,6 +182,7 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
                     if (!_isPlaying) _playBadge(),
                     if (_loading) _loadingBadge(),
                     if (_failed) _failedNotice(),
+                    if (!_isPlaying) _durationBadge(),
                   ],
                 ),
               ),
@@ -200,16 +201,52 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
 
   bool get _isPlaying => _isReady && _controller!.value.isPlaying;
 
+  /// The clips are cut tall, so inside this 16:9 frame the film sits whole,
+  /// held between the frame's two dark bars: never stretched, never cropped.
+  /// The clips are cut tall, so the film gets a tall box of its own inside
+  /// this 16:9 frame and sits centred: whole, never stretched, never cropped.
   Widget _video() {
     final controller = _controller!;
-    final size = controller.value.size;
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: size.width,
-        height: size.height,
-        child: VideoPlayer(controller),
+    final aspect = controller.value.aspectRatio;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        final width = aspect > 0 ? height * aspect : height;
+        return Center(
+          child: SizedBox(
+            width: width,
+            height: height,
+            child: VideoPlayer(controller),
+          ),
+        );
+      },
+    );
+  }
+
+  /// YouTube's corner stamp: the length, on a dark chip over the frame.
+  Widget _durationBadge() {
+    if (widget.item.seconds <= 0) return const SizedBox.shrink();
+    return Positioned(
+      right: 5,
+      bottom: 5,
+      child: IgnorePointer(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+          decoration: BoxDecoration(
+            color: const Color(0xB31B1A18),
+            borderRadius: BorderRadius.circular(3),
+          ),
+          child: Text(
+            _duration(widget.item.seconds),
+            textDirection: TextDirection.ltr,
+            style: const TextStyle(
+              color: Color(0xFFF1EDE5),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              height: 1.1,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -293,27 +330,20 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Row(
-          children: [
-            Text(
-              'مقطع ${arabicNumber(widget.item.number)}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xFF1B1A18),
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.item.title ?? 'مقطع ${arabicNumber(widget.item.number)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF1B1A18),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
-            const Spacer(),
-            Text(
-              _duration(widget.item.seconds),
-              style: const TextStyle(
-                color: Color(0xFF6B675E),
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
+            ],
           ),
         ),
       );
