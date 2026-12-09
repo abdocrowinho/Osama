@@ -126,11 +126,15 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
   /// A phone gets the clip on its own screen: the dialog is the only one that
   /// can exist, and it takes the sound with it when it closes.
   Future<void> _open(BuildContext context, ClipItem item) async {
+    final index = _clips.indexWhere((clip) => clip.number == item.number);
     _playing.value = item.number;
     await showDialog<void>(
       context: context,
       barrierColor: const Color(0xF2000000),
-      builder: (_) => ClipOverlay(item: item),
+      builder: (_) => ClipOverlay(
+        items: List<ClipItem>.of(_clips),
+        index: index < 0 ? 0 : index,
+      ),
     );
     _playing.value = null;
   }

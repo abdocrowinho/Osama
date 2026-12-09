@@ -7,9 +7,14 @@ import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.da
 import 'package:video_player/video_player.dart';
 
 class ClipOverlay extends StatefulWidget {
-  const ClipOverlay({super.key, required this.item});
+  const ClipOverlay({
+    super.key,
+    required this.items,
+    required this.index,
+  });
 
-  final ClipItem item;
+  final List<ClipItem> items;
+  final int index;
 
   @override
   State<ClipOverlay> createState() => _ClipOverlayState();
@@ -19,6 +24,10 @@ class _ClipOverlayState extends State<ClipOverlay> {
   VideoPlayerController? _controller;
   bool _failed = false;
   bool _disposed = false;
+  late int _index = widget.index;
+  int _generation = 0;
+
+  ClipItem get _item => widget.items[_index];
 
   @override
   void initState() {
@@ -26,20 +35,40 @@ class _ClipOverlayState extends State<ClipOverlay> {
     _open();
   }
 
+  /// The next clip replaces this one: the old player is disposed first so its
+  /// sound stops, and the new clip starts on its own with sound.
+  void _step(int delta) {
+    final count = widget.items.length;
+    if (count == 0) return;
+    setState(() {
+      _index = (_index + delta + count) % count;
+      _failed = false;
+    });
+    _open();
+  }
+
   Future<void> _open() async {
+    final generation = ++_generation;
+    final previous = _controller;
+    _controller = null;
+    await previous?.dispose();
+    if (_disposed || generation != _generation) return;
     final controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.item.videoUrl),
+      Uri.parse(_item.videoUrl),
     );
     _controller = controller;
     try {
       await controller.initialize();
-      if (_disposed) return;
+      if (_disposed || generation != _generation) {
+        await controller.dispose();
+        return;
+      }
       await controller.setVolume(1);
       await controller.play();
       if (mounted) setState(() {});
     } catch (error) {
-      debugPrint('clip ${widget.item.number} failed: $error');
-      if (!mounted) return;
+      debugPrint('clip ${_item.number} failed: $error');
+      if (!mounted || generation != _generation) return;
       setState(() => _failed = true);
     }
   }
@@ -111,12 +140,39 @@ class _ClipOverlayState extends State<ClipOverlay> {
           ),
           SafeArea(
             child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: IconButton(
+                  onPressed: () => _step(-1),
+                  icon: const Icon(Icons.chevron_left_rounded, size: 34),
+                  color: const Color(0xFFF1EDE5),
+                  tooltip: 'اللي قبله',
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: IconButton(
+                  onPressed: () => _step(1),
+                  icon: const Icon(Icons.chevron_right_rounded, size: 34),
+                  color: const Color(0xFFF1EDE5),
+                  tooltip: 'اللي بعده',
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Align(
               alignment: AlignmentDirectional.bottomCenter,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 18),
                 child: Text(
-                  widget.item.title ??
-                      'مقطع ${arabicNumber(widget.item.number)}',
+                  _item.title ?? 'مقطع ${arabicNumber(_item.number)}',
                   style: const TextStyle(
                     color: Color(0xFFF1EDE5),
                     fontSize: 13,
