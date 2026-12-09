@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-const introBackground = Color(0xFF0C0B0A);
-const introText = Color(0xFFF3ECE1);
-const introGold = Color(0xFFC9A96A);
+const introBackground = Color(0xFF0B0B0B);
+const introText = Color(0xFFF5F5F5);
+const introGold = Color(0xFFE8E8E8);
 
 int introImageCacheWidth(Size size, double devicePixelRatio) {
   final logicalWidth = size.width < 860

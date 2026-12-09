@@ -2,6 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/core/widgets/brand_mark.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -28,9 +30,16 @@ class SiteFooter extends StatelessWidget {
             spacing: 24,
             children: [
               Row(mainAxisSize: MainAxisSize.min, children: [
-                Image.asset('assets/images/logo_white.png',
-                    height: 46, filterQuality: FilterQuality.high),
-                const SizedBox(width: 16),
+                CustomPaint(
+                  size: const Size(34, 46),
+                  painter: BrandMarkPainter(
+                    color: context.palette.onPanel,
+                    dotColor: context.palette.isDark
+                        ? AppColors.logoRedDark
+                        : AppColors.logoRedLight,
+                  ),
+                ),
+                const SizedBox(width: 14),
                 Text('أسامة غريب',
                     style: AppText.display(34, color: context.palette.onPanel)),
               ]),

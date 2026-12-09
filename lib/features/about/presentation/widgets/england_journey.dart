@@ -178,8 +178,8 @@ class _EnglandJourneyState extends State<EnglandJourney>
             routeText: _routeText,
             routeYear: _routeYear,
             captionAccent: context.palette.isDark
-                ? const Color(0xFFD9B878)
-                : const Color(0xFF7A5A22),
+                ? const Color(0xFFE8E8E8)
+                : const Color(0xFF3A3D42),
             captionInk: context.palette.isDark
                 ? context.palette.textPrimary
                 : const Color(0xFF23291F),

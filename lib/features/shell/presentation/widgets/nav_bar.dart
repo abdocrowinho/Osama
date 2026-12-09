@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/core/widgets/brand_mark.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
@@ -73,20 +75,16 @@ class _Logo extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                onIntro
-                    ? 'assets/images/logo_white.png'
-                    : 'assets/images/logo_dark.png',
-                height: 38,
-                filterQuality: FilterQuality.high,
+              CustomPaint(
+                size: const Size(29, 38),
+                painter: BrandMarkPainter(
+                  color: color,
+                  dotColor: context.palette.isDark
+                      ? AppColors.logoRedDark
+                      : AppColors.logoRedLight,
+                ),
               ),
-              const SizedBox(width: 14),
-              Container(
-                width: 20,
-                height: 2,
-                color: context.palette.brass,
-              ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Text('أسامة غريب', style: AppText.display(25, color: color)),
             ],
           ),

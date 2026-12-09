@@ -136,7 +136,7 @@ class _Field extends StatelessWidget {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(9),
-          borderSide: const BorderSide(color: Color(0xFF8C3B2E)),
+          borderSide: const BorderSide(color: Color(0xFFB0321F)),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(9),
