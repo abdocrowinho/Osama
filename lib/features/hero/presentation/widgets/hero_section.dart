@@ -143,7 +143,7 @@ class _HeroImage extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(Assets.heroPoster, fit: BoxFit.cover),
+              Image.asset('assets/images/webp/work_16.webp', fit: BoxFit.cover),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
