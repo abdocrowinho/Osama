@@ -22,7 +22,9 @@ class WorksRepositoryImpl implements WorksRepository {
     WorkItem(number: 10, title: 'حمام رخامي', aspectRatio: 0.556),
     WorkItem(number: 11, title: 'سلم من الأعلى', aspectRatio: 0.561),
     WorkItem(number: 12, title: 'سطح رخامي أبيض', aspectRatio: 0.983),
-    WorkItem(number: 13, title: 'جدار رخامي وخزانة', aspectRatio: 0.558),
     WorkItem(number: 16, title: 'صالة رخامية', aspectRatio: 1.776),
+    WorkItem(number: 17, title: 'واجهة منحنية بالترافرتين', aspectRatio: 0.562),
+    WorkItem(number: 18, title: 'حمام رخامي بدش زجاجي', aspectRatio: 1.778),
+    WorkItem(number: 19, title: 'صالة بحائط عقيق', aspectRatio: 1.778),
   ];
 }
