@@ -39,8 +39,8 @@ class _NotebookPainter extends CustomPainter {
 
   static const double _tear = 11;
   static const double _holeRadius = 6;
-  static const Color _edge = Color(0x33A08B4E);
-  static const Color _margin = Color(0x2EBB5A44);
+  static const Color _edge = Color(0x332D2D2D);
+  static const Color _margin = Color(0x2E5F6368);
 
   @override
   void paint(Canvas canvas, Size size) {

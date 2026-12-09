@@ -83,7 +83,7 @@ class _TopBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Text(label,
                 style: AppText.body(15,
-                    color: AppColors.ivory, weight: FontWeight.w500)),
+                    color: AppColors.textLight, weight: FontWeight.w500)),
           ),
         );
     return Row(children: [
