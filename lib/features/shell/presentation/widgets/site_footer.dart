@@ -27,8 +27,13 @@ class SiteFooter extends StatelessWidget {
                 : CrossAxisAlignment.center,
             spacing: 24,
             children: [
-              Text('أسامة غريب',
-                  style: AppText.display(34, color: context.palette.onPanel)),
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Image.asset('assets/images/logo_white.png',
+                    height: 46, filterQuality: FilterQuality.high),
+                const SizedBox(width: 16),
+                Text('أسامة غريب',
+                    style: AppText.display(34, color: context.palette.onPanel)),
+              ]),
               Wrap(spacing: 28, runSpacing: 10, children: [
                 for (final section in SiteSection.navigation)
                   GestureDetector(

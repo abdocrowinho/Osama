@@ -35,7 +35,7 @@ class NavBar extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        _Logo(color: color),
+                        _Logo(color: color, onIntro: onIntro),
                         const Spacer(),
                         if (Layout.isMobile(context))
                           Row(
@@ -59,8 +59,9 @@ class NavBar extends StatelessWidget {
 }
 
 class _Logo extends StatelessWidget {
-  const _Logo({required this.color});
+  const _Logo({required this.color, this.onIntro = false});
   final Color color;
+  final bool onIntro;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -72,6 +73,14 @@ class _Logo extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              Image.asset(
+                onIntro
+                    ? 'assets/images/logo_white.png'
+                    : 'assets/images/logo_dark.png',
+                height: 38,
+                filterQuality: FilterQuality.high,
+              ),
+              const SizedBox(width: 14),
               Container(
                 width: 20,
                 height: 2,
