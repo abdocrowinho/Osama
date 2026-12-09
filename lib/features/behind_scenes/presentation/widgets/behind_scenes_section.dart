@@ -112,7 +112,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
                   pinColor: workThreadColors[index % workThreadColors.length],
                   playing: _playing,
                   onPlay: (number) => _playing.value = number,
-                  onOpen: mobile ? (item) => _open(context, item) : null,
+                  onOpen: (item) => _open(context, item),
                 ),
               ),
             ),
