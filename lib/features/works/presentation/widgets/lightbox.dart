@@ -67,13 +67,13 @@ class _LightboxBody extends StatelessWidget {
               child: _TopBar(title: item.title),
             ),
             _Arrow(
-              alignment: AlignmentDirectional.centerStart,
+              alignment: Alignment.centerLeft,
               icon: Icons.chevron_left_rounded,
               tooltip: 'اللي قبله',
               onTap: () => cubit.onIntent(const WorkStepped(-1)),
             ),
             _Arrow(
-              alignment: AlignmentDirectional.centerEnd,
+              alignment: Alignment.centerRight,
               icon: Icons.chevron_right_rounded,
               tooltip: 'اللي بعده',
               onTap: () => cubit.onIntent(const WorkStepped(1)),
@@ -93,7 +93,7 @@ class _Arrow extends StatelessWidget {
     required this.onTap,
   });
 
-  final AlignmentDirectional alignment;
+  final Alignment alignment;
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;

@@ -140,7 +140,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
           ),
           SafeArea(
             child: Align(
-              alignment: AlignmentDirectional.centerStart,
+              alignment: Alignment.centerLeft,
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: IconButton(
@@ -154,7 +154,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
           ),
           SafeArea(
             child: Align(
-              alignment: AlignmentDirectional.centerEnd,
+              alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: IconButton(

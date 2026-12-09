@@ -195,28 +195,16 @@ class _WorksStageState extends State<WorksStage> {
       child: SizedBox(
         key: _trackKey,
         height: trackHeight,
-        child: Stack(
-          children: [
-            ValueListenableBuilder<double>(
-              valueListenable: _pinnedTop,
-              child: WorksStageFrame(
-                viewport: viewport,
-                mobile: mobile,
-                windowTop: windowTop,
-                windowHeight: windowHeight,
-                layout: layout,
-                world: world,
-                progress: _progress,
-              ),
-              builder: (context, top, child) => Positioned(
-                top: top,
-                left: 0,
-                right: 0,
-                height: viewport.height,
-                child: child!,
-              ),
-            ),
-          ],
+        child: WorksStageFrame(
+          viewport: viewport,
+          mobile: mobile,
+          windowTop: windowTop,
+          windowHeight: windowHeight,
+          layout: layout,
+          world: world,
+          progress: _progress,
+          trackHeight: trackHeight,
+          pinOffset: _pinnedTop,
         ),
       ),
     );
