@@ -42,8 +42,8 @@ class WorksThreadsPainter extends CustomPainter {
     if (amount <= 0) return;
     final first = layout.centers[index];
     final second = layout.centers[index + 1];
-    final start = Offset(first.x, first.y - layout.heightAt(index) / 2 + 3);
-    final end = Offset(second.x, second.y - layout.heightAt(index + 1) / 2 + 3);
+    final start = Offset(first.x, first.y - layout.cardHeight / 2 + 3);
+    final end = Offset(second.x, second.y - layout.cardHeight / 2 + 3);
     final distance = (end - start).distance;
     final control = Offset(
       (start.dx + end.dx) / 2,
