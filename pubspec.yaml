@@ -36,6 +36,11 @@ flutter:
     - family: ReemKufi
       fonts:
         - asset: assets/fonts/ReemKufi-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ReemKufi-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/ReemKufi-Bold.ttf
+          weight: 700
     - family: Plex
       fonts:
         - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
