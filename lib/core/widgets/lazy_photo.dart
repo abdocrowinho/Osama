@@ -3,7 +3,7 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class LazyPhoto extends StatefulWidget {
-  const LazyPhoto({super.key, required this.asset, this.cacheWidth = 640, this.fit = BoxFit.cover});
+  const LazyPhoto({super.key, required this.asset, this.cacheWidth = 640, this.fit = BoxFit.cover, this.background});
 
   final String asset;
 
@@ -14,6 +14,10 @@ class LazyPhoto extends StatefulWidget {
   /// [BoxFit.contain] keeps a photo whole when the card frame is a different
   /// shape; the default fills the frame.
   final BoxFit fit;
+
+  /// Colour behind the photo when [fit] leaves empty space; defaults to the
+  /// page background.
+  final Color? background;
 
   @override
   State<LazyPhoto> createState() => _LazyPhotoState();
@@ -30,7 +34,7 @@ class _LazyPhotoState extends State<LazyPhoto> {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-        color: context.palette.background,
+        color: widget.background ?? context.palette.background,
         child: VisibilityDetector(
           key: _key,
           onVisibilityChanged: _onVisibility,
