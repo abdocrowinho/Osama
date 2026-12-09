@@ -94739,7 +94739,7 @@ A.aw1.prototype={
 $0(){return A.dW(this.a,!1,t.Lz).ck(B.p2)},
 $S:0}
 A.a_W.prototype={
-I(a){var s=null,r=A.cl(16),q=A.an(a,B.V,t.l).w.a.a<860?1.6:1.12,p=A.j4("assets/images/webp/hero_poster.webp",B.D,s,s,B.bh,B.co,s,!1,s,s,s),o=A.pA(s,new A.c8(s,s,s,s,s,new A.j8(B.fh,B.kK,B.cX,A.b([B.G,B.p.cY(0.42)],t.t_),s,s),B.ae),B.d5),n=B.p.cY(0.42),m=A.cl(7)
+I(a){var s=null,r=A.cl(16),q=A.an(a,B.V,t.l).w.a.a<860?1.6:1.12,p=A.j4("assets/images/webp/work_16.webp",B.D,s,s,B.bh,B.co,s,!1,s,s,s),o=A.pA(s,new A.c8(s,s,s,s,s,new A.j8(B.fh,B.kK,B.cX,A.b([B.G,B.p.cY(0.42)],t.t_),s,s),B.ae),B.d5),n=B.p.cY(0.42),m=A.cl(7)
 return A.mW(r,new A.yz(q,A.cZ(B.ao,A.b([p,o,A.aN2(16,A.ce(s,A.aS("\u062a\u0641\u0627\u0635\u064a\u0644 \u062a\u0635\u0646\u0639 \u0627\u0644\u0641\u0631\u0642",s,s,s,A.aM(s,s,B.m,s,s,s,s,s,"Plex",s,s,13,s,s,B.H,s,1.4,!0,s,0,s,s,s,s,s,s),s,s),B.t,s,s,new A.c8(n,s,s,m,s,s,B.ae),s,s,s,s,B.OT,s,s,s),18,s,s)],t.p),B.K,B.dm),s))}}
 A.xf.prototype={
 af(){return new A.a0N()}}
