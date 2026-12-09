@@ -55,7 +55,8 @@ class _LazyPhotoState extends State<LazyPhoto> {
         fit: widget.fit,
         cacheWidth: widget.cacheWidth,
         gaplessPlayback: true,
-        errorBuilder: (_, __, ___) => _local(),
+        errorBuilder: (_, __, ___) =>
+            widget.asset.isEmpty ? _placeholder() : _local(),
         frameBuilder: _fade,
       );
     }

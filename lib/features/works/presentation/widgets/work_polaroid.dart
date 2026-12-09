@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/core/widgets/lazy_photo.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 
@@ -124,7 +123,6 @@ class _WorkPolaroidState extends State<WorkPolaroid> {
             children: [
               Positioned.fill(
                 child: LazyPhoto(
-                  asset: Assets.work(widget.item.number),
                   url: widget.item.imageUrl,
                   fit: widget.item.containPhoto
                       ? BoxFit.contain

@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
-import 'package:osama_marble/core/constants/assets.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
@@ -60,11 +59,7 @@ class _LightboxBody extends StatelessWidget {
                       fit: BoxFit.contain,
                       alignment: Alignment.center,
                     )
-                  : Image.asset(
-                      Assets.work(item.number),
-                      fit: BoxFit.contain,
-                      alignment: Alignment.center,
-                    ),
+                  : const ColoredBox(color: Color(0xFFE9E4DA)),
             ),
             Positioned(
               top: -52,
