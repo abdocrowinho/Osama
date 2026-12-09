@@ -52,9 +52,13 @@ class _LightboxBody extends StatelessWidget {
           color: const Color(0xF2111110),
           padding: const EdgeInsets.fromLTRB(24, 72, 24, 24),
           child: Stack(children: [
-            Center(
-              child: Image.asset(Assets.work(item.number),
-                  fit: BoxFit.contain),
+            // The whole photo, at its own proportions, inside the viewport.
+            Positioned.fill(
+              child: Image.asset(
+                Assets.work(item.number),
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
+              ),
             ),
             Positioned(
               top: -52,
