@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-const introOverlayBackground = Color(0xFF101716);
+const introOverlayBackground = Color(0xFF0B0B0B);
 const introFloorColors = <Color>[
   introOverlayBackground,
-  Color(0xFF111B19),
-  Color(0xFF1B1813),
+  Color(0xFF141414),
+  Color(0xFF17181A),
   Color(0xFF0E1E19),
   Color(0xFF131B1C),
   Color(0xFF1D1810),

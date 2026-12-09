@@ -39,7 +39,7 @@ class _IntroIndicatorsState extends State<IntroIndicators> with SingleTickerProv
               height: i == active ? 34 : 18,
               margin: const EdgeInsets.symmetric(vertical: 5),
               decoration: BoxDecoration(
-                color: i == active ? const Color(0xFFC9A96A) : Colors.white.withValues(alpha: .42),
+                color: i == active ? const Color(0xFFE8E8E8) : Colors.white.withValues(alpha: .42),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

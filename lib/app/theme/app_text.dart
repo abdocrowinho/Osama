@@ -1,28 +1,25 @@
 import 'package:flutter/painting.dart';
 
-/// Two voices: Amiri for titles (calligraphic serif), Reem Kufi for UI text.
 abstract final class AppText {
-  static TextStyle display(double size, {Color? color}) =>
-      TextStyle(
-        fontFamily: 'Amiri',
+  static TextStyle display(double size, {Color? color}) => TextStyle(
+        fontFamily: 'ReemKufi',
         fontSize: size,
-        height: 1.22,
+        height: 1.45,
         color: color,
-        fontWeight: FontWeight.w400,
+        fontWeight: FontWeight.w700,
       );
 
   static TextStyle body(double size,
           {Color? color, FontWeight weight = FontWeight.w400}) =>
       TextStyle(
-        fontFamily: 'ReemKufi',
+        fontFamily: 'Plex',
         fontSize: size,
         height: 1.68,
         color: color,
         fontWeight: weight,
       );
 
-  static TextStyle hand(double size, {Color? color}) =>
-      TextStyle(
+  static TextStyle hand(double size, {Color? color}) => TextStyle(
         fontFamily: 'Ruqaa',
         fontSize: size,
         height: 1.9,
@@ -31,7 +28,7 @@ abstract final class AppText {
       );
 
   static TextStyle label({Color? color}) => TextStyle(
-        fontFamily: 'ReemKufi',
+        fontFamily: 'Plex',
         fontSize: 13,
         height: 1.4,
         letterSpacing: 0,

@@ -19,27 +19,36 @@
   <meta name="twitter:title" content="أسامة غريب | مقاول رخام">
   <meta name="twitter:description" content="توريد وتركيب وتشطيب الرخام بعناية من أول اختيار الحجر حتى اللمسة الأخيرة.">
   <meta name="twitter:image" content="https://abdocrowinho.github.io/Osama/og-image.jpg">
-  <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <meta name="theme-color" content="#F5F5F3">
+  <link rel="icon" type="image/svg+xml" href="icons/brand-mark.svg">
   <link rel="manifest" href="manifest.json">
-  <link rel="preload" href="assets/assets/fonts/Amiri-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/IBMPlexSansArabic-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/assets/fonts/ReemKufi-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/ReemKufi-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/ReemKufi-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <title>أسامة غريب | مقاول رخام</title>
   <script>document.documentElement.classList.add('js');</script>
   <style>
     @font-face {
-      font-family: 'Splash Amiri';
-      src: url('assets/assets/fonts/Amiri-Bold.ttf') format('truetype');
-      font-style: normal;
-      font-weight: 700;
-      font-display: block;
-    }
     @font-face {
       font-family: 'Reem Kufi';
       src: url('assets/assets/fonts/ReemKufi-Regular.ttf') format('truetype');
       font-style: normal;
       font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Reem Kufi';
+      src: url('assets/assets/fonts/ReemKufi-SemiBold.ttf') format('truetype');
+      font-style: normal;
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Reem Kufi';
+      src: url('assets/assets/fonts/ReemKufi-Bold.ttf') format('truetype');
+      font-style: normal;
+      font-weight: 700;
       font-display: swap;
     }
     @font-face {
@@ -52,18 +61,18 @@
 
     :root {
       color-scheme: light;
-      --surface: #FFFFFF;
-      --muted: rgba(120, 130, 124, .30);
-      --brass: #758579;
-      --subtitle: #78827C;
+      --surface: #F5F5F3;
+      --muted: rgba(95, 99, 104, .30);
+      --brass: #3A3D42;
+      --subtitle: #5F6368;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         color-scheme: dark;
-        --surface: #1D2521;
-        --muted: rgba(155, 167, 158, .30);
-        --brass: #A6B5A8;
-        --subtitle: #BAC6BC;
+        --surface: #0B0B0B;
+        --muted: rgba(160, 160, 160, .30);
+        --brass: #E8E8E8;
+        --subtitle: #BDBDBD;
       }
     }
 
@@ -97,7 +106,7 @@
     #boot .name {
       margin: 0;
       color: var(--brass);
-      font-family: 'Splash Amiri', serif;
+      font-family: 'Reem Kufi', sans-serif;
       font-size: clamp(46px, 11vw, 92px);
       font-weight: 700;
       line-height: 1.5;
@@ -131,7 +140,7 @@
           to left,
           var(--brass) 0%,
           var(--brass) var(--progress, 0%),
-          rgba(166, 181, 168, .75) calc(var(--progress, 0%) + .7%),
+          rgba(232, 232, 232, .75) calc(var(--progress, 0%) + .7%),
           transparent calc(var(--progress, 0%) + 1.5%)
         ),
         linear-gradient(var(--muted), var(--muted));

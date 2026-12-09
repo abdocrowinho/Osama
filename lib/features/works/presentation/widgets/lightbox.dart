@@ -83,13 +83,13 @@ class _TopBar extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Text(label,
                 style: AppText.body(15,
-                    color: AppColors.ivory, weight: FontWeight.w500)),
+                    color: AppColors.textLight, weight: FontWeight.w500)),
           ),
         );
     return Row(children: [
       Expanded(
           child: Text(title,
-              style: AppText.display(24, color: AppColors.ivory))),
+              style: AppText.display(24, color: AppColors.textLight))),
       action('السابق', () => cubit.onIntent(const WorkStepped(-1))),
       action('التالي', () => cubit.onIntent(const WorkStepped(1))),
       action('إغلاق', () => cubit.onIntent(const WorkClosed())),

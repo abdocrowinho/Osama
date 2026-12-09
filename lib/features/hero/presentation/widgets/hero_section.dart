@@ -204,7 +204,7 @@ class _MarbleHeroButtonState extends State<_MarbleHeroButton> {
     final primary = widget.primary;
     final base = primary
         ? palette.panel
-        : (dark ? const Color(0xFF202629) : const Color(0xFFF8F7F4));
+        : (dark ? const Color(0xFF141414) : const Color(0xFFF5F5F3));
     final idleBorder = primary
         ? palette.panel
         : (dark ? const Color(0x24FFFFFF) : const Color(0x1A202A25));

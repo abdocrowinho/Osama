@@ -216,7 +216,7 @@ class MarbleTextCard extends StatelessWidget {
             content.lead,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
-            style: AppText.hand(mobile ? 16 : 18, color: style.leadInk).copyWith(
+            style: AppText.display(mobile ? 16 : 18, color: style.leadInk).copyWith(
               height: 2.2,
               shadows: style.shadows,
             ),
