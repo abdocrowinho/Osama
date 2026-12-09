@@ -16,7 +16,6 @@ class WorksRepositoryImpl implements WorksRepository {
     WorkItem(number: 5, title: 'عمود رخامي', aspectRatio: 0.651),
     WorkItem(number: 6, title: 'حائط رخامي وخزائن', aspectRatio: 1.0),
     WorkItem(number: 14, title: 'سلم رخامي بدرابزين', aspectRatio: 1.79),
-    WorkItem(number: 8, title: 'درجات رخامية بإضاءة', aspectRatio: 0.557),
     WorkItem(number: 20, title: 'سلم حلزوني بالترافرتين', aspectRatio: 1.778),
     WorkItem(number: 15, title: 'سلم وجدار رخامي', aspectRatio: 1.758),
     WorkItem(number: 10, title: 'حمام رخامي', aspectRatio: 1152 / 864),
