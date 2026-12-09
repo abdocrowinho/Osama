@@ -89,7 +89,7 @@ class _TopBar extends StatelessWidget {
     return Row(children: [
       Expanded(
           child: Text(title,
-              style: AppText.display(24, color: AppColors.ivory))),
+              style: AppText.display(24, color: AppColors.textLight))),
       action('السابق', () => cubit.onIntent(const WorkStepped(-1))),
       action('التالي', () => cubit.onIntent(const WorkStepped(1))),
       action('إغلاق', () => cubit.onIntent(const WorkClosed())),
