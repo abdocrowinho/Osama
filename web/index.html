@@ -111,6 +111,12 @@
       width: min(calc(clamp(150px, 30vh, 260px) * 3.2327586), 90vw);
       aspect-ratio: 375 / 116;
     }
+    #boot .logo-dark-theme { display: none; }
+    @media (prefers-color-scheme: dark) {
+      #boot .logo-light-theme { display: none; }
+      #boot .logo-dark-theme { display: block; }
+    }
+
     #boot .slabs,
     #boot .diamond-image {
       position: absolute;
@@ -199,9 +205,11 @@
 <div id="boot" role="status" aria-label="جاري التحميل">
     <div class="content">
       <div class="logo" aria-hidden="true">
-        <img class="slabs" src="assets/assets/images/logo_white.png" alt="">
+        <img class="slabs logo-light-theme" src="assets/assets/images/logo_dark.png" alt="">
+        <img class="slabs logo-dark-theme" src="assets/assets/images/logo_white.png" alt="">
         <div class="diamond">
-          <img class="diamond-image" src="assets/assets/images/logo_white.png" alt="">
+          <img class="diamond-image logo-light-theme" src="assets/assets/images/logo_dark.png" alt="">
+          <img class="diamond-image logo-dark-theme" src="assets/assets/images/logo_white.png" alt="">
           <span class="ring"></span>
         </div>
       </div>
