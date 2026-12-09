@@ -73,10 +73,31 @@ class _LazyPhotoState extends State<LazyPhoto> {
           frameBuilder: _fade,
         );
 
-  Widget _fade(BuildContext context, Widget child, int? frame, bool sync) =>
-      AnimatedOpacity(
-        opacity: sync || frame != null ? 1 : 0,
-        duration: const Duration(milliseconds: 220),
-        child: child,
+  /// A soft paper tone under the photo until its first frame arrives, so a
+  /// slow photo reads as loading instead of as an empty card.
+  Widget _placeholder() => const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFE9E4DA), Color(0xFFF3EFE7)],
+          ),
+        ),
+        child: SizedBox.expand(),
       );
+
+  Widget _fade(BuildContext context, Widget child, int? frame, bool sync) {
+    final ready = sync || frame != null;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (!ready) _placeholder(),
+        AnimatedOpacity(
+          opacity: ready ? 1 : 0,
+          duration: const Duration(milliseconds: 220),
+          child: child,
+        ),
+      ],
+    );
+  }
 }
