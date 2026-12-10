@@ -1,6 +1,8 @@
 // One clip, opened over the page: a dark screen with the film in it, its own
 // sound, and a way back to the wall. Only one can be open, because it is a
 // dialog route: opening another closes this one first.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
@@ -89,10 +91,6 @@ class _ClipOverlayState extends State<ClipOverlay> {
   @override
   Widget build(BuildContext context) {
     final ready = _controller?.value.isInitialized ?? false;
-    // The player is a platform view on web: give it the clip's own pixel size
-    // and let FittedBox scale it, so a tall clip gets a tall box that fits the
-    // screen instead of a size the platform view may not follow.
-    final size = ready ? _controller!.value.size : const Size(1280, 720);
     return Material(
       color: const Color(0xFF0E0D0C),
       child: Stack(
@@ -100,44 +98,40 @@ class _ClipOverlayState extends State<ClipOverlay> {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.contain,
-                child: SizedBox(
-                  width: size.width > 0 ? size.width : 1280,
-                  height: size.height > 0 ? size.height : 720,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (ready) VideoPlayer(_controller!),
-                      if (!ready && !_failed)
-                        const Center(
-                          child: SizedBox(
-                            width: 26,
-                            height: 26,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFFF1EDE5),
-                              ),
-                            ),
-                          ),
+            // The player is a platform view on web: Flutter places that DOM
+            // element with CSS, and any box narrower than the screen gets its
+            // left offset doubled, which pushes a tall clip off the edge. So the
+            // player is given the whole screen and the browser letterboxes the
+            // picture inside it, the same frame the old box drew.
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (ready) VideoPlayer(_controller!),
+                if (!ready && !_failed)
+                  const Center(
+                    child: SizedBox(
+                      width: 26,
+                      height: 26,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Color(0xFFF1EDE5),
                         ),
-                      if (_failed)
-                        const Center(
-                          child: Text(
-                            'المقطع مش متاح دلوقتي',
-                            style: TextStyle(
-                              color: Color(0xFFF1EDE5),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                    ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                if (_failed)
+                  const Center(
+                    child: Text(
+                      'المقطع مش متاح دلوقتي',
+                      style: TextStyle(
+                        color: Color(0xFFF1EDE5),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           SafeArea(
