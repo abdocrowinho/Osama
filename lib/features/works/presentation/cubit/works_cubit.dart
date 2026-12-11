@@ -15,9 +15,13 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
   final StepWorkSelection _step;
 
   Future<void> _hydrate() async {
-    final cached = await _getWorks.cached();
-    if (cached != null && !isClosed) {
-      emit(state.withWorks(cached.take(10).toList()));
+    try {
+      final cached = await _getWorks.cached();
+      if (cached != null && !isClosed) {
+        emit(state.withWorks(cached.take(10).toList()));
+      }
+    } catch (_) {
+      // A cache failure must not block the ordered network request.
     }
     try {
       final live = await HomeRequestSequence.works(_getWorks.fetch);
