@@ -19,9 +19,11 @@ class MarbleCatalogRepositoryImpl implements MarbleCatalogRepository {
   Future<({List<MarbleItem> items, String? updatedAt})> fetch({
     String origin = 'all',
     String query = '',
+    int? limit = 10,
+    bool persistCache = true,
   }) async {
     final uri = Uri.parse(_url).replace(queryParameters: {
-      'limit': '10',
+      if (limit != null) 'limit': '$limit',
       if (origin != 'all') 'origin': origin,
       if (query.trim().isNotEmpty) 'q': query.trim(),
     });
@@ -32,13 +34,18 @@ class MarbleCatalogRepositoryImpl implements MarbleCatalogRepository {
         .map((e) => MarbleItem.fromJson(e as Map<String, dynamic>))
         .toList();
     final updated = json['data_updated_at'] as String?;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode({
-      'items': json['items'] ?? [],
-      'data_updated_at': updated,
-    }));
-    return (items: items.take(10).toList(), updatedAt: updated);
+    if (persistCache) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode({
+        'items': json['items'] ?? [],
+        'data_updated_at': updated,
+      }));
+    }
+    return (items: limit == null ? items : items.take(limit).toList(), updatedAt: updated);
   }
+
+  @override
+  void dispose() => client.close();
 
   @override
   Future<({List<MarbleItem> items, String? updatedAt})?> cached() async {
