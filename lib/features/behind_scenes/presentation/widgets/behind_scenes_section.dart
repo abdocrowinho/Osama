@@ -160,6 +160,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
       context: context,
       barrierColor: const Color(0xF2000000),
       barrierDismissible: false,
+      useSafeArea: false,
       builder: (_) => ClipOverlay(
         items: List<ClipItem>.of(_clips),
         index: index < 0 ? 0 : index,
