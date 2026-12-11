@@ -20,4 +20,14 @@ class ClipItem {
   /// The caption the workshop gave this clip; null until one is written, and
   /// the tile falls back to its number.
   final String? title;
+
+  /// The same clip on the previous media host, tried once when [videoUrl]
+  /// fails. Null when this clip is not on the new host, so a caller can tell
+  /// there is nothing to fall back to.
+  String? get fallbackVideoUrl {
+    const newHost = 'osama-media-v2.pages.dev';
+    const oldHost = 'osama-media.pages.dev';
+    if (!videoUrl.contains(newHost)) return null;
+    return videoUrl.replaceFirst(newHost, oldHost);
+  }
 }

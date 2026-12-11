@@ -18,6 +18,23 @@ class ClipRepositoryImpl {
       'https://pffnxgtxffjxhvocdfsw.supabase.co/functions/v1/bts-list';
   static const _key = 'osama_bts_clips_v1';
 
+  /// Where the clips are served from. The endpoint still names the previous
+  /// host, so every clip URL is pointed here on the way in.
+  static const mediaHost = 'https://osama-media-v2.pages.dev';
+
+  static const _mediaHosts = <String>[
+    'https://osama-media-v2.pages.dev',
+    'https://osama-media.pages.dev',
+  ];
+
+  /// Rewrites a clip URL onto [mediaHost]; other hosts are left alone.
+  static String onMediaHost(String url) {
+    for (final host in _mediaHosts) {
+      if (url.startsWith(host)) return mediaHost + url.substring(host.length);
+    }
+    return url;
+  }
+
   /// The ten clips as last cut: the section's floor, used before the endpoint
   /// answers and if it never does.
   static List<ClipItem> fallback() => const [
@@ -71,7 +88,7 @@ class ClipRepositoryImpl {
     final items = <ClipItem>[];
     for (final entry in raw) {
       if (entry is! Map) continue;
-      final clip = (entry['clip_url'] as String?)?.trim() ?? '';
+      final clip = onMediaHost((entry['clip_url'] as String?)?.trim() ?? '');
       final poster = (entry['poster_url'] as String?)?.trim() ?? '';
       if (clip.isEmpty || poster.isEmpty) continue;
       final order = (entry['sort_order'] as num?)?.toInt() ?? items.length + 1;

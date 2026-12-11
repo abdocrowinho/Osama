@@ -75,6 +75,26 @@ class _ClipOverlayState extends State<ClipOverlay> {
       if (mounted) setState(() {});
     } catch (error) {
       debugPrint('clip ${_item.number} failed: $error');
+      final fallback = _item.fallbackVideoUrl;
+      if (fallback != null && !_disposed && generation == _generation) {
+        // This clip is missing on the new host: try the previous one once.
+        try {
+          final retry = VideoPlayerController.networkUrl(Uri.parse(fallback));
+          _controller = retry;
+          await retry.initialize();
+          if (_disposed || generation != _generation) {
+            await retry.dispose();
+            return;
+          }
+          await retry.setVolume(1);
+          await retry.play();
+          if (mounted) setState(() {});
+          return;
+        } catch (fallbackError) {
+          debugPrint('clip ${_item.number} fallback failed: $fallbackError');
+          _controller = null;
+        }
+      }
       if (!mounted || generation != _generation) return;
       setState(() => _failed = true);
     }
