@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:osama_marble/core/network/home_content_request.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -69,12 +70,20 @@ class ClipRepositoryImpl {
   /// Throws when the endpoint cannot be reached; the caller keeps whatever it
   /// was already showing.
   Future<List<ClipItem>> fetch() async {
-    final response = await client
-        .get(Uri.parse(endpoint))
+    final payload = await HomeContentRequest.fetch();
+    final section = payload['videos'] as Map<String, dynamic>;
+    final list = _parse(section);
+    if (list.isEmpty) throw Exception('home-content returned no clips');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, jsonEncode(section));
+    return list;
+  }
+
+  /// Original endpoint retained for the dedicated behind-the-scenes page.
+  Future<List<ClipItem>> fetchLegacy() async {
+    final response = await client.get(Uri.parse(endpoint))
         .timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) {
-      throw Exception('bts-list ${response.statusCode}');
-    }
+    if (response.statusCode != 200) throw Exception('bts-list ${response.statusCode}');
     final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final list = _parse(json);
     if (list.isEmpty) throw Exception('bts-list returned no clips');

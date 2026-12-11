@@ -18,7 +18,7 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
   /// step leaves what is already on screen.
   Future<void> _hydrate() async {
     final cached = await _getWorks.cached();
-    if (cached != null && !isClosed) emit(state.withWorks(cached));
+    if (cached != null && !isClosed) emit(state.withWorks(cached.take(10).toList()));
     try {
       final live = await _getWorks.fetch();
       if (!isClosed) emit(state.withWorks(live));

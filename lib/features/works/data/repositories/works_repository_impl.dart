@@ -4,6 +4,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:osama_marble/core/network/home_content_request.dart';
 import 'package:osama_marble/features/works/data/dto/work_dto.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/domain/repositories/works_repository.dart';
@@ -42,14 +43,21 @@ class WorksRepositoryImpl implements WorksRepository {
 
   @override
   Future<List<WorkItem>> fetch() async {
-    final response = await _client
-        .get(Uri.parse(endpoint))
+    final payload = await HomeContentRequest.fetch();
+    final section = payload['images'] as Map<String, dynamic>;
+    final works = _parse(section);
+    if (works.isEmpty) throw Exception('home-content returned no photos');
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, jsonEncode(section));
+    return works;
+  }
+
+  /// Original endpoint retained for standalone gallery use.
+  Future<List<WorkItem>> fetchLegacy() async {
+    final response = await _client.get(Uri.parse(endpoint))
         .timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) {
-      throw Exception('works-list ${response.statusCode}');
-    }
-    final json =
-        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+    if (response.statusCode != 200) throw Exception('works-list ${response.statusCode}');
+    final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final works = _parse(json);
     if (works.isEmpty) throw Exception('works-list returned no photos');
     final prefs = await SharedPreferences.getInstance();
