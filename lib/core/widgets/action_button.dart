@@ -86,7 +86,9 @@ class _ActionButtonState extends State<ActionButton> {
             border: Border.all(
               color: _solid
                   ? (_hovered ? palette.brass : base)
-                  : palette.hairline,
+                  : (widget.style == ActionButtonStyle.outlineIntro
+                      ? Colors.white
+                      : palette.hairline),
             ),
           ),
           child: Row(
