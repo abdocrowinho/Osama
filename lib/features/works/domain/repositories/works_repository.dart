@@ -10,5 +10,7 @@ abstract interface class WorksRepository {
 
   /// Throws when the endpoint cannot be reached; the caller keeps whatever it
   /// was already showing.
-  Future<List<WorkItem>> fetch();
+  Future<List<WorkItem>> fetch({int? limit = 10, bool persistCache = true});
+
+  void dispose();
 }
