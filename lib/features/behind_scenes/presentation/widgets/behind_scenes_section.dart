@@ -76,7 +76,6 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
                   number: '٠٤',
                   label: 'من قلب الشغل',
                   title: 'خلف الكواليس',
-                  dark: true,
                 ),
               ),
             ),
