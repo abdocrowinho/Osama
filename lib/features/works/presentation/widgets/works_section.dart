@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/state/works_state.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_stage.dart';
@@ -13,12 +14,15 @@ class WorksSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<WorksCubit, WorksState>(
-        builder: (context, state) => Column(
+        builder: (context, state) => ColoredBox(
+          color: context.palette.surface,
+          child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             WorksStage(items: state.works),
             if (!fullPage)
               Padding(
-                padding: const EdgeInsets.only(bottom: 36),
+                padding: const EdgeInsets.fromLTRB(16, 30, 16, 48),
                 child: Center(
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).push(
@@ -31,5 +35,6 @@ class WorksSection extends StatelessWidget {
               ),
           ],
         ),
+      ),
       );
 }
