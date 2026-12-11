@@ -36,8 +36,10 @@ class WorksRepositoryImpl implements WorksRepository {
   }
 
   @override
-  Future<List<WorkItem>> fetch() async {
-    final uri = Uri.parse(endpoint).replace(queryParameters: const {'limit': '10'});
+  Future<List<WorkItem>> fetch({int? limit = 10, bool persistCache = true}) async {
+    final uri = Uri.parse(endpoint).replace(queryParameters: {
+      if (limit != null) 'limit': '$limit',
+    });
     final response = await _client.get(uri).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
       throw Exception('works-list ${response.statusCode}');
@@ -45,10 +47,15 @@ class WorksRepositoryImpl implements WorksRepository {
     final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final works = _parse(json);
     if (works.isEmpty) throw Exception('works-list returned no photos');
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(json));
-    return works.take(10).toList();
+    if (persistCache) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode(json));
+    }
+    return limit == null ? works : works.take(limit).toList();
   }
+
+  @override
+  void dispose() => _client.close();
 
   List<WorkItem> _parse(Map<String, dynamic> json) {
     final raw = json['items'] as List? ?? const [];
