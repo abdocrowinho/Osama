@@ -21,7 +21,8 @@ class WorksStage extends StatefulWidget {
   State<WorksStage> createState() => _WorksStageState();
 }
 
-class _WorksStageState extends State<WorksStage> with SingleTickerProviderStateMixin {
+class _WorksStageState extends State<WorksStage>
+    with SingleTickerProviderStateMixin {
   final GlobalKey _trackKey = GlobalKey();
   final ValueNotifier<double> _progress = ValueNotifier(0);
   final ValueNotifier<double> _completeProgress = ValueNotifier(1);
@@ -35,6 +36,7 @@ class _WorksStageState extends State<WorksStage> with SingleTickerProviderStateM
   Size _viewport = Size.zero;
   bool _mobile = false;
   bool _desktopZoomStarted = false;
+  bool _hasMeasuredTrack = false;
   WorksCubit? _cubit;
   StreamSubscription<WorksState>? _selection;
   int? _lastSelected;
@@ -121,6 +123,7 @@ class _WorksStageState extends State<WorksStage> with SingleTickerProviderStateM
       final render = _trackKey.currentContext?.findRenderObject();
       if (render is! RenderBox || !render.hasSize || !mounted) return;
       _sectionStart = render.localToGlobal(Offset.zero).dy + _scrollOffset;
+      _hasMeasuredTrack = true;
       _updateScrollValues();
     });
   }
@@ -137,7 +140,9 @@ class _WorksStageState extends State<WorksStage> with SingleTickerProviderStateM
 
     // Start the desktop camera once the Works track first enters the viewport.
     // The animation then runs independently of scrolling.
-    final sectionIsVisible = _sectionStart <= _scrollOffset + _viewport.height &&
+    final sectionIsVisible = _hasMeasuredTrack &&
+        _viewport.height > 0 &&
+        _sectionStart <= _scrollOffset + _viewport.height &&
         _sectionStart + trackHeight >= _scrollOffset;
     if (!_mobile && !_desktopZoomStarted && sectionIsVisible) {
       _desktopZoomStarted = true;
