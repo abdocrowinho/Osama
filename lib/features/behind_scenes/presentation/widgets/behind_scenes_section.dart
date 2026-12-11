@@ -59,54 +59,60 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
 
   @override
   Widget build(BuildContext context) {
+    final viewport = MediaQuery.sizeOf(context);
     final mobile = Layout.isMobile(context);
+    final worldHeight = mobile ? viewport.height * .75 : viewport.height * .69;
     return ColoredBox(
       color: context.palette.panel,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
-        child: PageWidth(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SectionHeading(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageWidth(
+              child: const SectionHeading(
                 number: '٠٤',
                 label: 'من قلب الشغل',
                 title: 'خلف الكواليس',
                 dark: true,
               ),
-              const SizedBox(height: 28),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  final height = mobile ? 440.0 : 520.0;
-                  final layout = desktopWorksLayout(
-                    count: _clips.length,
-                    windowWidth: width,
-                    windowHeight: height,
-                  );
-                  return SizedBox(
-                    width: width,
-                    height: layout.worldHeight,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: WorksThreadsPainter(
-                              layout: layout,
-                              progress: _threadProgress,
-                              mobile: false,
-                            ),
+            ),
+            const SizedBox(height: 28),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                final layout = mobile
+                    ? mobileStaticWorksLayout(
+                        count: _clips.length,
+                        windowWidth: width,
+                      )
+                    : desktopWorksLayout(
+                        count: _clips.length,
+                        windowWidth: width,
+                        windowHeight: worldHeight,
+                      );
+                return SizedBox(
+                  width: width,
+                  height: layout.worldHeight,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: WorksThreadsPainter(
+                            layout: layout,
+                            progress: _threadProgress,
+                            mobile: mobile,
                           ),
                         ),
-                        ..._positionedCards(layout, mobile),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
+                      ),
+                      ..._positionedCards(layout, mobile),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
         ),
       ),
     );
