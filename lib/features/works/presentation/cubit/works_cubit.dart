@@ -39,7 +39,10 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
 
   @override
   Future<void> close() {
-    if (_loadAll) _getWorks.dispose();
+    if (_loadAll) {
+      emit(const WorksState());
+      _getWorks.dispose();
+    }
     return super.close();
   }
 
