@@ -153,6 +153,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
               ],
             ),
           ),
+          ),
           SafeArea(
             child: Align(
               alignment: AlignmentDirectional.topEnd,
@@ -220,6 +221,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
