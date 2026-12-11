@@ -130,7 +130,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
             ),
             if (!widget.fullPage)
               Padding(
-                padding: const EdgeInsets.only(top: 30),
+                padding: const EdgeInsets.fromLTRB(16, 30, 16, 12),
                 child: Center(
                   child: OutlinedButton.icon(
                     onPressed: () => Navigator.of(context).push(
