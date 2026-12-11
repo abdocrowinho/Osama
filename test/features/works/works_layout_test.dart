@@ -16,7 +16,7 @@ void main() {
   test('desktop cards never overlap after rotation', _testDesktopNoOverlap);
   test('all desktop cards fit inside the image window', _testDesktopCardsFitWindow);
   test('desktop layout is deterministic', _testDesktopDeterministic);
-  test('desktop camera does not pan vertically after zoom', _testDesktopCamera);
+  test('desktop camera zooms from centered scale to natural scale', _testDesktopCamera);
   test('mobile camera follows the alternating cards', _testMobileCamera);
   test('reduced-motion mobile layout fits viewport', _testReducedMotionMobile);
 }
@@ -142,21 +142,26 @@ void _testDesktopDeterministic() {
 }
 
 void _testDesktopCamera() {
+  const width = 1366.0;
+  const height = 530.0;
+  const worldHeight = height * 1.25;
   final first = desktopWorksCamera(
-    progress: .65,
-    windowWidth: 1366,
-    windowHeight: 530,
-    worldWidth: 1366,
-    worldHeight: 530 * 1.25,
+    progress: 0,
+    windowWidth: width,
+    windowHeight: height,
+    worldWidth: width,
+    worldHeight: worldHeight,
   );
   final last = desktopWorksCamera(
     progress: 1,
-    windowWidth: 1366,
-    windowHeight: 530,
-    worldWidth: 1366,
-    worldHeight: 530 * 1.25,
+    windowWidth: width,
+    windowHeight: height,
+    worldWidth: width,
+    worldHeight: worldHeight,
   );
-  expect(first.translateY, 0);
+  expect(first.scale, .6);
+  expect(first.translateY, (height - worldHeight * .6) / 2);
+  expect(last.scale, 1);
   expect(last.translateY, 0);
 }
 
