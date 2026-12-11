@@ -237,25 +237,21 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
 
   bool get _isPlaying => _isReady && _controller!.value.isPlaying;
 
-  /// The clips are cut tall, so inside this 16:9 frame the film sits whole,
-  /// held between the frame's two dark bars: never stretched, never cropped.
-  /// The clips are cut tall, so the film gets a tall box of its own inside
-  /// this 16:9 frame and sits centred: whole, never stretched, never cropped.
+  /// Fill the poster window like its thumbnail, cropping only excess edges.
   Widget _video() {
     final controller = _controller!;
-    final aspect = controller.value.aspectRatio;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final height = constraints.maxHeight;
-        final width = aspect > 0 ? height * aspect : height;
-        return Center(
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: VideoPlayer(controller),
-          ),
-        );
-      },
+    final size = controller.value.size;
+    if (size.width <= 0 || size.height <= 0) {
+      return VideoPlayer(controller);
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: size.width,
+        height: size.height,
+        child: VideoPlayer(controller),
+      ),
     );
   }
 
