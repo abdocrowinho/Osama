@@ -37,7 +37,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
 
   Future<void> _load() async {
     final cached = await _repository.cached();
-    if (cached != null && mounted) setState(() => _clips = cached);
+    if (cached != null && mounted) setState(() => _clips = cached.take(10).toList());
     try {
       final fresh = await _repository.fetch();
       if (mounted) setState(() => _clips = fresh);
