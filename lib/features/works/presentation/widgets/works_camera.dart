@@ -19,7 +19,7 @@ WorksCameraTransform desktopWorksCamera({
   required double worldWidth,
   required double worldHeight,
 }) {
-  final zoom = ease(progress / .65);
+  final zoom = ease(progress);
   final scale = lerp(.6, 1, zoom);
   final translateX = (windowWidth - worldWidth * scale) / 2;
   final startY = (windowHeight - worldHeight * scale) / 2;
