@@ -180,7 +180,7 @@ class _SitePageState extends State<SitePage> {
           _section(SiteSection.about, const AboutSection()),
           _section(SiteSection.services, const ServicesSection()),
           _section(SiteSection.works, const WorksSection()),
-          const BehindScenesSection(),
+          _section(SiteSection.behindScenes, const BehindScenesSection()),
           _section(SiteSection.process, const ProcessSection()),
           _section(SiteSection.pricing, const PricingSection()),
           _section(SiteSection.marbleCatalog, BlocProvider(create: (_) => MarbleCatalogCubit(MarbleCatalogRepositoryImpl())..load(), child: const MarbleCatalogSection())),
