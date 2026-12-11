@@ -247,7 +247,12 @@ class _WorksStageState extends State<WorksStage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PageWidth(child: WorksHeading(width: width)),
+              PageWidth(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: WorksHeading(width: width),
+                ),
+              ),
               const SizedBox(height: 28),
               SizedBox(height: layout.worldHeight, child: world),
             ],
@@ -276,7 +281,12 @@ class _WorksStageState extends State<WorksStage>
             key: _trackKey,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              PageWidth(child: WorksHeading(width: viewport.width)),
+              PageWidth(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: WorksHeading(width: viewport.width),
+                ),
+              ),
               const SizedBox(height: 28),
               SizedBox(
                 height: layout.worldHeight,
