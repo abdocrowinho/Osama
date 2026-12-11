@@ -11,6 +11,7 @@ class LazyNetworkPhoto extends StatefulWidget {
     this.cacheWidth = 640,
     this.fit = BoxFit.cover,
     this.background,
+    this.preloadUrls = const [],
   });
 
   final String url;
@@ -24,6 +25,10 @@ class LazyNetworkPhoto extends StatefulWidget {
   /// Colour behind the photo when [fit] leaves empty space.
   final Color? background;
 
+  /// A small look-ahead set requested when this photo enters the viewport.
+  /// This warms the image cache without eagerly downloading the whole grid.
+  final List<String> preloadUrls;
+
   @override
   State<LazyNetworkPhoto> createState() => _LazyNetworkPhotoState();
 }
@@ -35,6 +40,12 @@ class _LazyNetworkPhotoState extends State<LazyNetworkPhoto> {
   void _onVisibility(VisibilityInfo info) {
     if (_load || info.visibleFraction <= 0) return;
     setState(() => _load = true);
+    for (final url in widget.preloadUrls.where((url) => url.isNotEmpty && url != widget.url)) {
+      precacheImage(
+        ResizeImage(NetworkImage(url), width: widget.cacheWidth),
+        context,
+      ).catchError((_) {});
+    }
   }
 
   @override
