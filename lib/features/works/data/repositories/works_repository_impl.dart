@@ -4,19 +4,15 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:osama_marble/core/network/home_content_request.dart';
 import 'package:osama_marble/features/works/data/dto/work_dto.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/domain/repositories/works_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The list is cached so a repeat visit paints from disk, and [fallback] keeps
-/// the grid full when neither the endpoint nor the cache answers.
 class WorksRepositoryImpl implements WorksRepository {
   WorksRepositoryImpl({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
-
   static const endpoint =
       'https://pffnxgtxffjxhvocdfsw.supabase.co/functions/v1/works-list';
   static const _key = 'osama_works_v1';
@@ -24,8 +20,6 @@ class WorksRepositoryImpl implements WorksRepository {
   @override
   List<WorkItem> load() => fallback();
 
-  /// The grid's floor: the photos as they were last approved, drawn from the
-  /// bundled assets until the endpoint answers.
   static List<WorkItem> fallback() => _works;
 
   @override
@@ -43,26 +37,17 @@ class WorksRepositoryImpl implements WorksRepository {
 
   @override
   Future<List<WorkItem>> fetch() async {
-    final payload = await HomeContentRequest.fetch();
-    final section = payload['images'] as Map<String, dynamic>;
-    final works = _parse(section);
-    if (works.isEmpty) throw Exception('home-content returned no photos');
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(section));
-    return works;
-  }
-
-  /// Original endpoint retained for standalone gallery use.
-  Future<List<WorkItem>> fetchLegacy() async {
-    final response = await _client.get(Uri.parse(endpoint))
-        .timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) throw Exception('works-list ${response.statusCode}');
+    final uri = Uri.parse(endpoint).replace(queryParameters: const {'limit': '10'});
+    final response = await _client.get(uri).timeout(const Duration(seconds: 20));
+    if (response.statusCode != 200) {
+      throw Exception('works-list ${response.statusCode}');
+    }
     final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final works = _parse(json);
     if (works.isEmpty) throw Exception('works-list returned no photos');
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, jsonEncode(json));
-    return works;
+    return works.take(10).toList();
   }
 
   List<WorkItem> _parse(Map<String, dynamic> json) {
