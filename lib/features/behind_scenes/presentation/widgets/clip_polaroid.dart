@@ -183,7 +183,7 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
       );
 
   Widget _card() {
-    final photoHeight = (widget.width - 12) * 9 / 16;
+    final photoHeight = (widget.width - 12) / 1.18;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
@@ -359,7 +359,7 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
       );
 
   Widget _caption() => Positioned(
-        top: (widget.width - 12) * 9 / 16 + 2,
+        top: (widget.width - 12) / 1.18 + 2,
         left: 0,
         right: 0,
         height: 16,
