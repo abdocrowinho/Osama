@@ -16,9 +16,8 @@ import 'package:osama_marble/features/intro/presentation/state/intro_state.dart'
 part 'intro_section_frame.dart';
 
 class IntroSection extends StatefulWidget {
-  const IntroSection({super.key, this.onReleased, this.onReentered});
+  const IntroSection({super.key, this.onReleased});
   final ValueChanged<bool>? onReleased;
-  final VoidCallback? onReentered;
 
   @override
   State<IntroSection> createState() => IntroSectionState();
@@ -42,7 +41,6 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
   final IntroInputGate _inputGate = IntroInputGate();
   double _dragDistance = 0;
   bool _releaseAnimation = false;
-  bool _reenterAnimation = false;
 
   bool get isReleased => _cubit.state.phase == IntroPhase.released;
 
@@ -84,28 +82,8 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
     if (isReleased) { afterRelease(); return; }
     _motion.stop();
     _configureDurations(Layout.reduceMotion(context));
-    _reenterAnimation = false;
     _releaseAnimation = true;
     _release.forward(from: 0).then((_) => afterRelease());
-  }
-
-  void reenterHome() {
-    if (!isReleased) { _motion.stop(); _cubit.onIntent(const IntroReenterHome()); return; }
-    _reenterAnimation = true;
-    _configureDurations(Layout.reduceMotion(context));
-    _cubit.onIntent(const IntroReenterHome());
-    widget.onReentered?.call();
-    widget.onReleased?.call(false);
-    _release.reverse(from: 1).then((_) => _reenterAnimation = false);
-  }
-
-  void reenterLast() {
-    if (!isReleased) return;
-    _reenterAnimation = true;
-    _configureDurations(Layout.reduceMotion(context));
-    _cubit.onIntent(const IntroReenter(0));
-    widget.onReleased?.call(false);
-    _release.reverse(from: 1);
   }
 
   void _onMotionStatus(AnimationStatus status) {
@@ -121,19 +99,12 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       _cubit.onIntent(const IntroForceReleased());
       widget.onReleased?.call(true);
       _releaseAnimation = false;
-    } else if (status == AnimationStatus.dismissed && _reenterAnimation) {
-      if (_cubit.state.reentering) _cubit.onIntent(const IntroAnimationFinished());
-      _reenterAnimation = false;
-      _releaseAnimation = false;
-    }
+
   }
 
   void _step(bool forward) {
     _configureDurations(Layout.reduceMotion(context));
-    if (isReleased) {
-      if (!forward) reenterLast();
-      return;
-    }
+    if (isReleased) return;
     if (_cubit.state.phase != IntroPhase.idle) return;
     if (forward && _cubit.state.index == 7) {
       _cubit.onIntent(const IntroNext());
