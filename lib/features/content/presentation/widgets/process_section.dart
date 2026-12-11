@@ -36,7 +36,7 @@ class ProcessSection extends StatelessWidget {
               children: [
                 const Reveal(
                   child: SectionHeading(
-                    number: '٠٤',
+                    number: '٠٥',
                     label: 'طريقة العمل',
                     title: 'أربع خطوات واضحة',
                   ),

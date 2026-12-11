@@ -20,6 +20,7 @@ class ClipPolaroid extends StatefulWidget {
     required this.playing,
     required this.onPlay,
     this.onOpen,
+    this.hoverEnabled = true,
   });
 
   final ClipItem item;
@@ -32,6 +33,7 @@ class ClipPolaroid extends StatefulWidget {
   /// Set on a phone: the tile hands the clip to the overlay instead of
   /// playing it inside the frame.
   final ValueChanged<ClipItem>? onOpen;
+  final bool hoverEnabled;
 
   @override
   State<ClipPolaroid> createState() => _ClipPolaroidState();
@@ -151,21 +153,27 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
         angle: widget.rotation * math.pi / 180,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: AnimatedScale(
+          onEnter: widget.hoverEnabled ? (_) => setState(() => _hovered = true) : null,
+          onExit: widget.hoverEnabled ? (_) => setState(() => _hovered = false) : null,
+          child: AnimatedRotation(
             alignment: Alignment.topCenter,
-            scale: _hovered ? 1.04 : 1,
-            duration: const Duration(milliseconds: 300),
+            turns: _hovered ? -widget.rotation / 360 : 0,
+            duration: const Duration(milliseconds: 350),
             curve: Curves.easeOutCubic,
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.topCenter,
               children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _toggle,
-                  child: _card(),
+                AnimatedScale(
+                  alignment: Alignment.topCenter,
+                  scale: _hovered ? 1.12 : 1,
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _toggle,
+                    child: _card(),
+                  ),
                 ),
                 _Pin(color: widget.pinColor),
               ],
@@ -186,8 +194,8 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
         boxShadow: [
           BoxShadow(
             color: _hovered ? const Color(0xA6000000) : const Color(0x88000000),
-            blurRadius: _hovered ? 34 : 18,
-            offset: Offset(0, _hovered ? 20 : 8),
+            blurRadius: _hovered ? 36 : 18,
+            offset: Offset(0, _hovered ? 22 : 8),
           ),
         ],
       ),
