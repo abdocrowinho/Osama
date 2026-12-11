@@ -21,20 +21,36 @@ class WorksStage extends StatefulWidget {
   State<WorksStage> createState() => _WorksStageState();
 }
 
-class _WorksStageState extends State<WorksStage> {
+class _WorksStageState extends State<WorksStage> with SingleTickerProviderStateMixin {
   final GlobalKey _trackKey = GlobalKey();
   final ValueNotifier<double> _progress = ValueNotifier(0);
   final ValueNotifier<double> _completeProgress = ValueNotifier(1);
+  final ValueNotifier<double> _desktopZoomProgress = ValueNotifier(0);
   final ValueNotifier<double> _pinnedTop = ValueNotifier(0);
   final ValueNotifier<int?> _hoveredIndex = ValueNotifier(null);
+  late final AnimationController _desktopZoomController;
   ValueNotifier<double>? _scrollNotifier;
   double _scrollOffset = 0;
   double _sectionStart = 0;
   Size _viewport = Size.zero;
   bool _mobile = false;
+  bool _desktopZoomStarted = false;
   WorksCubit? _cubit;
   StreamSubscription<WorksState>? _selection;
   int? _lastSelected;
+
+  @override
+  void initState() {
+    super.initState();
+    _desktopZoomController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..addListener(_handleDesktopZoomTick);
+  }
+
+  void _handleDesktopZoomTick() {
+    _desktopZoomProgress.value = _desktopZoomController.value;
+  }
 
   @override
   void didChangeDependencies() {
@@ -84,8 +100,12 @@ class _WorksStageState extends State<WorksStage> {
   void dispose() {
     _selection?.cancel();
     _scrollNotifier?.removeListener(_handleScroll);
+    _desktopZoomController
+      ..removeListener(_handleDesktopZoomTick)
+      ..dispose();
     _progress.dispose();
     _completeProgress.dispose();
+    _desktopZoomProgress.dispose();
     _pinnedTop.dispose();
     _hoveredIndex.dispose();
     super.dispose();
@@ -114,6 +134,15 @@ class _WorksStageState extends State<WorksStage> {
     _pinnedTop.value = (_scrollOffset - _sectionStart)
         .clamp(0.0, maxScroll)
         .toDouble();
+
+    // Start the desktop camera once the Works track first enters the viewport.
+    // The animation then runs independently of scrolling.
+    final sectionIsVisible = _sectionStart <= _scrollOffset + _viewport.height &&
+        _sectionStart + trackHeight >= _scrollOffset;
+    if (!_mobile && !_desktopZoomStarted && sectionIsVisible) {
+      _desktopZoomStarted = true;
+      _desktopZoomController.forward();
+    }
   }
 
   double _trackHeight(double height, bool mobile) => mobile
@@ -179,6 +208,7 @@ class _WorksStageState extends State<WorksStage> {
           layout: layout,
           mobile: mobile,
           reduceMotion: reduceMotion,
+          // Thread drawing remains scroll-driven on both platforms.
           progress: reduceMotion ? _completeProgress : _progress,
           hoveredIndex: _hoveredIndex,
           onHoverChanged: (index) => _hoveredIndex.value = index,
@@ -231,7 +261,8 @@ class _WorksStageState extends State<WorksStage> {
           windowHeight: windowHeight,
           layout: layout,
           world: world,
-          progress: _progress,
+          // Mobile camera remains tied to scroll; desktop gets its own timer.
+          cameraProgress: mobile ? _progress : _desktopZoomProgress,
           trackHeight: trackHeight,
           pinOffset: _pinnedTop,
         ),
