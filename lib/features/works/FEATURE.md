@@ -1,6 +1,6 @@
 # Works
 
-A scroll-driven, pinned gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOpened intent, WorkItem entity, LazyPhoto/WebP assets, and Lightbox.
+A pinned gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOpened intent, WorkItem entity, LazyPhoto/WebP assets, and Lightbox.
 
 ## Presentation
 
@@ -9,14 +9,15 @@ A scroll-driven, pinned gallery of all finished-work photos. It reuses the exist
 - `WorksStage` owns the long track, pinned viewport stage, stable document-position measurement, and scroll progress. It subscribes to the existing ScrollOffsetScope notifier without rebuilding the card tree on each scroll tick.
 - The desktop track is 3.2 viewport heights. The mobile track is `(1 + (n - 1) × 0.55) × viewportHeight`.
 - The image window starts at 31% of the stage on desktop and 25% on mobile. Only the world inside this window is translated/scaled; the heading remains fixed.
+- On desktop, the camera zoom starts once when the Works track first enters the viewport and completes on its own 1.4-second animation, even if scrolling stops. It does not replay on later visits. Mobile camera movement remains scroll-driven.
 
 ## Layout and camera
 
 - `works_layout.dart` contains deterministic, pure desktop/mobile layout functions, stable signed hash jitter, the alternating mobile layout, and shared easing/lerp helpers.
 - Desktop world height equals the image-window height. Its serpentine grid chooses columns from the viewport aspect ratio and shrinks cards only when their rotated bounds would exceed their grid cell.
 - Desktop card bounds include rotation around the top-center pin anchor. `test/features/works/works_layout_test.dart` checks that all 16 cards fit inside the image window at 1920×1080, 2560×1440, 1366×768, 1024×768, and 800×600.
-- `works_camera.dart` contains the desktop zoom camera and the mobile alternating-card camera. Desktop scale is clamped to 0.6–1.0; after the zoom completes there is no additional vertical pan. Mobile scale remains 1.0.
-- `WorksWorld` is passed as a stable child to the progress builder and is wrapped in RepaintBoundary. The progress notifier only updates the camera and the thread painter; it does not rebuild the polaroid tree.
+- Desktop camera scale animates from 0.6 to 1.0 with a centered starting position. Once zoom completes there is no additional vertical pan. Mobile scale remains 1.0 and its camera follows the alternating cards based on scroll.
+- `WorksWorld` is passed as a stable child to the camera progress builder and is wrapped in RepaintBoundary. Camera animation does not rebuild the polaroid tree. Thread drawing remains independently scroll-driven.
 - `WorksThreadsPainter` draws the five-color pin palette with quadratic Bézier paths and reveals each thread progressively using PathMetric.
 - The desktop interaction gate opens only after camera scale exceeds 0.95. Mobile has tap interaction without hover.
 
