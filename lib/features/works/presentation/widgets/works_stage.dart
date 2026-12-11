@@ -173,20 +173,8 @@ class _WorksStageState extends State<WorksStage>
     final layout = _layoutFor(viewport, mobile, reduceMotion, windowHeight);
     final world = _world(layout, mobile, reduceMotion);
 
-    if (reduceMotion) return _staticStage(context, viewport.width, layout, world);
     _scheduleMeasure();
-    if (!mobile) {
-      return _flowStage(context, viewport, windowHeight, layout, world);
-    }
-    return _pinnedTrack(
-      context,
-      viewport,
-      mobile,
-      windowTop,
-      windowHeight,
-      layout,
-      world,
-    );
+    return _flowStage(context, viewport, windowHeight, layout, world);
   }
 
   WorksLayoutResult _layoutFor(
@@ -195,17 +183,10 @@ class _WorksStageState extends State<WorksStage>
     bool reduceMotion,
     double windowHeight,
   ) {
-    if (reduceMotion && mobile) {
+    if (mobile) {
       return mobileStaticWorksLayout(
         count: widget.items.length,
         windowWidth: viewport.width,
-      );
-    }
-    if (mobile) {
-      return mobileWorksLayout(
-        count: widget.items.length,
-        windowWidth: viewport.width,
-        windowHeight: windowHeight,
       );
     }
     return desktopWorksLayout(
@@ -297,7 +278,7 @@ class _WorksStageState extends State<WorksStage>
                   windowHeight: windowHeight,
                   layout: layout,
                   world: world,
-                  cameraProgress: _desktopZoomProgress,
+                  cameraProgress: _completeProgress,
                 ),
               ),
             ],
