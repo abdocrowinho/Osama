@@ -38,7 +38,7 @@ class MarbleCatalogSection extends StatelessWidget {
         if (state.items.isNotEmpty) _MarbleGrid(key: ValueKey('${state.origin.name}-${state.query}-${state.items.length}'), items: state.items, onInquire: _inquire),
         if (!fullPage)
           Padding(
-            padding: const EdgeInsets.only(top: 30),
+            padding: const EdgeInsets.fromLTRB(0, 30, 0, 12),
             child: Center(
               child: OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push(
