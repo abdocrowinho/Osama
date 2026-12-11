@@ -194,7 +194,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
       ),
     );
     _playing.value = null;
-    if (!context.mounted) return;
+    if (!context.mounted || widget.fullPage) return;
     _comeBackTo(context, seen);
   }
 
