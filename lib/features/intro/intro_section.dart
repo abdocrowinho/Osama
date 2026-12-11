@@ -99,7 +99,7 @@ class IntroSectionState extends State<IntroSection> with TickerProviderStateMixi
       _cubit.onIntent(const IntroForceReleased());
       widget.onReleased?.call(true);
       _releaseAnimation = false;
-
+    }
   }
 
   void _step(bool forward) {
