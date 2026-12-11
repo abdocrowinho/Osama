@@ -7,6 +7,7 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/mvi/event_listener.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/core/network/home_request_sequence.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/about/presentation/widgets/about_section.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
@@ -88,6 +89,7 @@ class _SitePageState extends State<SitePage> {
   }
 
   void _onIntroReleased(bool released) {
+    if (released) HomeRequestSequence.introFinished();
     if (mounted) setState(() => _introReleased = released);
     if (released && _scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
   }
