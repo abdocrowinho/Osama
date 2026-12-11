@@ -15,7 +15,7 @@ class WorksStageFrame extends StatelessWidget {
     required this.windowHeight,
     required this.layout,
     required this.world,
-    required this.progress,
+    required this.cameraProgress,
     required this.trackHeight,
     required this.pinOffset,
   });
@@ -26,40 +26,40 @@ class WorksStageFrame extends StatelessWidget {
   final double windowHeight;
   final WorksLayoutResult layout;
   final Widget world;
-  final ValueListenable<double> progress;
+  final ValueListenable<double> cameraProgress;
   final double trackHeight;
   final ValueListenable<double> pinOffset;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-          height: trackHeight,
-          child: ClipRect(
-            child: ValueListenableBuilder<double>(
-              valueListenable: pinOffset,
-              child: SizedBox(
-                height: viewport.height,
-                child: ColoredBox(
-                  color: context.palette.surface,
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: viewport.height * .055,
-                        left: Layout.horizontalPadding(context),
-                        right: Layout.horizontalPadding(context),
-                        child: WorksHeading(width: viewport.width),
-                      ),
-                      _imageWindow(),
-                    ],
-                  ),
+        height: trackHeight,
+        child: ClipRect(
+          child: ValueListenableBuilder<double>(
+            valueListenable: pinOffset,
+            child: SizedBox(
+              height: viewport.height,
+              child: ColoredBox(
+                color: context.palette.surface,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      top: viewport.height * .055,
+                      left: Layout.horizontalPadding(context),
+                      right: Layout.horizontalPadding(context),
+                      child: WorksHeading(width: viewport.width),
+                    ),
+                    _imageWindow(),
+                  ],
                 ),
               ),
-              builder: (context, top, child) => Transform.translate(
-                offset: Offset(0, top),
-                child: child,
-              ),
+            ),
+            builder: (context, top, child) => Transform.translate(
+              offset: Offset(0, top),
+              child: child,
             ),
           ),
-        );
+        ),
+      );
 
   Widget _imageWindow() => Positioned(
         top: viewport.height * windowTop,
@@ -68,7 +68,7 @@ class WorksStageFrame extends StatelessWidget {
         bottom: 0,
         child: ClipRect(
           child: ValueListenableBuilder<double>(
-            valueListenable: progress,
+            valueListenable: cameraProgress,
             child: world,
             builder: (context, value, child) =>
                 _cameraWindow(value, child!),
