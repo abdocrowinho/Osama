@@ -63,7 +63,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
     final mobile = Layout.isMobile(context);
     final worldHeight = mobile ? viewport.height * .75 : viewport.height * .69;
     return ColoredBox(
-      color: context.palette.panel,
+      color: context.palette.background,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
         child: Column(
