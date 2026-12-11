@@ -2,6 +2,7 @@
 // Posters only: no clip is fetched until its own play badge is pressed.
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
+import 'package:osama_marble/core/network/home_request_sequence.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/reveal.dart';
@@ -36,10 +37,16 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
   }
 
   Future<void> _load() async {
-    final cached = await _repository.cached();
-    if (cached != null && mounted) setState(() => _clips = cached.take(10).toList());
     try {
-      final fresh = await _repository.fetch();
+      final cached = await _repository.cached();
+      if (cached != null && mounted) {
+        setState(() => _clips = cached.take(10).toList());
+      }
+    } catch (_) {
+      // Cache is optional; the live request still needs to run in sequence.
+    }
+    try {
+      final fresh = await HomeRequestSequence.bts(_repository.fetch);
       if (mounted) setState(() => _clips = fresh);
     } catch (error) {
       debugPrint('bts list unavailable: $error');
