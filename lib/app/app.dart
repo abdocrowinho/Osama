@@ -27,6 +27,8 @@ class MarbleApp extends StatelessWidget {
           BlocProvider(create: (_) => serviceLocator<ContactCubit>()),
         ],
         child: BlocBuilder<ShellCubit, ShellState>(
+          // Scroll and menu changes must not rebuild the whole app.
+          buildWhen: (a, b) => a.isDarkTheme != b.isDarkTheme,
           builder: (context, state) => MaterialApp(
             title: 'أسامة غريب | مقاول رخام',
             debugShowCheckedModeBanner: false,

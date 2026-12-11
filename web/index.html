@@ -264,7 +264,7 @@
       }
 
       function render(now) {
-        var progress = clamp01((now - startTime) / 3200);
+        var progress = clamp01((now - startTime) / 1000);
 
         var build = stepped(interval(progress, .05, .5));
         setSlabs('inset(' + (100 - 81 * build) + '% 0 0 0)');

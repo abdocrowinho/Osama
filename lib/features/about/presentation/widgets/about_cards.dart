@@ -18,6 +18,7 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
   late final AnimationController _entrance;
   late final AnimationController _breath;
   bool _entrancePlayed = false;
+  bool _visible = false;
 
   @override
   void initState() {
@@ -49,12 +50,17 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
       _entrance.value = 1;
       _breath.stop();
       _breath.value = 0;
+    } else if (!_visible) {
+      _breath.stop();
     } else if (!_breath.isAnimating) {
       _breath.repeat(reverse: true);
     }
   }
 
   void _onVisibility(VisibilityInfo info) {
+    if (!mounted) return;
+    _visible = info.visibleFraction > 0;
+    _syncBreath();
     if (info.visibleFraction < .14) return;
     if (Layout.reduceMotion(context)) {
       _entrance.value = 1;
@@ -122,6 +128,7 @@ class CalacattaAboutCard extends StatefulWidget {
 class _CalacattaAboutCardState extends State<CalacattaAboutCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _breath;
+  bool _visible = false;
 
   @override
   void initState() {
@@ -143,9 +150,17 @@ class _CalacattaAboutCardState extends State<CalacattaAboutCard>
     if (Layout.reduceMotion(context)) {
       _breath.stop();
       _breath.value = .5;
+    } else if (!_visible) {
+      _breath.stop();
     } else if (!_breath.isAnimating) {
       _breath.repeat(reverse: true);
     }
+  }
+
+  void _onVisibility(VisibilityInfo info) {
+    if (!mounted) return;
+    _visible = info.visibleFraction > 0;
+    _syncBreath();
   }
 
   @override
@@ -157,20 +172,24 @@ class _CalacattaAboutCardState extends State<CalacattaAboutCard>
   @override
   Widget build(BuildContext context) {
     final reduce = Layout.reduceMotion(context);
-    return AnimatedBuilder(
-      animation: _breath,
-      child: MarbleTextCard(
-        kind: MarbleCardKind.england,
-        content: widget.content,
-        anchorKey: widget.anchorKey,
-        overlay: widget.flag,
-      ),
-      builder: (context, child) => RepaintBoundary(
-        child: Transform.rotate(
-          angle: -5 * math.pi / 180,
-          child: Transform.scale(
-            scale: reduce ? 1 : 1 + .01 * _breath.value,
-            child: child,
+    return VisibilityDetector(
+      key: const ValueKey('calacatta-about-card-visibility'),
+      onVisibilityChanged: _onVisibility,
+      child: AnimatedBuilder(
+        animation: _breath,
+        child: MarbleTextCard(
+          kind: MarbleCardKind.england,
+          content: widget.content,
+          anchorKey: widget.anchorKey,
+          overlay: widget.flag,
+        ),
+        builder: (context, child) => RepaintBoundary(
+          child: Transform.rotate(
+            angle: -5 * math.pi / 180,
+            child: Transform.scale(
+              scale: reduce ? 1 : 1 + .01 * _breath.value,
+              child: child,
+            ),
           ),
         ),
       ),
