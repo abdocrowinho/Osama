@@ -1,12 +1,13 @@
 // The single page: all sections in order, fixed navigation on top, lightbox
 // and phone menu above. Owns the scroll controller and the section keys.
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/mvi/event_listener.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
+import 'package:osama_marble/core/network/home_request_sequence.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/about/presentation/widgets/about_section.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
@@ -30,6 +31,7 @@ import 'package:osama_marble/features/works/presentation/widgets/works_section.d
 import 'package:osama_marble/features/marble_catalog/data/repositories/marble_catalog_repository_impl.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_cubit.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/widgets/marble_catalog_section.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SitePage extends StatefulWidget {
@@ -43,7 +45,8 @@ class _SitePageState extends State<SitePage> {
   final ScrollController _scroll = ScrollController();
   final GlobalKey<IntroSectionState> _introKey = GlobalKey<IntroSectionState>();
   bool _introReleased = false;
-  double? _touchStartY;
+  bool _introReady = false;
+  static const _introSeenKey = 'osama_intro_seen_v1';
   final ValueNotifier<double> _offset = ValueNotifier(0);
   final Map<SiteSection, GlobalKey> _keys = {
     for (final s in SiteSection.values) s: GlobalKey(),
@@ -52,10 +55,40 @@ class _SitePageState extends State<SitePage> {
   @override
   void initState() {
     super.initState();
+    unawaited(_restoreIntroState());
     _scroll.addListener(() {
       _offset.value = _scroll.offset;
       context.read<ShellCubit>().onIntent(ScrollOffsetChanged(_scroll.offset));
     });
+  }
+
+  Future<void> _restoreIntroState() async {
+    var seen = false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      seen = prefs.getBool(_introSeenKey) ?? false;
+    } catch (_) {
+      // If storage is unavailable, keep the first-visit intro experience.
+    }
+    if (!mounted) return;
+    if (seen) HomeRequestSequence.introFinished();
+    setState(() {
+      _introReleased = seen;
+      _introReady = true;
+    });
+  }
+
+  Future<void> _persistIntroSeen() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_introSeenKey, true);
+    } catch (_) {
+      // The intro still stays dismissed for the current page session.
+    }
+  }
+
+  void _skipIntro() {
+    _introKey.currentState?.releaseForNavigation(() {});
   }
 
   @override
@@ -69,8 +102,7 @@ class _SitePageState extends State<SitePage> {
     switch (event) {
       case ScrollToSection(:final section):
         if (section == SiteSection.home) {
-          _introKey.currentState?.reenterHome();
-          if (_introReleased) _scroll.jumpTo(0);
+          if (_introReleased && _scroll.hasClients) _scroll.jumpTo(0);
           return;
         }
         if (!_introReleased) {
@@ -88,29 +120,12 @@ class _SitePageState extends State<SitePage> {
   }
 
   void _onIntroReleased(bool released) {
+    if (released) {
+      HomeRequestSequence.introFinished();
+      unawaited(_persistIntroSeen());
+    }
     if (mounted) setState(() => _introReleased = released);
     if (released && _scroll.hasClients && _scroll.offset != 0) _scroll.jumpTo(0);
-  }
-
-  void _onPointerDown(PointerDownEvent event) {
-    if (event.kind == PointerDeviceKind.touch) _touchStartY = event.position.dy;
-  }
-
-  void _onPointerUp(PointerUpEvent event) {
-    final start = _touchStartY;
-    _touchStartY = null;
-    if (event.kind == PointerDeviceKind.touch && start != null && _introReleased && _scroll.offset <= 2 && event.position.dy - start > 45) {
-      _introKey.currentState?.reenterLast();
-    }
-  }
-
-  void _onPointerPanZoom(PointerPanZoomUpdateEvent event) {
-    if (_introReleased && _scroll.offset <= 2 && event.panDelta.dy < 0) _introKey.currentState?.reenterLast();
-  }
-
-  void _onPointerSignal(PointerSignalEvent event) {
-    if (!_introReleased || _scroll.offset > 2) return;
-    if (event is PointerScrollEvent && event.scrollDelta.dy < 0) _introKey.currentState?.reenterLast();
   }
 
   Future<void> _onContactEvent(ContactEvent event) async {
@@ -147,18 +162,31 @@ class _SitePageState extends State<SitePage> {
                 curve: Curves.easeOutCubic,
               );
             },
-            child: Listener(
-            onPointerDown: _onPointerDown,
-            onPointerUp: _onPointerUp,
-            onPointerSignal: _onPointerSignal,
-            onPointerPanZoomUpdate: _onPointerPanZoom,
             child: Stack(children: [
               _buildScroll(),
-              Positioned.fill(child: IntroSection(key: _introKey, onReleased: _onIntroReleased)),
-              Positioned(top: 0, left: 0, right: 0, child: _TopLayer(introVisible: !_introReleased)),
+              if (!_introReady)
+                const Positioned.fill(
+                  child: ColoredBox(color: Color(0xFF0B0B0B)),
+                ),
+              if (_introReady && !_introReleased)
+                Positioned.fill(
+                  child: IntroSection(
+                    key: _introKey,
+                    onReleased: _onIntroReleased,
+                  ),
+                ),
+              if (_introReady)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: _TopLayer(
+                    introVisible: !_introReleased,
+                    onSkipIntro: _skipIntro,
+                  ),
+                ),
               const Positioned.fill(child: Lightbox()),
             ]),
-            ),
           ),
         ),
       ),
@@ -167,7 +195,7 @@ class _SitePageState extends State<SitePage> {
 
   Widget _buildScroll() => SingleChildScrollView(
         controller: _scroll,
-        physics: _introReleased ? null : const NeverScrollableScrollPhysics(),
+        physics: _introReady && _introReleased ? null : const NeverScrollableScrollPhysics(),
         child: Column(children: [
           _section(
             SiteSection.home,
@@ -178,7 +206,7 @@ class _SitePageState extends State<SitePage> {
           _section(SiteSection.about, const AboutSection()),
           _section(SiteSection.services, const ServicesSection()),
           _section(SiteSection.works, const WorksSection()),
-          const BehindScenesSection(),
+          _section(SiteSection.behindScenes, const BehindScenesSection()),
           _section(SiteSection.process, const ProcessSection()),
           _section(SiteSection.pricing, const PricingSection()),
           _section(SiteSection.marbleCatalog, BlocProvider(create: (_) => MarbleCatalogCubit(MarbleCatalogRepositoryImpl())..load(), child: const MarbleCatalogSection())),
@@ -189,8 +217,9 @@ class _SitePageState extends State<SitePage> {
 }
 
 class _TopLayer extends StatelessWidget {
-  const _TopLayer({required this.introVisible});
+  const _TopLayer({required this.introVisible, required this.onSkipIntro});
   final bool introVisible;
+  final VoidCallback onSkipIntro;
 
   @override
   Widget build(BuildContext context) =>
@@ -203,7 +232,7 @@ class _TopLayer extends StatelessWidget {
           height: state.isMenuOpen ? height : 76,
           child: Stack(children: [
             if (state.isMenuOpen) const Positioned.fill(child: MobileMenu()),
-            NavBar(onIntro: introVisible),
+            NavBar(onIntro: introVisible, onSkipIntro: onSkipIntro),
           ]),
         ));
       });

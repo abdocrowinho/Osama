@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 
-enum ActionButtonStyle { solidLight, outlineLight, solidDark, outlineDark }
+enum ActionButtonStyle { solidLight, outlineLight, solidDark, outlineDark, outlineIntro }
 
 class ActionButton extends StatefulWidget {
   const ActionButton({
@@ -25,14 +25,17 @@ class _ActionButtonState extends State<ActionButton> {
 
   bool get _onDarkBackground =>
       widget.style == ActionButtonStyle.solidLight ||
-      widget.style == ActionButtonStyle.outlineLight;
+      widget.style == ActionButtonStyle.outlineLight ||
+      widget.style == ActionButtonStyle.outlineIntro;
 
   bool get _solid =>
       widget.style == ActionButtonStyle.solidLight ||
       widget.style == ActionButtonStyle.solidDark;
 
   Color _baseColor(AppPalette palette) =>
-      _onDarkBackground ? palette.onPanel : palette.textPrimary;
+      widget.style == ActionButtonStyle.outlineIntro
+          ? Colors.white
+          : (_onDarkBackground ? palette.onPanel : palette.textPrimary);
 
   Color _background(AppPalette palette) {
     if (_solid) {
@@ -41,12 +44,18 @@ class _ActionButtonState extends State<ActionButton> {
           : _baseColor(palette);
     }
     return _hovered
-        ? palette.brass.withValues(alpha: 0.08)
+        ? (widget.style == ActionButtonStyle.outlineIntro
+            ? Colors.white.withValues(alpha: 0.12)
+            : palette.brass.withValues(alpha: 0.08))
         : Colors.transparent;
   }
 
   Color _foreground(AppPalette palette) {
-    if (!_solid) return palette.textPrimary;
+    if (!_solid) {
+      return widget.style == ActionButtonStyle.outlineIntro
+          ? Colors.white
+          : palette.textPrimary;
+    }
     if (_hovered) {
       return _onDarkBackground ? palette.panel : palette.onPanel;
     }
@@ -77,7 +86,9 @@ class _ActionButtonState extends State<ActionButton> {
             border: Border.all(
               color: _solid
                   ? (_hovered ? palette.brass : base)
-                  : palette.hairline,
+                  : (widget.style == ActionButtonStyle.outlineIntro
+                      ? Colors.white
+                      : palette.hairline),
             ),
           ),
           child: Row(
@@ -95,7 +106,11 @@ class _ActionButtonState extends State<ActionButton> {
               Icon(
                 Icons.arrow_outward_rounded,
                 size: 15,
-                color: _solid ? foreground : palette.brass,
+                color: _solid
+                    ? foreground
+                    : (widget.style == ActionButtonStyle.outlineIntro
+                        ? Colors.white
+                        : palette.brass),
               ),
             ],
           ),

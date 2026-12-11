@@ -49,14 +49,14 @@ class _LightboxBody extends StatelessWidget {
         onTap: () => cubit.onIntent(const WorkClosed()),
         child: Container(
           color: const Color(0xF2111110),
-          padding: const EdgeInsets.fromLTRB(24, 72, 24, 24),
+          padding: const EdgeInsets.fromLTRB(0, 64, 0, 0),
           child: Stack(children: [
-            // The whole photo, at its own proportions, inside the viewport.
+            // Fill the available viewer area; crop excess edges when needed.
             Positioned.fill(
               child: item.imageUrl != null && item.imageUrl!.isNotEmpty
                   ? Image.network(
                       item.imageUrl!,
-                      fit: BoxFit.contain,
+                      fit: BoxFit.cover,
                       alignment: Alignment.center,
                     )
                   : const ColoredBox(color: Color(0xFFE9E4DA)),

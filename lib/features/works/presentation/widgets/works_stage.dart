@@ -242,13 +242,17 @@ class _WorksStageState extends State<WorksStage>
         color: context.palette.surface,
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: Layout.horizontalPadding(context),
             vertical: Layout.sectionSpacing(context),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              WorksHeading(width: width),
+              PageWidth(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: WorksHeading(width: width),
+                ),
+              ),
               const SizedBox(height: 28),
               SizedBox(height: layout.worldHeight, child: world),
             ],
@@ -277,11 +281,11 @@ class _WorksStageState extends State<WorksStage>
             key: _trackKey,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: Layout.horizontalPadding(context),
+              PageWidth(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: WorksHeading(width: viewport.width),
                 ),
-                child: WorksHeading(width: viewport.width),
               ),
               const SizedBox(height: 28),
               SizedBox(

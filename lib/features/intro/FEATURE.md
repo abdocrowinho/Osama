@@ -17,7 +17,7 @@ The intro is a full-screen, eight-slide overlay. Input advances or reverses exac
 - `intro_scenes.dart`: the six existing service-scene content definitions and asset references
 
 ## Page integration
-`SitePage` keeps the regular site scroll view at offset zero under a `Positioned.fill` intro overlay. Scrolling is disabled until the final slide releases upward. After release, the page scrolls normally. Scrolling upward at page offset <= 2 re-enters the final slide; the Home navigation action re-enters at slide zero. Other navigation actions release the overlay before scrolling to their section.
+`SitePage` restores an `osama_intro_seen_v1` flag from persistent preferences before showing the intro. First-time visitors see the full-screen overlay; completing it, using the skip control beside the brand, or navigating to another section marks it as seen. Returning visitors go directly to the site. Once released, the intro is removed for the rest of the session and cannot be re-entered through scrolling or Home navigation. Other navigation actions release the overlay before scrolling to their section.
 
 ## Motion and input
 Only a `completed` status ends a transition (`forward(from: 0)` reports `dismissed` first). The view owns a single 1150ms slide controller and a 950ms release controller. The Cubit only validates one-step transitions and phase changes. Wheel, trackpad, keyboard and touch gestures map to one next/previous intent. The input gate rearms only after 170ms without another event. Reduced motion uses a 250ms fade for slide and release transitions.

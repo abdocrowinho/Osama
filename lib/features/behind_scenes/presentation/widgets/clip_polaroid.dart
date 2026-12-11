@@ -20,6 +20,7 @@ class ClipPolaroid extends StatefulWidget {
     required this.playing,
     required this.onPlay,
     this.onOpen,
+    this.hoverEnabled = true,
   });
 
   final ClipItem item;
@@ -32,6 +33,7 @@ class ClipPolaroid extends StatefulWidget {
   /// Set on a phone: the tile hands the clip to the overlay instead of
   /// playing it inside the frame.
   final ValueChanged<ClipItem>? onOpen;
+  final bool hoverEnabled;
 
   @override
   State<ClipPolaroid> createState() => _ClipPolaroidState();
@@ -151,21 +153,27 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
         angle: widget.rotation * math.pi / 180,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: AnimatedScale(
+          onEnter: widget.hoverEnabled ? (_) => setState(() => _hovered = true) : null,
+          onExit: widget.hoverEnabled ? (_) => setState(() => _hovered = false) : null,
+          child: AnimatedRotation(
             alignment: Alignment.topCenter,
-            scale: _hovered ? 1.04 : 1,
-            duration: const Duration(milliseconds: 300),
+            turns: _hovered ? -widget.rotation / 360 : 0,
+            duration: const Duration(milliseconds: 350),
             curve: Curves.easeOutCubic,
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.topCenter,
               children: [
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _toggle,
-                  child: _card(),
+                AnimatedScale(
+                  alignment: Alignment.topCenter,
+                  scale: _hovered ? 1.12 : 1,
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _toggle,
+                    child: _card(),
+                  ),
                 ),
                 _Pin(color: widget.pinColor),
               ],
@@ -175,7 +183,7 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
       );
 
   Widget _card() {
-    final photoHeight = (widget.width - 12) * 9 / 16;
+    final photoHeight = (widget.width - 12) / 1.18;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
@@ -186,8 +194,8 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
         boxShadow: [
           BoxShadow(
             color: _hovered ? const Color(0xA6000000) : const Color(0x88000000),
-            blurRadius: _hovered ? 34 : 18,
-            offset: Offset(0, _hovered ? 20 : 8),
+            blurRadius: _hovered ? 36 : 18,
+            offset: Offset(0, _hovered ? 22 : 8),
           ),
         ],
       ),
@@ -229,27 +237,10 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
 
   bool get _isPlaying => _isReady && _controller!.value.isPlaying;
 
-  /// The clips are cut tall, so inside this 16:9 frame the film sits whole,
-  /// held between the frame's two dark bars: never stretched, never cropped.
-  /// The clips are cut tall, so the film gets a tall box of its own inside
-  /// this 16:9 frame and sits centred: whole, never stretched, never cropped.
-  Widget _video() {
-    final controller = _controller!;
-    final aspect = controller.value.aspectRatio;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final height = constraints.maxHeight;
-        final width = aspect > 0 ? height * aspect : height;
-        return Center(
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: VideoPlayer(controller),
-          ),
-        );
-      },
-    );
-  }
+  /// Fill the poster window like its thumbnail: the video element is laid out
+  /// at the frame size and crops itself with object-fit: cover, which keeps
+  /// the platform view where Flutter put it.
+  Widget _video() => VideoPlayer(_controller!);
 
   /// YouTube's corner stamp: the length, on a dark chip over the frame.
   Widget _durationBadge() {
@@ -351,7 +342,7 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
       );
 
   Widget _caption() => Positioned(
-        top: (widget.width - 12) * 9 / 16 + 2,
+        top: (widget.width - 12) / 1.18 + 2,
         left: 0,
         right: 0,
         height: 16,

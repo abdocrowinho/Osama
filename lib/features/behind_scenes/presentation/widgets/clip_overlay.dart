@@ -112,16 +112,17 @@ class _ClipOverlayState extends State<ClipOverlay> {
     final ready = _controller?.value.isInitialized ?? false;
     return Material(
       color: const Color(0xFF0E0D0C),
-      child: Stack(
-        children: [
-          GestureDetector(
+      child: SizedBox.expand(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
-            // The player is a platform view on web: Flutter places that DOM
-            // element with CSS, and any box narrower than the screen gets its
-            // left offset doubled, which pushes a tall clip off the edge. So the
-            // player is given the whole screen and the browser letterboxes the
-            // picture inside it, the same frame the old box drew.
+            // The platform view keeps the whole overlay and the picture is
+            // cropped to it by the video element's object-fit: cover (set in
+            // web/index.html). Scaling the platform view from Flutter moves it
+            // off screen on web.
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -221,6 +222,8 @@ class _ClipOverlayState extends State<ClipOverlay> {
           ),
         ],
       ),
+      ),
     );
   }
+
 }
