@@ -27,6 +27,7 @@ class ClipOverlay extends StatefulWidget {
 
 class _ClipOverlayState extends State<ClipOverlay> {
   VideoPlayerController? _controller;
+  VoidCallback? _controllerListener;
   bool _failed = false;
   bool _disposed = false;
   late int _index = widget.index;
@@ -56,25 +57,80 @@ class _ClipOverlayState extends State<ClipOverlay> {
 
   Future<void> _open() async {
     final generation = ++_generation;
+    final clipNumber = _item.number;
+    final stopwatch = Stopwatch()..start();
+
     final previous = _controller;
+    final previousListener = _controllerListener;
     _controller = null;
+    _controllerListener = null;
+    if (previous != null && previousListener != null) {
+      previous.removeListener(previousListener);
+    }
     await previous?.dispose();
     if (_disposed || generation != _generation) return;
+
     final controller = VideoPlayerController.networkUrl(
       Uri.parse(_item.videoUrl),
     );
     _controller = controller;
+    var firstProgressLogged = false;
+    void logFirstPlaybackProgress() {
+      if (firstProgressLogged ||
+          _disposed ||
+          generation != _generation ||
+          controller.value.position <= Duration.zero) {
+        return;
+      }
+      firstProgressLogged = true;
+      debugPrint(
+        '[BTS-PERF] clip=$clipNumber first_playback_progress_ms=${stopwatch.elapsedMilliseconds}',
+      );
+    }
+
+    _controllerListener = logFirstPlaybackProgress;
+    controller.addListener(logFirstPlaybackProgress);
+    debugPrint('[BTS-PERF] clip=$clipNumber controller_created_ms=0');
+
     try {
       await controller.initialize();
+      debugPrint(
+        '[BTS-PERF] clip=$clipNumber initialize_ms=${stopwatch.elapsedMilliseconds}',
+      );
       if (_disposed || generation != _generation) {
+        controller.removeListener(logFirstPlaybackProgress);
         await controller.dispose();
         return;
       }
+
       await controller.setVolume(1);
+      debugPrint(
+        '[BTS-PERF] clip=$clipNumber set_volume_completed_ms=${stopwatch.elapsedMilliseconds}',
+      );
+
       await controller.play();
-      if (mounted) setState(() {});
+      debugPrint(
+        '[BTS-PERF] clip=$clipNumber play_future_completed_ms=${stopwatch.elapsedMilliseconds}',
+      );
+      if (mounted) {
+        setState(() {});
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!_disposed && generation == _generation) {
+            debugPrint(
+              '[BTS-PERF] clip=$clipNumber overlay_frame_built_ms=${stopwatch.elapsedMilliseconds}',
+            );
+          }
+        });
+      }
     } catch (error) {
-      debugPrint('clip ${_item.number} failed: $error');
+      controller.removeListener(logFirstPlaybackProgress);
+      if (identical(_controller, controller)) {
+        _controller = null;
+        _controllerListener = null;
+      }
+      debugPrint(
+        '[BTS-PERF] clip=$clipNumber failed_after_ms=${stopwatch.elapsedMilliseconds}: $error',
+      );
       if (!mounted || generation != _generation) return;
       setState(() => _failed = true);
     }
@@ -83,7 +139,12 @@ class _ClipOverlayState extends State<ClipOverlay> {
   @override
   void dispose() {
     _disposed = true;
-    _controller?.dispose();
+    final controller = _controller;
+    final listener = _controllerListener;
+    if (controller != null && listener != null) {
+      controller.removeListener(listener);
+    }
+    controller?.dispose();
     super.dispose();
   }
 
