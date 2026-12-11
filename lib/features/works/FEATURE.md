@@ -17,7 +17,7 @@ A pinned gallery of all finished-work photos. It reuses the existing WorksCubit,
 - Desktop world height equals the image-window height. Its serpentine grid chooses columns from the viewport aspect ratio and shrinks cards only when their rotated bounds would exceed their grid cell.
 - Desktop card bounds include rotation around the top-center pin anchor. `test/features/works/works_layout_test.dart` checks that all 16 cards fit inside the image window at 1920×1080, 2560×1440, 1366×768, 1024×768, and 800×600.
 - Desktop camera scale animates from 0.6 to 1.0 with a centered starting position. Once zoom completes there is no additional vertical pan. Mobile scale remains 1.0 and its camera follows the alternating cards based on scroll.
-- `WorksWorld` is passed as a stable child to the camera progress builder and is wrapped in RepaintBoundary. Camera animation does not rebuild the polaroid tree. Thread drawing remains independently scroll-driven.
+- `WorksWorld` is passed as a stable child to the camera progress builder and is wrapped in RepaintBoundary. Camera animation does not rebuild the polaroid tree. On desktop the threads draw on that same camera animation, so cards and threads complete together; on mobile the thread reveal stays scroll-driven.
 - `WorksThreadsPainter` draws the five-color pin palette with quadratic Bézier paths and reveals each thread progressively using PathMetric.
 - The desktop interaction gate opens only after camera scale exceeds 0.95. Mobile has tap interaction without hover.
 

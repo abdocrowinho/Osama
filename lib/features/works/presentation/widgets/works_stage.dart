@@ -213,8 +213,11 @@ class _WorksStageState extends State<WorksStage>
           layout: layout,
           mobile: mobile,
           reduceMotion: reduceMotion,
-          // Thread drawing remains scroll-driven on both platforms.
-          progress: reduceMotion ? _completeProgress : _progress,
+          // Desktop threads draw on the same camera animation as the cards, so
+          // both finish together; mobile keeps its scroll-driven reveal.
+          progress: reduceMotion
+              ? _completeProgress
+              : (mobile ? _progress : _desktopZoomProgress),
           hoveredIndex: _hoveredIndex,
           onHoverChanged: (index) => _hoveredIndex.value = index,
         ),
