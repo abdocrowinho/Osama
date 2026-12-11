@@ -17,7 +17,10 @@ class GetWorks {
   }
 
   /// The live list from the works endpoint.
-  Future<List<WorkItem>> fetch() async => _sorted(await _repository.fetch());
+  Future<List<WorkItem>> fetch({int? limit = 10, bool persistCache = true}) async =>
+      _sorted(await _repository.fetch(limit: limit, persistCache: persistCache));
+
+  void dispose() => _repository.dispose();
 
   List<WorkItem> _sorted(List<WorkItem> works) {
     final list = [...works];
