@@ -28,7 +28,7 @@ class PricingSection extends StatelessWidget {
             children: [
               const Reveal(
                 child: SectionHeading(
-                  number: '٠٥',
+                  number: '٠٦',
                   label: 'الأسعار',
                   title: 'التكلفة على قدر الحجر',
                   dark: true,
