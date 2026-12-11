@@ -82,6 +82,12 @@
       overflow: hidden;
       background: var(--splash-bg);
     }
+    /* The clip player is a real <video> element on web. Filling its frame from
+       CSS keeps the picture cropped to the frame; doing it from Flutter with a
+       scale transform moves the platform view off screen. */
+    video {
+      object-fit: cover;
+    }
     #boot {
       position: fixed;
       inset: 0;

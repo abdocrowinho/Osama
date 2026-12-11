@@ -119,13 +119,14 @@ class _ClipOverlayState extends State<ClipOverlay> {
             GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
-            // Keep the platform view at the full overlay size, then scale its
-            // source frame with BoxFit.cover so portrait clips use the screen
-            // height and landscape clips use the available screen width.
+            // The platform view keeps the whole overlay and the picture is
+            // cropped to it by the video element's object-fit: cover (set in
+            // web/index.html). Scaling the platform view from Flutter moves it
+            // off screen on web.
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (ready) _buildCoverVideo(),
+                if (ready) VideoPlayer(_controller!),
                 if (!ready && !_failed)
                   const Center(
                     child: SizedBox(
@@ -221,23 +222,6 @@ class _ClipOverlayState extends State<ClipOverlay> {
           ),
         ],
       ),
-      ),
-    );
-  }
-
-  Widget _buildCoverVideo() {
-    final controller = _controller!;
-    final size = controller.value.size;
-    if (size.width <= 0 || size.height <= 0) {
-      return VideoPlayer(controller);
-    }
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: size.width,
-        height: size.height,
-        child: VideoPlayer(controller),
       ),
     );
   }

@@ -237,23 +237,10 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
 
   bool get _isPlaying => _isReady && _controller!.value.isPlaying;
 
-  /// Fill the poster window like its thumbnail, cropping only excess edges.
-  Widget _video() {
-    final controller = _controller!;
-    final size = controller.value.size;
-    if (size.width <= 0 || size.height <= 0) {
-      return VideoPlayer(controller);
-    }
-    return FittedBox(
-      fit: BoxFit.cover,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: size.width,
-        height: size.height,
-        child: VideoPlayer(controller),
-      ),
-    );
-  }
+  /// Fill the poster window like its thumbnail: the video element is laid out
+  /// at the frame size and crops itself with object-fit: cover, which keeps
+  /// the platform view where Flutter put it.
+  Widget _video() => VideoPlayer(_controller!);
 
   /// YouTube's corner stamp: the length, on a dark chip over the frame.
   Widget _durationBadge() {
