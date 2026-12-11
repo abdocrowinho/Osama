@@ -10,8 +10,11 @@ import 'package:osama_marble/features/contact/data/repositories/contact_reposito
 import '../cubit/marble_catalog_cubit.dart';
 import '../cubit/marble_catalog_state.dart';
 import '../../domain/entities/marble_item.dart';
+import 'package:osama_marble/features/marble_catalog/presentation/pages/marble_catalog_full_page.dart';
 
-class MarbleCatalogSection extends StatelessWidget { const MarbleCatalogSection({super.key});
+class MarbleCatalogSection extends StatelessWidget {
+  const MarbleCatalogSection({super.key, this.fullPage = false});
+  final bool fullPage;
   Future<void> _inquire(MarbleItem item) async { final uri = _inquiryUri(item); if (uri == null) return; try { await launchUrl(uri, webOnlyWindowName: '_blank'); } catch (_) {} }
   Uri? _inquiryUri(MarbleItem item) { final digits = (const ContactRepositoryImpl().load().whatsapp ?? '').replaceAll(RegExp(r'[^0-9]'), ''); if (digits.isEmpty) return null; return Uri.https('wa.me', '/$digits', {'text': _inquiryMessage(item)}); }
   @override Widget build(BuildContext context) {
@@ -33,6 +36,19 @@ class MarbleCatalogSection extends StatelessWidget { const MarbleCatalogSection(
         if (state.loading && state.items.isEmpty) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
         if (!state.loading && state.error == null && state.items.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text('مفيش أنواع مطابقة.', style: AppText.body(14, color: context.palette.muted)))),
         if (state.items.isNotEmpty) _MarbleGrid(key: ValueKey('${state.origin.name}-${state.query}-${state.items.length}'), items: state.items, onInquire: _inquire),
+        if (!fullPage)
+          Padding(
+            padding: const EdgeInsets.only(top: 30),
+            child: Center(
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const MarbleCatalogFullPage()),
+                ),
+                icon: const Icon(Icons.arrow_back, size: 17),
+                label: const Text('شاهد المزيد'),
+              ),
+            ),
+          ),
       ])),
     ]))));
   }
@@ -113,22 +129,33 @@ class _MarbleCard extends StatelessWidget { const _MarbleCard({required this.ite
   ]))))));
   Widget _detailList(BuildContext context, String title, List<String> values) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppText.display(19, color: context.palette.textPrimary)), const SizedBox(height: 7), for (final value in values) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $value', style: AppText.body(13, color: context.palette.textSecondary)))]);
 }
-class _MarbleGrid extends StatefulWidget { const _MarbleGrid({super.key, required this.items, required this.onInquire}); final List<MarbleItem> items; final ValueChanged<MarbleItem> onInquire; @override State<_MarbleGrid> createState() => _MarbleGridState(); }
+class _MarbleGrid extends StatelessWidget {
+  const _MarbleGrid({super.key, required this.items, required this.onInquire});
+  final List<MarbleItem> items;
+  final ValueChanged<MarbleItem> onInquire;
 
-class _MarbleGridState extends State<_MarbleGrid> {
-  static const int _page = 6;
-  int _visible = _page;
-  @override Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
     final cols = box.maxWidth > 1050 ? 3 : box.maxWidth > 650 ? 2 : 1;
-    final shown = widget.items.take(_visible).toList();
-    final hasMore = _visible < widget.items.length;
-    return Center(child: ConstrainedBox(constraints: BoxConstraints(maxWidth: cols == 1 ? 330 : 1000), child: Column(children: [
-      GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: shown.length, gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: 16, mainAxisSpacing: 16, childAspectRatio: cols == 1 ? 0.98 : 0.74), itemBuilder: (_, i) => _MarbleCard(item: shown[i], onInquire: widget.onInquire, preloadImageUrls: widget.items.skip(i + 1).map((item) => item.imageUrl ?? '').where((url) => url.isNotEmpty).take(2).toList())),
-      if (widget.items.length > _page) ...[
-        if (hasMore) Padding(padding: const EdgeInsets.only(top: 28), child: OutlinedButton(onPressed: () => setState(() => _visible += _page), style: OutlinedButton.styleFrom(backgroundColor: context.palette.surface, foregroundColor: context.palette.textPrimary, side: BorderSide(color: context.palette.hairline), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15)), child: Row(mainAxisSize: MainAxisSize.min, children: [Text('المزيد', style: AppText.body(13, color: context.palette.textPrimary, weight: FontWeight.w500)), const SizedBox(width: 8), Icon(Icons.keyboard_arrow_down, size: 16, color: context.palette.textPrimary)]))),
-        Padding(padding: const EdgeInsets.only(top: 8), child: Text('بيظهر ${_arabic(shown.length)} من ${_arabic(widget.items.length)} نوع', style: AppText.body(11, color: context.palette.muted))),
-      ],
-    ])));
+    return Center(child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: cols == 1 ? 330 : 1000),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: items.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: cols,
+          crossAxisSpacing: 16,
+          mainAxisSpacing: 16,
+          childAspectRatio: cols == 1 ? 0.98 : 0.74,
+        ),
+        itemBuilder: (_, i) => _MarbleCard(
+          item: items[i],
+          onInquire: onInquire,
+          preloadImageUrls: items.skip(i + 1).map((item) => item.imageUrl ?? '').where((url) => url.isNotEmpty).take(2).toList(),
+        ),
+      ),
+    ));
   });
 }
 
