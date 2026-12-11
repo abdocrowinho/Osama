@@ -33,6 +33,7 @@ class _WorksStageState extends State<WorksStage>
   ValueNotifier<double>? _scrollNotifier;
   double _scrollOffset = 0;
   double _sectionStart = 0;
+  double _sectionHeight = 0;
   Size _viewport = Size.zero;
   bool _mobile = false;
   bool _desktopZoomStarted = false;
@@ -92,7 +93,7 @@ class _WorksStageState extends State<WorksStage>
     if (selected != null || previous == null || !_mobile) return;
     final count = widget.items.length;
     if (count < 2) return;
-    final maxScroll = _trackHeight(_viewport.height, true) - _viewport.height;
+    final maxScroll = _mobileTrackHeight(_viewport.height) - _viewport.height;
     if (maxScroll <= 0) return;
     final progress = (.96 * previous / (count - 1)).clamp(0.0, 1.0);
     ScrollOffsetScope.jump(context, _sectionStart + progress * maxScroll);
@@ -123,37 +124,42 @@ class _WorksStageState extends State<WorksStage>
       final render = _trackKey.currentContext?.findRenderObject();
       if (render is! RenderBox || !render.hasSize || !mounted) return;
       _sectionStart = render.localToGlobal(Offset.zero).dy + _scrollOffset;
+      _sectionHeight = render.size.height;
       _hasMeasuredTrack = true;
       _updateScrollValues();
     });
   }
 
   void _updateScrollValues() {
-    final trackHeight = _trackHeight(_viewport.height, _mobile);
-    final maxScroll = trackHeight - _viewport.height;
-    _progress.value = maxScroll <= 0
-        ? 1
-        : clamp01((_scrollOffset - _sectionStart) / maxScroll);
-    _pinnedTop.value = (_scrollOffset - _sectionStart)
-        .clamp(0.0, maxScroll)
-        .toDouble();
+    // Only the mobile stage is a pinned track that reads scroll progress.
+    if (_mobile) {
+      final trackHeight = _mobileTrackHeight(_viewport.height);
+      final maxScroll = trackHeight - _viewport.height;
+      _progress.value = maxScroll <= 0
+          ? 1
+          : clamp01((_scrollOffset - _sectionStart) / maxScroll);
+      _pinnedTop.value = (_scrollOffset - _sectionStart)
+          .clamp(0.0, maxScroll)
+          .toDouble();
+    }
 
-    // Start the desktop camera once the Works track first enters the viewport.
-    // The animation then runs independently of scrolling.
+    // Start the desktop camera once the Works section first enters the
+    // viewport. The animation then runs independently of scrolling.
     final sectionIsVisible = _hasMeasuredTrack &&
         _viewport.height > 0 &&
         _sectionStart <= _scrollOffset + _viewport.height &&
-        _sectionStart + trackHeight >= _scrollOffset;
+        _sectionStart + _sectionHeight >= _scrollOffset;
     if (!_mobile && !_desktopZoomStarted && sectionIsVisible) {
       _desktopZoomStarted = true;
       _desktopZoomController.forward();
     }
   }
 
-  double _trackHeight(double height, bool mobile) => mobile
-      ? ((1 + (widget.items.length - 1).clamp(0, 10000) * .55) * height)
-          .toDouble()
-      : 3.2 * height;
+  /// The mobile stage pans one card at a time, so it keeps its own track.
+  /// Desktop renders the wall in normal document flow and has no track.
+  double _mobileTrackHeight(double height) =>
+      ((1 + (widget.items.length - 1).clamp(0, 10000) * .55) * height)
+          .toDouble();
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +175,9 @@ class _WorksStageState extends State<WorksStage>
 
     if (reduceMotion) return _staticStage(context, viewport.width, layout, world);
     _scheduleMeasure();
+    if (!mobile) {
+      return _flowStage(context, viewport, windowHeight, layout, world);
+    }
     return _pinnedTrack(
       context,
       viewport,
@@ -247,6 +256,51 @@ class _WorksStageState extends State<WorksStage>
         ),
       );
 
+  /// Desktop keeps the wall in the document flow: the section is only as tall
+  /// as its heading plus the image window, so the page scroll is the only
+  /// scroll in it. The camera zoom and the threads still animate on their own
+  /// once the section enters the viewport.
+  Widget _flowStage(
+    BuildContext context,
+    Size viewport,
+    double windowHeight,
+    WorksLayoutResult layout,
+    Widget world,
+  ) =>
+      ColoredBox(
+        color: context.palette.surface,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: Layout.sectionSpacing(context),
+          ),
+          child: Column(
+            key: _trackKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: Layout.horizontalPadding(context),
+                ),
+                child: WorksHeading(width: viewport.width),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                height: layout.worldHeight,
+                width: viewport.width,
+                child: WorksCameraWindow(
+                  viewport: viewport,
+                  mobile: false,
+                  windowHeight: windowHeight,
+                  layout: layout,
+                  world: world,
+                  cameraProgress: _desktopZoomProgress,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
   Widget _pinnedTrack(
     BuildContext context,
     Size viewport,
@@ -256,7 +310,7 @@ class _WorksStageState extends State<WorksStage>
     WorksLayoutResult layout,
     Widget world,
   ) {
-    final trackHeight = _trackHeight(viewport.height, mobile);
+    final trackHeight = _mobileTrackHeight(viewport.height);
     return ColoredBox(
       color: context.palette.surface,
       child: SizedBox(

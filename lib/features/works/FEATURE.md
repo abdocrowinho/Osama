@@ -1,15 +1,16 @@
 # Works
 
-A pinned gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOpened intent, WorkItem entity, LazyPhoto/WebP assets, and Lightbox.
+A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOpened intent, WorkItem entity, LazyPhoto/WebP assets, and Lightbox.
 
 ## Presentation
 
 - The section background is exactly `context.palette.background`, matching ServicesSection and the rest of the page. There is no board, gradient, frame, border, or separate wall color.
 - `WorksHeading` stays above the clipped image window and outside every camera transform. Its Arabic label and display title align to the right in RTL; the title scales from 34 to 78 px with viewport width.
-- `WorksStage` owns the long track, pinned viewport stage, stable document-position measurement, and scroll progress. It subscribes to the existing ScrollOffsetScope notifier without rebuilding the card tree on each scroll tick.
-- The desktop track is 3.2 viewport heights. The mobile track is `(1 + (n - 1) × 0.55) × viewportHeight`.
-- The image window starts at 31% of the stage on desktop and 25% on mobile. Only the world inside this window is translated/scaled; the heading remains fixed.
-- On desktop, the camera zoom starts once when the Works track first enters the viewport and completes on its own 1.4-second animation, even if scrolling stops. It does not replay on later visits. Mobile camera movement remains scroll-driven.
+- `WorksStage` owns the stage: the desktop wall renders in normal document flow, the mobile stage keeps its pinned track. It measures the section's document position and height once and subscribes to the existing ScrollOffsetScope notifier without rebuilding the card tree on each scroll tick.
+- Desktop has no scroll track. The section is the heading plus the image window plus section spacing, so the page scroll is the only scroll in it and the wall scrolls past at document speed.
+- The mobile track is `(1 + (n - 1) × 0.55) × viewportHeight` and its stage stays pinned while the camera pans card to card.
+- The desktop image window is the block under the heading; the mobile image window starts at 25% of the pinned stage. Only the world inside this window is translated/scaled; the heading stays outside the camera transform.
+- On desktop, the camera zoom starts once when the Works section first enters the viewport and completes on its own 1.4-second animation, even if scrolling stops. It does not replay on later visits. Mobile camera movement remains scroll-driven.
 
 ## Layout and camera
 
