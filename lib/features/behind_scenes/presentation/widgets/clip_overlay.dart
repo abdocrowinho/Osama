@@ -116,14 +116,12 @@ class _ClipOverlayState extends State<ClipOverlay> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-          GestureDetector(
+            GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
-            // The player is a platform view on web: Flutter places that DOM
-            // element with CSS, and any box narrower than the screen gets its
-            // left offset doubled, which pushes a tall clip off the edge. So the
-            // player is given the whole screen and the browser letterboxes the
-            // picture inside it, the same frame the old box drew.
+            // Keep the platform view at the full overlay size, then scale its
+            // source frame with BoxFit.cover so portrait clips use the screen
+            // height and landscape clips use the available screen width.
             child: Stack(
               fit: StackFit.expand,
               children: [
