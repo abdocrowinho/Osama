@@ -51,12 +51,12 @@ class _LightboxBody extends StatelessWidget {
           color: const Color(0xF2111110),
           padding: const EdgeInsets.fromLTRB(0, 64, 0, 0),
           child: Stack(children: [
-            // Fill the available viewer area; crop excess edges when needed.
+            // Preserve the complete work photo in the viewer without cropping.
             Positioned.fill(
               child: item.imageUrl != null && item.imageUrl!.isNotEmpty
                   ? Image.network(
                       item.imageUrl!,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.contain,
                       alignment: Alignment.center,
                     )
                   : const ColoredBox(color: Color(0xFFE9E4DA)),
