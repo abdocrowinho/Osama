@@ -64,6 +64,7 @@ class MarbleCatalogCubit extends Cubit<MarbleCatalogState> {
   Future<void> close() {
     _debounce?.cancel();
     _requestVersion++;
+    emit(const MarbleCatalogState());
     repository.dispose();
     return super.close();
   }
