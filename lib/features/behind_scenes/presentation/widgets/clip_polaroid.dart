@@ -111,6 +111,24 @@ class _ClipPolaroidState extends State<ClipPolaroid> {
       debugPrint('clip ${widget.item.number} failed: $error');
       if (identical(_controller, candidate)) _controller = null;
       await candidate?.dispose();
+      final fallback = widget.item.fallbackVideoUrl;
+      if (fallback != null && !_disposed) {
+        // This clip is missing on the new host: try the previous one once.
+        try {
+          final retry = VideoPlayerController.networkUrl(Uri.parse(fallback));
+          _controller = retry;
+          await retry.initialize();
+          if (_disposed) return;
+          await retry.setVolume(1);
+          widget.onPlay(widget.item.number);
+          await retry.play();
+          if (mounted) setState(() => _loading = false);
+          return;
+        } catch (fallbackError) {
+          debugPrint('clip ${widget.item.number} fallback failed: $fallbackError');
+          _controller = null;
+        }
+      }
       if (!mounted) return;
       setState(() {
         _loading = false;
