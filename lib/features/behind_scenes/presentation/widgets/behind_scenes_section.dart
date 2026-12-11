@@ -61,7 +61,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return ColoredBox(
-      color: context.palette.surface,
+      color: context.palette.panel,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
         child: PageWidth(
@@ -72,6 +72,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
                 number: '٠٤',
                 label: 'من قلب الشغل',
                 title: 'خلف الكواليس',
+                dark: true,
               ),
               const SizedBox(height: 28),
               LayoutBuilder(
