@@ -112,8 +112,10 @@ class _ClipOverlayState extends State<ClipOverlay> {
     final ready = _controller?.value.isInitialized ?? false;
     return Material(
       color: const Color(0xFF0E0D0C),
-      child: Stack(
-        children: [
+      child: SizedBox.expand(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
@@ -125,7 +127,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (ready) VideoPlayer(_controller!),
+                if (ready) _buildCoverVideo(),
                 if (!ready && !_failed)
                   const Center(
                     child: SizedBox(
@@ -223,4 +225,22 @@ class _ClipOverlayState extends State<ClipOverlay> {
       ),
     );
   }
+
+  Widget _buildCoverVideo() {
+    final controller = _controller!;
+    final size = controller.value.size;
+    if (size.width <= 0 || size.height <= 0) {
+      return VideoPlayer(controller);
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: size.width,
+        height: size.height,
+        child: VideoPlayer(controller),
+      ),
+    );
+  }
+
 }
