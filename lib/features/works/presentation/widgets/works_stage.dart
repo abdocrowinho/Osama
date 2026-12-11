@@ -84,19 +84,8 @@ class _WorksStageState extends State<WorksStage>
     }
   }
 
-  /// A phone closes the photo viewer back onto the wall: the page slides to the
-  /// photo the reader stopped on instead of the start of the wall.
   void _onSelection(WorksState state) {
-    final selected = state.selectedIndex;
-    final previous = _lastSelected;
-    _lastSelected = selected;
-    if (selected != null || previous == null || !_mobile) return;
-    final count = widget.items.length;
-    if (count < 2) return;
-    final maxScroll = _mobileTrackHeight(_viewport.height) - _viewport.height;
-    if (maxScroll <= 0) return;
-    final progress = (.96 * previous / (count - 1)).clamp(0.0, 1.0);
-    ScrollOffsetScope.jump(context, _sectionStart + progress * maxScroll);
+    _lastSelected = state.selectedIndex;
   }
 
   @override
