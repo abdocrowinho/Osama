@@ -70,11 +70,14 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PageWidth(
-              child: const SectionHeading(
-                number: '٠٤',
-                label: 'من قلب الشغل',
-                title: 'خلف الكواليس',
-                dark: true,
+              child: SizedBox(
+                width: double.infinity,
+                child: const SectionHeading(
+                  number: '٠٤',
+                  label: 'من قلب الشغل',
+                  title: 'خلف الكواليس',
+                  dark: true,
+                ),
               ),
             ),
             const SizedBox(height: 28),
