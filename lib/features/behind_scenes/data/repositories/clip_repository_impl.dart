@@ -52,17 +52,23 @@ class ClipRepositoryImpl {
     }
   }
 
-  Future<List<ClipItem>> fetch() async {
-    final uri = Uri.parse(endpoint).replace(queryParameters: const {'limit': '10'});
+  Future<List<ClipItem>> fetch({int? limit = 10, bool persistCache = true}) async {
+    final uri = Uri.parse(endpoint).replace(queryParameters: {
+      if (limit != null) 'limit': '$limit',
+    });
     final response = await client.get(uri).timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) throw Exception('bts-list ${response.statusCode}');
     final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final list = _parse(json);
     if (list.isEmpty) throw Exception('bts-list returned no clips');
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(json));
-    return list.take(10).toList();
+    if (persistCache) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode(json));
+    }
+    return limit == null ? list : list.take(limit).toList();
   }
+
+  void dispose() => client.close();
 
   List<ClipItem> _parse(Map<String, dynamic> json) {
     final raw = json['items'] as List? ?? const [];
