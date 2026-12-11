@@ -9,11 +9,14 @@ import 'package:osama_marble/features/behind_scenes/data/repositories/clip_repos
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_overlay.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_polaroid.dart';
+import 'package:osama_marble/features/behind_scenes/presentation/pages/behind_scenes_full_page.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_threads_painter.dart';
 
 class BehindScenesSection extends StatefulWidget {
-  const BehindScenesSection({super.key});
+  const BehindScenesSection({super.key, this.fullPage = false});
+
+  final bool fullPage;
 
   @override
   State<BehindScenesSection> createState() => _BehindScenesSectionState();
@@ -34,11 +37,18 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
   }
 
   Future<void> _load() async {
+    if (widget.fullPage) {
+      try {
+        final fresh = await _repository.fetch(limit: null, persistCache: false);
+        if (mounted) setState(() => _clips = fresh);
+      } catch (error) {
+        if (mounted) debugPrint('bts full list unavailable: $error');
+      }
+      return;
+    }
     try {
       final cached = await _repository.cached();
-      if (cached != null && mounted) {
-        setState(() => _clips = cached.take(10).toList());
-      }
+      if (cached != null && mounted) setState(() => _clips = cached.take(10).toList());
     } catch (_) {
       // Cache is optional; the live request still needs to run in sequence.
     }
@@ -46,12 +56,16 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
       final fresh = await HomeRequestSequence.bts(_repository.fetch);
       if (mounted) setState(() => _clips = fresh.take(10).toList());
     } catch (error) {
-      debugPrint('bts list unavailable: $error');
+      if (mounted) debugPrint('bts list unavailable: $error');
     }
   }
 
   @override
   void dispose() {
+    _repository.dispose();
+    _clips = const [];
+    _cardKeys.clear();
+    _playing.value = null;
     _playing.dispose();
     _threadProgress.dispose();
     super.dispose();
@@ -114,6 +128,19 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
                 );
               },
             ),
+            if (!widget.fullPage)
+              Padding(
+                padding: const EdgeInsets.only(top: 30),
+                child: Center(
+                  child: OutlinedButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const BehindScenesFullPage()),
+                    ),
+                    icon: const Icon(Icons.arrow_back, size: 17),
+                    label: const Text('شاهد المزيد'),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
