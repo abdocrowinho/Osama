@@ -79,8 +79,12 @@ class _SitePageState extends State<SitePage> {
   }
 
   Future<void> _persistIntroSeen() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_introSeenKey, true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_introSeenKey, true);
+    } catch (_) {
+      // The intro still stays dismissed for the current page session.
+    }
   }
 
   void _skipIntro() {
@@ -171,15 +175,16 @@ class _SitePageState extends State<SitePage> {
                     onReleased: _onIntroReleased,
                   ),
                 ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: _TopLayer(
-                  introVisible: _introReady && !_introReleased,
-                  onSkipIntro: _skipIntro,
+              if (_introReady)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: _TopLayer(
+                    introVisible: !_introReleased,
+                    onSkipIntro: _skipIntro,
+                  ),
                 ),
-              ),
               const Positioned.fill(child: Lightbox()),
             ]),
           ),
