@@ -39,6 +39,30 @@ void main() {
     expect(services.requests.last, {'limit': '10', 'type': 'WALLS'});
     expect(filtered.works.single.title, 'نتيجة الفلتر');
   });
+  test('full-page filter request omits the home preview limit', () async {
+    final services = _FakeWebServices();
+    final cubit = WorksCubit(
+      GetWorks(WorksRepositoryImpl(services)),
+      const StepWorkSelection(),
+      loadAll: true,
+    );
+    addTearDown(cubit.close);
+
+    await cubit.stream.firstWhere(
+      (state) => state.status == WorksStatus.loaded,
+    );
+    cubit.onIntent(
+      const WorkInstallationTypeSelected(WorksInstallationType.walls),
+    );
+    await cubit.stream.firstWhere(
+      (state) =>
+          state.selectedType == WorksInstallationType.walls &&
+          state.status == WorksStatus.loaded,
+    );
+
+    expect(services.requests.last, {'type': 'WALLS'});
+  });
+
 }
 
 class _FakeWebServices implements WebServices {
