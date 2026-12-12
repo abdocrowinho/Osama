@@ -46,13 +46,14 @@ class _WorksFilters extends StatelessWidget {
       MediaQuery.sizeOf(context).width < Layout.mobileBreakpoint;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<WorksCubit, WorksState>(
-        builder: (context, state) => Padding(
-          padding: EdgeInsets.only(
-            top: _mobile(context) ? 28 : 18,
-            bottom: _mobile(context) ? 18 : 8,
-          ),
-          child: Column(
+  Widget build(BuildContext context) => SliverToBoxAdapter(
+        child: BlocBuilder<WorksCubit, WorksState>(
+          builder: (context, state) => Padding(
+            padding: EdgeInsets.only(
+              top: _mobile(context) ? 28 : 18,
+              bottom: _mobile(context) ? 18 : 8,
+            ),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Directionality(
@@ -119,7 +120,8 @@ class _WorksFilters extends StatelessWidget {
                 ),
               ),
           ],
-        ),
+          ),
+          ),
         ),
       );
 }
