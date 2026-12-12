@@ -70,19 +70,16 @@ class _ClipOverlayState extends State<ClipOverlay> {
     _controller = controller;
     try {
       await controller.initialize();
-      if (_disposed || generation != _generation) {
-        await controller.dispose();
-        return;
-      }
+      if (_disposed || generation != _generation) return;
       await controller.setLooping(true);
       await controller.setVolume(_muted ? 0 : 1);
-      await controller.play();
+      await _playIfAllowed(controller);
       if (mounted) setState(() {});
     } catch (error) {
+      if (_disposed || generation != _generation) return;
       debugPrint('clip ${item.number} failed: $error');
       await controller.dispose();
       if (identical(_controller, controller)) _controller = null;
-      if (_disposed || generation != _generation) return;
       await _tryFallback(item, generation);
     }
   }
@@ -97,19 +94,25 @@ class _ClipOverlayState extends State<ClipOverlay> {
     _controller = retry;
     try {
       await retry.initialize();
-      if (_disposed || generation != _generation) {
-        await retry.dispose();
-        return;
-      }
+      if (_disposed || generation != _generation) return;
       await retry.setLooping(true);
       await retry.setVolume(_muted ? 0 : 1);
-      await retry.play();
+      await _playIfAllowed(retry);
       if (mounted) setState(() {});
     } catch (error) {
+      if (_disposed || generation != _generation) return;
       debugPrint('clip ${item.number} fallback failed: $error');
       await retry.dispose();
       if (identical(_controller, retry)) _controller = null;
       _showFailure(generation);
+    }
+  }
+
+  Future<void> _playIfAllowed(VideoPlayerController controller) async {
+    try {
+      await controller.play();
+    } catch (error) {
+      debugPrint('clip autoplay blocked; waiting for tap: $error');
     }
   }
 
@@ -121,10 +124,14 @@ class _ClipOverlayState extends State<ClipOverlay> {
   Future<void> _togglePlayback() async {
     final controller = _controller;
     if (controller == null || !_ready) return;
-    if (controller.value.isPlaying) {
-      await controller.pause();
-    } else {
-      await controller.play();
+    try {
+      if (controller.value.isPlaying) {
+        await controller.pause();
+      } else {
+        await controller.play();
+      }
+    } catch (error) {
+      debugPrint('clip playback toggle failed: $error');
     }
     if (mounted) setState(() {});
   }
