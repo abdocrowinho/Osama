@@ -30,16 +30,16 @@ class ClipRepositoryImpl implements ClipRepository {
 
   @override
   List<ClipItem> fallback() => [
-    ClipItem(number: 1, seconds: 22.1, videoUrl: '$_base/bts-01.mp4', posterUrl: '$_base/bts-01.jpg'),
-    ClipItem(number: 2, seconds: 18.1, videoUrl: '$_base/bts-02.mp4', posterUrl: '$_base/bts-02.jpg'),
-    ClipItem(number: 3, seconds: 22.1, videoUrl: '$_base/bts-03.mp4', posterUrl: '$_base/bts-03.jpg'),
-    ClipItem(number: 4, seconds: 22.1, videoUrl: '$_base/bts-04.mp4', posterUrl: '$_base/bts-04.jpg'),
-    ClipItem(number: 5, seconds: 22.1, videoUrl: '$_base/bts-05.mp4', posterUrl: '$_base/bts-05.jpg'),
-    ClipItem(number: 6, seconds: 22.1, videoUrl: '$_base/bts-06.mp4', posterUrl: '$_base/bts-06.jpg'),
-    ClipItem(number: 7, seconds: 22.1, videoUrl: '$_base/bts-07.mp4', posterUrl: '$_base/bts-07.jpg'),
-    ClipItem(number: 8, seconds: 40, videoUrl: '$_base/bts-08.mp4', posterUrl: '$_base/bts-08.jpg'),
-    ClipItem(number: 9, seconds: 20.1, videoUrl: '$_base/bts-09.mp4', posterUrl: '$_base/bts-09.jpg'),
-    ClipItem(number: 10, seconds: 20.1, videoUrl: '$_base/bts-10.mp4', posterUrl: '$_base/bts-10.jpg'),
+    ClipItem(number: 1, seconds: 22.1, videoUrl: '$mediaHost/bts-01.mp4', posterUrl: '$_base/bts-01.jpg'),
+    ClipItem(number: 2, seconds: 18.1, videoUrl: '$mediaHost/bts-02.mp4', posterUrl: '$_base/bts-02.jpg'),
+    ClipItem(number: 3, seconds: 22.1, videoUrl: '$mediaHost/bts-03.mp4', posterUrl: '$_base/bts-03.jpg'),
+    ClipItem(number: 4, seconds: 22.1, videoUrl: '$mediaHost/bts-04.mp4', posterUrl: '$_base/bts-04.jpg'),
+    ClipItem(number: 5, seconds: 22.1, videoUrl: '$mediaHost/bts-05.mp4', posterUrl: '$_base/bts-05.jpg'),
+    ClipItem(number: 6, seconds: 22.1, videoUrl: '$mediaHost/bts-06.mp4', posterUrl: '$_base/bts-06.jpg'),
+    ClipItem(number: 7, seconds: 22.1, videoUrl: '$mediaHost/bts-07.mp4', posterUrl: '$_base/bts-07.jpg'),
+    ClipItem(number: 8, seconds: 40, videoUrl: '$mediaHost/bts-08.mp4', posterUrl: '$_base/bts-08.jpg'),
+    ClipItem(number: 9, seconds: 20.1, videoUrl: '$mediaHost/bts-09.mp4', posterUrl: '$_base/bts-09.jpg'),
+    ClipItem(number: 10, seconds: 20.1, videoUrl: '$mediaHost/bts-10.mp4', posterUrl: '$_base/bts-10.jpg'),
   ];
 
   @override
