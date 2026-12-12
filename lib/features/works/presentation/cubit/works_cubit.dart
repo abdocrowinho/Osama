@@ -8,36 +8,43 @@ import 'package:osama_marble/features/works/presentation/intent/works_intent.dar
 import 'package:osama_marble/features/works/presentation/state/works_state.dart';
 
 class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
-  WorksCubit(this._getWorks, this._step, {bool loadAll = false})
-      : _loadAll = loadAll,
-        super(const WorksState()) {
+  WorksCubit(this._getWorks, this._step, {this.loadAll = false})
+      : super(const WorksState()) {
     onIntent(const WorksStarted());
   }
 
   final GetWorks _getWorks;
   final StepWorkSelection _step;
-  final bool _loadAll;
+  final bool loadAll;
   int _requestVersion = 0;
+
+  Future<List<WorkItem>> _fetchDefault() => _getWorks.fetch(
+        limit: loadAll ? null : 10,
+        persistCache: !loadAll,
+      );
+
+  Future<List<WorkItem>> _fetchType(String? type) => _getWorks.fetch(
+        limit: loadAll ? null : 10,
+        persistCache: true,
+        type: type,
+      );
 
   Future<void> _loadInitial() async {
     final version = ++_requestVersion;
-    final fallback = _loadAll ? const [] : _getWorks().take(10).toList();
+    final List<WorkItem> fallback =
+        loadAll ? const [] : _getWorks().take(10).toList();
     emit(state.copyWith(
       works: fallback,
       status: WorksStatus.loading,
       clearSelection: true,
       clearError: true,
     ));
-    if (!_loadAll) await _restoreCache(version, null);
+    if (!loadAll) await _restoreCache(version, null);
     if (!_isCurrent(version)) return;
     try {
-      final request = () => _getWorks.fetch(
-            limit: _loadAll ? null : 10,
-            persistCache: !_loadAll,
-          );
-      final live = _loadAll
-          ? await request()
-          : await HomeRequestSequence.works(request);
+      final live = loadAll
+          ? await _fetchDefault()
+          : await HomeRequestSequence.works(_fetchDefault);
       if (_isCurrent(version)) _emitLoaded(live);
     } catch (_) {
       _emitError(version);
@@ -55,11 +62,7 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
     await _restoreCache(version, type);
     if (!_isCurrent(version)) return;
     try {
-      final live = await _getWorks.fetch(
-        limit: _loadAll ? null : 10,
-        persistCache: true,
-        type: type,
-      );
+      final live = await _fetchType(type);
       if (_isCurrent(version)) _emitLoaded(live);
     } catch (_) {
       _emitError(version);
@@ -80,7 +83,7 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
   }
 
   List<WorkItem> _limit(List<WorkItem> works) =>
-      _loadAll ? works : works.take(10).toList();
+      loadAll ? works : works.take(10).toList();
 
   void _emitLoaded(List<WorkItem> works) {
     emit(state.copyWith(
@@ -99,8 +102,7 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
     ));
   }
 
-  bool _isCurrent(int version) =>
-      !isClosed && version == _requestVersion;
+  bool _isCurrent(int version) => !isClosed && version == _requestVersion;
 
   void _selectType(WorksInstallationType type) {
     if (type == state.selectedType) {
