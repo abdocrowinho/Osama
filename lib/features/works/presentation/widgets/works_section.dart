@@ -4,6 +4,7 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/constants/home_preview.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/pages/works_full_page.dart';
+import 'package:osama_marble/features/works/presentation/state/works_state.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_stage.dart';
 
 class WorksSection extends StatelessWidget {
