@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 
 abstract final class Layout {
   static const double mobileBreakpoint = 860;
+  static const double largePhoneBreakpoint = 420;
+  static const double desktopGridBreakpoint = 1200;
   static const double maxContentWidth = 1240;
 
   static bool isMobile(BuildContext context) =>

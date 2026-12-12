@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
@@ -9,8 +6,6 @@ import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_heading.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_stage_frame.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
-import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
-import 'package:osama_marble/features/works/presentation/state/works_state.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_world.dart';
 
 class WorksStage extends StatefulWidget {
@@ -38,9 +33,6 @@ class _WorksStageState extends State<WorksStage>
   bool _mobile = false;
   bool _desktopZoomStarted = false;
   bool _hasMeasuredTrack = false;
-  WorksCubit? _cubit;
-  StreamSubscription<WorksState>? _selection;
-  int? _lastSelected;
 
   @override
   void initState() {
@@ -58,11 +50,6 @@ class _WorksStageState extends State<WorksStage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_selection == null) {
-      _cubit = context.read<WorksCubit>();
-      _lastSelected = _cubit!.state.selectedIndex;
-      _selection = _cubit!.stream.listen(_onSelection);
-    }
     final next = context
         .getInheritedWidgetOfExactType<ScrollOffsetScope>()
         ?.notifier;
@@ -84,13 +71,8 @@ class _WorksStageState extends State<WorksStage>
     }
   }
 
-  void _onSelection(WorksState state) {
-    _lastSelected = state.selectedIndex;
-  }
-
   @override
   void dispose() {
-    _selection?.cancel();
     _scrollNotifier?.removeListener(_handleScroll);
     _desktopZoomController
       ..removeListener(_handleDesktopZoomTick)
@@ -199,34 +181,6 @@ class _WorksStageState extends State<WorksStage>
         ),
       );
 
-  Widget _staticStage(
-    BuildContext context,
-    double width,
-    WorksLayoutResult layout,
-    Widget world,
-  ) =>
-      ColoredBox(
-        color: context.palette.surface,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: Layout.sectionSpacing(context),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PageWidth(
-                child: SizedBox(
-                  width: double.infinity,
-                  child: WorksHeading(width: width),
-                ),
-              ),
-              const SizedBox(height: 28),
-              SizedBox(height: layout.worldHeight, child: world),
-            ],
-          ),
-        ),
-      );
-
   /// Desktop keeps the wall in the document flow: the section is only as tall
   /// as its heading plus the image window, so the page scroll is the only
   /// scroll in it. The camera zoom and the threads still animate on their own
@@ -272,34 +226,4 @@ class _WorksStageState extends State<WorksStage>
         ),
       );
 
-  Widget _pinnedTrack(
-    BuildContext context,
-    Size viewport,
-    bool mobile,
-    double windowTop,
-    double windowHeight,
-    WorksLayoutResult layout,
-    Widget world,
-  ) {
-    final trackHeight = _mobileTrackHeight(viewport.height);
-    return ColoredBox(
-      color: context.palette.surface,
-      child: SizedBox(
-        key: _trackKey,
-        height: trackHeight,
-        child: WorksStageFrame(
-          viewport: viewport,
-          mobile: mobile,
-          windowTop: windowTop,
-          windowHeight: windowHeight,
-          layout: layout,
-          world: world,
-          // Mobile camera remains tied to scroll; desktop gets its own timer.
-          cameraProgress: mobile ? _progress : _desktopZoomProgress,
-          trackHeight: trackHeight,
-          pinOffset: _pinnedTop,
-        ),
-      ),
-    );
-  }
 }

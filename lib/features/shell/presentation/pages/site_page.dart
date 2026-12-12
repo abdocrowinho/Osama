@@ -59,6 +59,7 @@ class _SitePageState extends State<SitePage> {
     _scroll.addListener(() {
       _offset.value = _scroll.offset;
       context.read<ShellCubit>().onIntent(ScrollOffsetChanged(_scroll.offset));
+      _updateActiveSection();
     });
   }
 
@@ -98,7 +99,24 @@ class _SitePageState extends State<SitePage> {
     super.dispose();
   }
 
+  void _updateActiveSection() {
+    if (context.read<ShellCubit>().state.standaloneSection != null) return;
+    var active = SiteSection.home;
+    var closestTop = double.negativeInfinity;
+    for (final section in SiteSection.navigation) {
+      final render = _keys[section]?.currentContext?.findRenderObject();
+      if (render is! RenderBox || !render.hasSize) continue;
+      final top = render.localToGlobal(Offset.zero).dy;
+      if (top <= 72 && top > closestTop) {
+        closestTop = top;
+        active = section;
+      }
+    }
+    context.read<ShellCubit>().onIntent(ActiveSectionChanged(active));
+  }
+
   void _onShellEvent(ShellEvent event) {
+    if (context.read<ShellCubit>().state.standaloneSection != null) return;
     switch (event) {
       case ScrollToSection(:final section):
         if (section == SiteSection.home) {

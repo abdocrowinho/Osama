@@ -1,0 +1,7 @@
+# Marble catalog
+
+The home section and standalone catalog share the catalog cubit, repository, origin filter, search, and marble card. The origin chips are rendered by the generic core `SegmentedChips<T>` widget.
+
+The standalone catalog uses `SiteScaffold` and `ResponsiveSliverGrid` so cards are built lazily. The home preview count is controlled by the shared `homePreviewItemCount` constant. Filtering remains in `MarbleCatalogCubit` and its use-case/repository flow.
+
+- The standalone filter/search controls are wrapped in `SliverToBoxAdapter` so they mount correctly inside the catalog's sliver scroll view on desktop and mobile.

@@ -1,0 +1,7 @@
+# Behind the scenes
+
+The home preview shows a fixed subset controlled by `homePreviewItemCount`. The standalone clips page uses the shared pinned `SiteScaffold` and a lazy `ResponsiveSliverGrid`.
+
+Standalone clip cards use the shared core `MediaGridCard`; tapping a card opens the existing `ClipOverlay`. The full page opens the same overlay flow and does not use the home scroll scope when it closes.
+
+- The standalone grid uses the same 0.82 aspect ratio as the works grid. Home Behind the Scenes cards and playback behavior are unchanged.

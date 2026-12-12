@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-/// The hosted twin of [LazyPhoto]: the same frame and fade, but the bytes come
+/// The hosted twin of [LazyPhoto]: the same frame, with bytes coming
 /// from a URL and are only asked for once the tile is actually on screen.
 class LazyNetworkPhoto extends StatefulWidget {
   const LazyNetworkPhoto({
     super.key,
     required this.url,
     this.cacheWidth = 640,
+    this.cacheHeight,
     this.fit = BoxFit.cover,
     this.background,
     this.preloadUrls = const [],
@@ -19,6 +20,7 @@ class LazyNetworkPhoto extends StatefulWidget {
   /// Decode width in physical pixels; the tiles render at a few hundred
   /// logical pixels, so the 1280px posters are decoded down.
   final int cacheWidth;
+  final int? cacheHeight;
 
   final BoxFit fit;
 
@@ -59,14 +61,9 @@ class _LazyNetworkPhotoState extends State<LazyNetworkPhoto> {
                   widget.url,
                   fit: widget.fit,
                   cacheWidth: widget.cacheWidth,
+                  cacheHeight: widget.cacheHeight ?? widget.cacheWidth,
                   gaplessPlayback: true,
                   errorBuilder: (_, __, ___) => const SizedBox.expand(),
-                  frameBuilder: (context, child, frame, sync) =>
-                      AnimatedOpacity(
-                    opacity: sync || frame != null ? 1 : 0,
-                    duration: const Duration(milliseconds: 220),
-                    child: child,
-                  ),
                 )
               : const SizedBox.expand(),
         ),

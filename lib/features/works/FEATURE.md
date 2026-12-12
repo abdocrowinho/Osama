@@ -30,3 +30,10 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 - Tapping any card dispatches the existing `WorkOpened(number)`; Lightbox and its navigation/close behavior are unchanged.
 - With reduceMotion enabled, the pinned track and camera are bypassed. The gallery is rendered in normal flow, with a desktop grid or compact alternating mobile column, complete threads, no pins, and hover/tap still enabled.
 - No new packages; domain entities, use cases, repositories, cubit, and state are unchanged.
+## Standalone gallery
+
+- The standalone page uses the shared pinned `SiteScaffold` and the shared responsive `ResponsiveSliverGrid`.
+- Its builder creates simple image/name cards lazily, with a `RepaintBoundary` per card; the existing `WorkOpened` and `Lightbox` flow is retained.
+- The home preview is capped by the shared `homePreviewItemCount` constant.
+
+- The standalone works grid uses the shared core `MediaGridCard`; no feature-specific duplicate grid card remains.
