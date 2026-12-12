@@ -119,10 +119,11 @@ class _ClipOverlayState extends State<ClipOverlay> {
             GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
-            // The platform view keeps the whole overlay and the picture is
-            // cropped to it by the video element's object-fit: cover (set in
-            // web/index.html). Scaling the platform view from Flutter moves it
-            // off screen on web.
+            // The player keeps the whole overlay, and the video element's
+            // object-fit: contain (web/index.html) fits the whole frame inside
+            // it, letterboxed on the dark screen: no crop, no stretch, whatever
+            // the screen's shape. Sizing the platform view from Flutter with a
+            // narrower box moves it off screen on web.
             child: Stack(
               fit: StackFit.expand,
               children: [
