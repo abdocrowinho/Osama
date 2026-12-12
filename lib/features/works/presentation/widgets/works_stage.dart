@@ -9,8 +9,9 @@ import 'package:osama_marble/features/works/presentation/widgets/works_layout.da
 import 'package:osama_marble/features/works/presentation/widgets/works_world.dart';
 
 class WorksStage extends StatefulWidget {
-  const WorksStage({super.key, required this.items});
+  const WorksStage({super.key, required this.items, this.filter});
   final List<WorkItem> items;
+  final Widget? filter;
 
   @override
   State<WorksStage> createState() => _WorksStageState();
@@ -145,7 +146,7 @@ class _WorksStageState extends State<WorksStage>
     final world = _world(layout, mobile, reduceMotion);
 
     _scheduleMeasure();
-    return _flowStage(context, viewport, windowHeight, layout, world);
+    return _flowStage(context, viewport, windowHeight, layout, world, widget.filter);
   }
 
   WorksLayoutResult _layoutFor(
@@ -191,6 +192,7 @@ class _WorksStageState extends State<WorksStage>
     double windowHeight,
     WorksLayoutResult layout,
     Widget world,
+    Widget? filter,
   ) =>
       ColoredBox(
         color: context.palette.surface,
@@ -208,6 +210,10 @@ class _WorksStageState extends State<WorksStage>
                   child: WorksHeading(width: viewport.width),
                 ),
               ),
+              if (filter != null) ...[
+                const SizedBox(height: 20),
+                filter,
+              ],
               const SizedBox(height: 28),
               SizedBox(
                 height: layout.worldHeight,
