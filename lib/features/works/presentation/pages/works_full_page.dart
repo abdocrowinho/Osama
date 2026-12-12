@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/di/injector.dart';
 import 'package:osama_marble/core/model/site_section.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/media_grid_card.dart';
 import 'package:osama_marble/core/widgets/responsive_sliver_grid.dart';
 import 'package:osama_marble/core/widgets/segmented_chips.dart';
@@ -39,9 +40,19 @@ class WorksFullPage extends StatelessWidget {
 class _WorksFilters extends StatelessWidget {
   const _WorksFilters();
 
+  /// A phone gets more air around the chips: closer to the heading and
+  /// further from the grid than on a wide screen.
+  bool _mobile(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < Layout.mobileBreakpoint;
+
   @override
   Widget build(BuildContext context) => BlocBuilder<WorksCubit, WorksState>(
-        builder: (context, state) => Column(
+        builder: (context, state) => Padding(
+          padding: EdgeInsets.only(
+            top: _mobile(context) ? 28 : 18,
+            bottom: _mobile(context) ? 18 : 8,
+          ),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Directionality(
@@ -108,6 +119,7 @@ class _WorksFilters extends StatelessWidget {
                 ),
               ),
           ],
+        ),
         ),
       );
 }
