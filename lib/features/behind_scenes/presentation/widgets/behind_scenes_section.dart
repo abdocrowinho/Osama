@@ -57,7 +57,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
       // Cache is optional; the live request still needs to run in sequence.
     }
     try {
-      final fresh = await HomeRequestSequence.bts(_repository.fetch);
+      final fresh = await HomeRequestSequence.bts(_getClips.fetch);
       if (mounted) setState(() => _clips = fresh.take(10).toList());
     } catch (error) {
       if (mounted) debugPrint('bts list unavailable: $error');
