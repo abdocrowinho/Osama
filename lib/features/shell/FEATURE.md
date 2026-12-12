@@ -11,4 +11,4 @@ MVI flow
 UI: `pages/site_page.dart`, `widgets/nav_bar.dart`, `mobile_menu.dart`, `site_footer.dart`.
 
 - `activeSection` is updated by the home scroll spy and by standalone page entry; the cubit emits only when it changes.
-- `SiteScaffold` owns the standalone-page navigation chrome. A different section request pops the standalone route and then dispatches the home section intent after the route transition frame.
+- `SiteScaffold` owns the standalone-page navigation chrome. A different section request pops the standalone route, waits for `ModalRoute.completed`, then dispatches the home section intent. A guard prevents duplicate pop handling while the route is leaving.
