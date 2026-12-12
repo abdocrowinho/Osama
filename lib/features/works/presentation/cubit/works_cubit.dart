@@ -1,6 +1,7 @@
 // Gallery logic. Loading and stepping live in use cases.
 import 'package:osama_marble/core/mvi/mvi_cubit.dart';
 import 'package:osama_marble/core/network/home_request_sequence.dart';
+import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/domain/usecases/get_works.dart';
 import 'package:osama_marble/features/works/domain/usecases/step_work_selection.dart';
 import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
@@ -78,10 +79,10 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
     } catch (_) {}
   }
 
-  List<dynamic> _limit(List<dynamic> works) =>
+  List<WorkItem> _limit(List<WorkItem> works) =>
       _loadAll ? works : works.take(10).toList();
 
-  void _emitLoaded(List<dynamic> works) {
+  void _emitLoaded(List<WorkItem> works) {
     emit(state.copyWith(
       works: works,
       status: WorksStatus.loaded,
