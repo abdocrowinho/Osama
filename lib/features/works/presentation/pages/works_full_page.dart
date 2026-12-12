@@ -119,6 +119,14 @@ class _WorksSliverGrid extends StatelessWidget {
   Widget build(BuildContext context) => BlocBuilder<WorksCubit, WorksState>(
         builder: (context, state) {
           if (state.works.isEmpty) {
+            if (state.status == WorksStatus.loaded) {
+              return const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: Text('مفيش أعمال في التصنيف ده حالياً.')),
+                ),
+              );
+            }
             if (state.status == WorksStatus.error) {
               return const SliverToBoxAdapter(
                 child: Padding(
