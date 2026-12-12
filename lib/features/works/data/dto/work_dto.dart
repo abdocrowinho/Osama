@@ -1,4 +1,5 @@
 // One row of the `works-list` endpoint, as the function returns it.
+import 'package:osama_marble/core/network/media_hosts.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 
 class WorkDto {
@@ -26,7 +27,7 @@ class WorkDto {
       number: number,
       title: (json['title_ar'] as String?)?.trim() ?? '',
       aspectRatio: ratio > 0 ? ratio : 1,
-      imageUrl: url,
+      imageUrl: MediaHosts.imageUrl(url),
       containPhoto: json['contain_photo'] == true,
     );
   }
