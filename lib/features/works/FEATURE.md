@@ -38,6 +38,13 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 
 - The standalone works grid uses the shared core `MediaGridCard`; no feature-specific duplicate grid card remains.
 
+## Installation filter
+
+- The Works section reuses the core `SegmentedChips<T>` widget for the seven RTL installation filters: all, walls, stairs, bathrooms, fireplaces, waterfalls, and other.
+- `WorksCubit` owns the selected filter and explicit loading/loaded/error status. Filter changes keep the previous grid mounted while the new response loads, and request versions prevent stale responses from replacing newer selections.
+- The `works-list` request passes the selected uppercase value as the optional `type` query parameter. The all filter omits it; endpoint response parsing and card/lightbox behavior are unchanged.
+- Each filtered response has its own local cache entry; the existing unfiltered cache key remains unchanged.
+
 ## API integration
 
 - Requests use the shared injected `WebServices` client. Repository instances are registered centrally and reused by home and standalone views; feature widgets no longer create or close HTTP clients.
