@@ -34,50 +34,66 @@ class WorksSection extends StatelessWidget {
   Widget _filterControls(BuildContext context, WorksState state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Directionality(
-            textDirection: TextDirection.rtl,
-            child: SegmentedChips<WorksInstallationType>(
-              items: const [
-                SegmentedChipItem(label: 'الكل', value: WorksInstallationType.all),
-                SegmentedChipItem(label: 'جدران', value: WorksInstallationType.walls),
-                SegmentedChipItem(label: 'سلالم', value: WorksInstallationType.stairs),
-                SegmentedChipItem(label: 'حمامات', value: WorksInstallationType.bathrooms),
-                SegmentedChipItem(label: 'مدافئ', value: WorksInstallationType.fireplaces),
-                SegmentedChipItem(label: 'شلالات', value: WorksInstallationType.waterfalls),
-                SegmentedChipItem(label: 'أخرى', value: WorksInstallationType.other),
-              ],
-              selectedValue: state.selectedType,
-              onSelected: (type) => context
-                  .read<WorksCubit>()
-                  .onIntent(WorkInstallationTypeSelected(type)),
-            ),
-          ),
-          if (state.isLoading)
-            const Padding(
-              padding: EdgeInsets.only(top: 10),
-              child: LinearProgressIndicator(minHeight: 2),
-            ),
-          if (state.status == WorksStatus.error)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      state.error ?? 'مش قادرين نحمل الأعمال دلوقتي.',
-                      style: TextStyle(color: context.palette.textSecondary),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => context
-                        .read<WorksCubit>()
-                        .onIntent(const WorksRetryRequested()),
-                    child: const Text('إعادة المحاولة'),
-                  ),
-                ],
+          _installationChips(context, state),
+          _filterStatus(context, state),
+        ],
+      );
+
+  Widget _installationChips(BuildContext context, WorksState state) =>
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: SegmentedChips<WorksInstallationType>(
+          items: const [
+            SegmentedChipItem(label: 'الكل', value: WorksInstallationType.all),
+            SegmentedChipItem(label: 'جدران', value: WorksInstallationType.walls),
+            SegmentedChipItem(label: 'سلالم', value: WorksInstallationType.stairs),
+            SegmentedChipItem(label: 'حمامات', value: WorksInstallationType.bathrooms),
+            SegmentedChipItem(label: 'مدافئ', value: WorksInstallationType.fireplaces),
+            SegmentedChipItem(label: 'شلالات', value: WorksInstallationType.waterfalls),
+            SegmentedChipItem(label: 'أخرى', value: WorksInstallationType.other),
+          ],
+          selectedValue: state.selectedType,
+          onSelected: (type) => context
+              .read<WorksCubit>()
+              .onIntent(WorkInstallationTypeSelected(type)),
+        ),
+      );
+
+  Widget _filterStatus(BuildContext context, WorksState state) {
+    final indicators = <Widget>[];
+    if (state.isLoading) {
+      indicators.add(const Padding(
+        padding: EdgeInsets.only(top: 10),
+        child: LinearProgressIndicator(minHeight: 2),
+      ));
+    }
+    if (state.status == WorksStatus.error) {
+      indicators.add(_filterError(context, state));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: indicators,
+    );
+  }
+
+  Widget _filterError(BuildContext context, WorksState state) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                state.error ?? 'مش قادرين نحمل الأعمال دلوقتي.',
+                style: TextStyle(color: context.palette.textSecondary),
               ),
             ),
-        ],
+            TextButton(
+              onPressed: () => context
+                  .read<WorksCubit>()
+                  .onIntent(const WorksRetryRequested()),
+              child: const Text('إعادة المحاولة'),
+            ),
+          ],
+        ),
       );
 
   Widget _moreButton(BuildContext context) => Padding(
