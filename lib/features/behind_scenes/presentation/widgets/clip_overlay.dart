@@ -1,12 +1,9 @@
-// One clip, opened over the page: a dark screen with the film in it, its own
-// sound, and a way back to the wall. Only one can be open, because it is a
-// dialog route: opening another closes this one first.
-
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:video_player/video_player.dart';
 
+/// Full-screen vertical reels viewer. Only the active page owns a player.
 class ClipOverlay extends StatefulWidget {
   const ClipOverlay({
     super.key,
@@ -17,8 +14,6 @@ class ClipOverlay extends StatefulWidget {
 
   final List<ClipItem> items;
   final int index;
-
-  /// Tells the wall which clip is on screen, so closing can come back to it.
   final ValueChanged<int>? onIndexChanged;
 
   @override
@@ -27,41 +22,50 @@ class ClipOverlay extends StatefulWidget {
 
 class _ClipOverlayState extends State<ClipOverlay> {
   VideoPlayerController? _controller;
+  late int _index = widget.items.isEmpty
+      ? 0
+      : widget.index.clamp(0, widget.items.length - 1);
+  late final PageController _pageController = PageController(initialPage: _index);
   bool _failed = false;
+  bool _muted = false;
   bool _disposed = false;
-  late int _index = widget.index;
   int _generation = 0;
 
   ClipItem get _item => widget.items[_index];
+  bool get _ready => _controller?.value.isInitialized ?? false;
+  bool get _playing => _ready && _controller!.value.isPlaying;
 
   @override
   void initState() {
     super.initState();
-    widget.onIndexChanged?.call(_index);
-    _open();
+    if (widget.items.isNotEmpty) {
+      widget.onIndexChanged?.call(_index);
+      _open();
+    }
   }
 
-  /// The next clip replaces this one: the old player is disposed first so its
-  /// sound stops, and the new clip starts on its own with sound.
-  void _step(int delta) {
-    final count = widget.items.length;
-    if (count == 0) return;
+  void _onPageChanged(int index) {
+    if (index == _index) return;
     setState(() {
-      _index = (_index + delta + count) % count;
+      _index = index;
       _failed = false;
     });
-    widget.onIndexChanged?.call(_index);
+    widget.onIndexChanged?.call(index);
     _open();
   }
 
   Future<void> _open() async {
+    if (widget.items.isEmpty || _disposed) return;
     final generation = ++_generation;
     final previous = _controller;
     _controller = null;
+    if (mounted) setState(() => _failed = false);
     await previous?.dispose();
     if (_disposed || generation != _generation) return;
+
+    final item = _item;
     final controller = VideoPlayerController.networkUrl(
-      Uri.parse(_item.videoUrl),
+      Uri.parse(item.videoUrl),
     );
     _controller = controller;
     try {
@@ -70,160 +74,269 @@ class _ClipOverlayState extends State<ClipOverlay> {
         await controller.dispose();
         return;
       }
-      await controller.setVolume(1);
+      await controller.setLooping(true);
+      await controller.setVolume(_muted ? 0 : 1);
       await controller.play();
       if (mounted) setState(() {});
     } catch (error) {
-      debugPrint('clip ${_item.number} failed: $error');
-      final fallback = _item.fallbackVideoUrl;
-      if (fallback != null && !_disposed && generation == _generation) {
-        // This clip is missing on the new host: try the previous one once.
-        try {
-          final retry = VideoPlayerController.networkUrl(Uri.parse(fallback));
-          _controller = retry;
-          await retry.initialize();
-          if (_disposed || generation != _generation) {
-            await retry.dispose();
-            return;
-          }
-          await retry.setVolume(1);
-          await retry.play();
-          if (mounted) setState(() {});
-          return;
-        } catch (fallbackError) {
-          debugPrint('clip ${_item.number} fallback failed: $fallbackError');
-          _controller = null;
-        }
-      }
-      if (!mounted || generation != _generation) return;
-      setState(() => _failed = true);
+      debugPrint('clip \${item.number} failed: $error');
+      await controller.dispose();
+      if (identical(_controller, controller)) _controller = null;
+      if (_disposed || generation != _generation) return;
+      await _tryFallback(item, generation);
     }
+  }
+
+  Future<void> _tryFallback(ClipItem item, int generation) async {
+    final fallback = item.fallbackVideoUrl;
+    if (fallback == null) {
+      _showFailure(generation);
+      return;
+    }
+    final retry = VideoPlayerController.networkUrl(Uri.parse(fallback));
+    _controller = retry;
+    try {
+      await retry.initialize();
+      if (_disposed || generation != _generation) {
+        await retry.dispose();
+        return;
+      }
+      await retry.setLooping(true);
+      await retry.setVolume(_muted ? 0 : 1);
+      await retry.play();
+      if (mounted) setState(() {});
+    } catch (error) {
+      debugPrint('clip \${item.number} fallback failed: $error');
+      await retry.dispose();
+      if (identical(_controller, retry)) _controller = null;
+      _showFailure(generation);
+    }
+  }
+
+  void _showFailure(int generation) {
+    if (!mounted || _disposed || generation != _generation) return;
+    setState(() => _failed = true);
+  }
+
+  Future<void> _togglePlayback() async {
+    final controller = _controller;
+    if (controller == null || !_ready) return;
+    if (controller.value.isPlaying) {
+      await controller.pause();
+    } else {
+      await controller.play();
+    }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _toggleMute() async {
+    _muted = !_muted;
+    final controller = _controller;
+    if (controller != null && _ready) {
+      await controller.setVolume(_muted ? 0 : 1);
+    }
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _generation++;
+    _pageController.dispose();
     _controller?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final ready = _controller?.value.isInitialized ?? false;
+    if (widget.items.isEmpty) {
+      return const Material(
+        color: Colors.black,
+        child: Center(
+          child: Text(
+            'مفيش فيديوهات متاحة',
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      );
+    }
+
     return Material(
-      color: const Color(0xFF0E0D0C),
+      color: Colors.black,
       child: SizedBox.expand(
         child: Stack(
           fit: StackFit.expand,
           children: [
-            GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => Navigator.of(context).maybePop(),
-            // The platform view keeps the whole overlay and the picture is
-            // cropped to it by the video element's object-fit: cover (set in
-            // web/index.html). Scaling the platform view from Flutter moves it
-            // off screen on web.
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                if (ready) VideoPlayer(_controller!),
-                if (!ready && !_failed)
-                  const Center(
-                    child: SizedBox(
-                      width: 26,
-                      height: 26,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          Color(0xFFF1EDE5),
-                        ),
-                      ),
+            PageView.builder(
+              controller: _pageController,
+              scrollDirection: Axis.vertical,
+              itemCount: widget.items.length,
+              onPageChanged: _onPageChanged,
+              itemBuilder: (context, index) => _buildPage(index),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: AlignmentDirectional.topEnd,
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: _circleButton(
+                    icon: Icons.close_rounded,
+                    tooltip: 'قفل',
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: _counter(),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: AlignmentDirectional.bottomEnd,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: 14,
+                    bottom: 76,
+                  ),
+                  child: _circleButton(
+                    icon: _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                    tooltip: _muted ? 'تشغيل الصوت' : 'كتم الصوت',
+                    onPressed: _toggleMute,
+                  ),
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Align(
+                alignment: AlignmentDirectional.bottomStart,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 72, 24),
+                  child: Text(
+                    _item.title ?? 'مقطع \${arabicNumber(_item.number)}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      shadows: [
+                        Shadow(color: Colors.black87, blurRadius: 8),
+                      ],
                     ),
                   ),
-                if (_failed)
-                  const Center(
-                    child: Text(
-                      'المقطع مش متاح دلوقتي',
-                      style: TextStyle(
-                        color: Color(0xFFF1EDE5),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: AlignmentDirectional.topEnd,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: IconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.close_rounded),
-                  color: const Color(0xFFF1EDE5),
-                  tooltip: 'قفل',
                 ),
               ),
             ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: IconButton(
-                  onPressed: () => _step(-1),
-                  icon: const Icon(
-                    Icons.chevron_left_rounded,
-                    size: 34,
-                    textDirection: TextDirection.ltr,
-                  ),
-                  color: const Color(0xFFF1EDE5),
-                  tooltip: 'اللي قبله',
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: IconButton(
-                  onPressed: () => _step(1),
-                  icon: const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 34,
-                    textDirection: TextDirection.ltr,
-                  ),
-                  color: const Color(0xFFF1EDE5),
-                  tooltip: 'اللي بعده',
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: Align(
-              alignment: AlignmentDirectional.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 18),
-                child: Text(
-                  _item.title ?? 'مقطع ${arabicNumber(_item.number)}',
-                  style: const TextStyle(
-                    color: Color(0xFFF1EDE5),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
 
+  Widget _buildPage(int index) {
+    final item = widget.items[index];
+    final active = index == _index;
+    final controller = active ? _controller : null;
+    final ready = controller?.value.isInitialized ?? false;
+    final ratio = ready && controller!.value.aspectRatio > 0
+        ? controller.value.aspectRatio
+        : 9 / 16;
+
+    return ColoredBox(
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.network(
+            item.posterUrl,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+          if (active && ready)
+            Center(
+              child: AspectRatio(
+                aspectRatio: ratio,
+                child: VideoPlayer(controller),
+              ),
+            ),
+          if (active && !ready && !_failed) _loading(),
+          if (active && _failed) _failure(),
+          if (active && ready)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _togglePlayback,
+              ),
+            ),
+          if (active && ready && !_playing)
+            const IgnorePointer(
+              child: Center(
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  color: Colors.white,
+                  size: 76,
+                  shadows: [Shadow(color: Colors.black54, blurRadius: 12)],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _loading() => const Center(
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+          ),
+        ),
+      );
+
+  Widget _failure() => const Center(
+        child: Text(
+          'المقطع مش متاح دلوقتي',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
+
+  Widget _counter() => Text(
+        '\${arabicNumber(_index + 1)} / \${arabicNumber(widget.items.length)}',
+        textDirection: TextDirection.ltr,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          shadows: [Shadow(color: Colors.black87, blurRadius: 8)],
+        ),
+      );
+
+  Widget _circleButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onPressed,
+  }) =>
+      DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Color(0x66000000),
+          shape: BoxShape.circle,
+        ),
+        child: IconButton(
+          onPressed: onPressed,
+          tooltip: tooltip,
+          icon: Icon(icon, color: Colors.white, size: 22),
+        ),
+      );
 }
