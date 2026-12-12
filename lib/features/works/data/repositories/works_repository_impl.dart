@@ -20,9 +20,9 @@ class WorksRepositoryImpl implements WorksRepository {
   static List<WorkItem> fallback() => _works;
 
   @override
-  Future<List<WorkItem>?> cached() async {
+  Future<List<WorkItem>?> cached({String? type}) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_key);
+    final raw = prefs.getString(_cacheKey(type));
     if (raw == null) return null;
     try {
       final works = _parse(jsonDecode(raw) as Map<String, dynamic>);
@@ -36,19 +36,26 @@ class WorksRepositoryImpl implements WorksRepository {
   Future<List<WorkItem>> fetch({
     int? limit = 10,
     bool persistCache = true,
+    String? type,
   }) async {
     final json = await _webServices.getJson(
       _endpoint,
-      queryParameters: {if (limit != null) 'limit': '$limit'},
+      queryParameters: {
+        if (limit != null) 'limit': '$limit',
+        if (type != null && type.isNotEmpty) 'type': type,
+      },
     );
     final works = _parse(json);
     if (works.isEmpty) throw Exception('works-list returned no photos');
     if (persistCache) {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_key, jsonEncode(json));
+      await prefs.setString(_cacheKey(type), jsonEncode(json));
     }
     return limit == null ? works : works.take(limit).toList();
   }
+
+  String _cacheKey(String? type) =>
+      type == null ? _key : '$_key:${type.toUpperCase()}';
 
   List<WorkItem> _parse(Map<String, dynamic> json) {
     final raw = json['items'] as List? ?? const [];
