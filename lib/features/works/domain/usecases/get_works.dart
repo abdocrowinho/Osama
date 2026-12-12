@@ -8,18 +8,20 @@ class GetWorks {
 
   List<WorkItem> call() => _sorted(_repository.load());
 
-  Future<List<WorkItem>?> cached() async {
-    final works = await _repository.cached();
+  Future<List<WorkItem>?> cached({String? type}) async {
+    final works = await _repository.cached(type: type);
     return works == null ? null : _sorted(works);
   }
 
   Future<List<WorkItem>> fetch({
     int? limit = 10,
     bool persistCache = true,
+    String? type,
   }) async =>
       _sorted(await _repository.fetch(
         limit: limit,
         persistCache: persistCache,
+        type: type,
       ));
 
   List<WorkItem> _sorted(List<WorkItem> works) {
