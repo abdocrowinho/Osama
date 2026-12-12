@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:video_player/video_player.dart';
 
@@ -28,6 +29,10 @@ class ClipReelPage extends StatelessWidget {
     final ratio = videoController != null && videoController.value.aspectRatio > 0
         ? videoController.value.aspectRatio
         : 9 / 16;
+    // A phone keeps the full-screen film the wall always opened: the player
+    // fills the page and the video element's object-fit: cover (web/index.html)
+    // crops the picture to it. A wider screen keeps the reel frame.
+    final fullBleed = Layout.isMobile(context);
 
     return ColoredBox(
       color: Colors.black,
@@ -36,16 +41,19 @@ class ClipReelPage extends StatelessWidget {
         children: [
           Image.network(
             item.posterUrl,
-            fit: BoxFit.contain,
+            fit: fullBleed ? BoxFit.cover : BoxFit.contain,
             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
           ),
           if (active && ready)
-            Center(
-              child: AspectRatio(
-                aspectRatio: ratio,
-                child: VideoPlayer(videoController!),
+            if (fullBleed)
+              Positioned.fill(child: VideoPlayer(videoController!))
+            else
+              Center(
+                child: AspectRatio(
+                  aspectRatio: ratio,
+                  child: VideoPlayer(videoController!),
+                ),
               ),
-            ),
           if (active && !ready && !failed) _loading(),
           if (active && failed) _failure(),
           if (active && ready)
