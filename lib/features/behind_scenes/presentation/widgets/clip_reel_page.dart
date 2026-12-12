@@ -42,7 +42,7 @@ class ClipReelPage extends StatelessWidget {
             Center(
               child: AspectRatio(
                 aspectRatio: ratio,
-                child: VideoPlayer(controller),
+                child: VideoPlayer(controller!),
               ),
             ),
           if (active && !ready && !failed) _loading(),
