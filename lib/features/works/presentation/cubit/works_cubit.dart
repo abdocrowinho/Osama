@@ -16,36 +16,116 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
   final GetWorks _getWorks;
   final StepWorkSelection _step;
   final bool _loadAll;
+  int _requestVersion = 0;
 
-  Future<void> _hydrate() async {
-    if (!_loadAll) {
-      try {
-        final cached = await _getWorks.cached();
-        if (cached != null && !isClosed) {
-          emit(state.withWorks(cached.take(10).toList()));
-        }
-      } catch (_) {}
-    }
+  Future<void> _loadInitial() async {
+    final version = ++_requestVersion;
+    final fallback = _loadAll ? const [] : _getWorks().take(10).toList();
+    emit(state.copyWith(
+      works: fallback,
+      status: WorksStatus.loading,
+      clearSelection: true,
+      clearError: true,
+    ));
+    if (!_loadAll) await _restoreCache(version, null);
+    if (!_isCurrent(version)) return;
     try {
+      final request = () => _getWorks.fetch(
+            limit: _loadAll ? null : 10,
+            persistCache: !_loadAll,
+          );
       final live = _loadAll
-          ? await _getWorks.fetch(limit: null, persistCache: false)
-          : await HomeRequestSequence.works(_getWorks.fetch);
-      if (!isClosed) {
-        emit(state.withWorks(_loadAll ? live : live.take(10).toList()));
-      }
+          ? await request()
+          : await HomeRequestSequence.works(request);
+      if (_isCurrent(version)) _emitLoaded(live);
     } catch (_) {
-      // Keep bundled or cached data when the endpoint is unavailable.
+      _emitError(version);
     }
+  }
+
+  Future<void> _loadSelectedType() async {
+    final version = ++_requestVersion;
+    final type = state.selectedType.apiValue;
+    emit(state.copyWith(
+      status: WorksStatus.loading,
+      clearSelection: true,
+      clearError: true,
+    ));
+    await _restoreCache(version, type);
+    if (!_isCurrent(version)) return;
+    try {
+      final live = await _getWorks.fetch(
+        limit: _loadAll ? null : 10,
+        persistCache: true,
+        type: type,
+      );
+      if (_isCurrent(version)) _emitLoaded(live);
+    } catch (_) {
+      _emitError(version);
+    }
+  }
+
+  Future<void> _restoreCache(int version, String? type) async {
+    try {
+      final cached = await _getWorks.cached(type: type);
+      if (!_isCurrent(version) || cached == null) return;
+      emit(state.copyWith(
+        works: _limit(cached),
+        status: WorksStatus.loading,
+        clearSelection: true,
+        clearError: true,
+      ));
+    } catch (_) {}
+  }
+
+  List<dynamic> _limit(List<dynamic> works) =>
+      _loadAll ? works : works.take(10).toList();
+
+  void _emitLoaded(List<dynamic> works) {
+    emit(state.copyWith(
+      works: works,
+      status: WorksStatus.loaded,
+      clearSelection: true,
+      clearError: true,
+    ));
+  }
+
+  void _emitError(int version) {
+    if (!_isCurrent(version)) return;
+    emit(state.copyWith(
+      status: WorksStatus.error,
+      error: 'مش قادرين نحمل الأعمال دلوقتي. حاول تاني.',
+    ));
+  }
+
+  bool _isCurrent(int version) =>
+      !isClosed && version == _requestVersion;
+
+  void _selectType(WorksInstallationType type) {
+    if (type == state.selectedType) {
+      if (state.status == WorksStatus.error) _loadSelectedType();
+      return;
+    }
+    emit(state.copyWith(
+      selectedType: type,
+      clearSelection: true,
+      status: WorksStatus.loading,
+      clearError: true,
+    ));
+    _loadSelectedType();
   }
 
   @override
   void onIntent(WorksIntent intent) {
     switch (intent) {
       case WorksStarted():
-        emit(WorksState(works: _loadAll ? const [] : _getWorks().take(10).toList()));
-        _hydrate();
+        _loadInitial();
+      case WorkInstallationTypeSelected(:final type):
+        _selectType(type);
+      case WorksRetryRequested():
+        _loadSelectedType();
       case WorkOpened(:final number):
-        final index = state.works.indexWhere((w) => w.number == number);
+        final index = state.works.indexWhere((work) => work.number == number);
         emit(state.withSelection(index < 0 ? null : index));
       case WorkClosed():
         emit(state.withSelection(null));
