@@ -25,13 +25,14 @@ class MarbleCatalogFullPage extends StatelessWidget {
           section: SiteSection.marbleCatalog,
           slivers: const [
             SliverToBoxAdapter(
-              child: Text('كتالوج الرخام بالكامل',
-                  style: TextStyle(fontSize: 28)),
+              child: Text(
+                'كتالوج الرخام بالكامل',
+                style: TextStyle(fontSize: 28),
+              ),
             ),
             _MarbleFilters(),
             _MarbleItemsGrid(),
           ],
-        ),
         ),
       );
 }
@@ -44,32 +45,33 @@ class _MarbleFilters extends StatelessWidget {
       BlocBuilder<MarbleCatalogCubit, MarbleCatalogState>(
         builder: (context, state) => SliverToBoxAdapter(
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SegmentedChips<MarbleOrigin>(
-              items: const [
-                SegmentedChipItem(label: 'الكل', value: MarbleOrigin.all),
-                SegmentedChipItem(label: 'محلي', value: MarbleOrigin.local),
-                SegmentedChipItem(label: 'مستورد', value: MarbleOrigin.imported),
-              ],
-              selectedValue: state.origin,
-              onSelected: context.read<MarbleCatalogCubit>().setOrigin,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              textDirection: TextDirection.rtl,
-              onChanged: context.read<MarbleCatalogCubit>().setQuery,
-              decoration: InputDecoration(
-                hintText: 'ابحث باسم الرخام...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: context.palette.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SegmentedChips<MarbleOrigin>(
+                items: const [
+                  SegmentedChipItem(label: 'الكل', value: MarbleOrigin.all),
+                  SegmentedChipItem(label: 'محلي', value: MarbleOrigin.local),
+                  SegmentedChipItem(label: 'مستورد', value: MarbleOrigin.imported),
+                ],
+                selectedValue: state.origin,
+                onSelected: context.read<MarbleCatalogCubit>().setOrigin,
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                textDirection: TextDirection.rtl,
+                onChanged: context.read<MarbleCatalogCubit>().setQuery,
+                decoration: InputDecoration(
+                  hintText: 'ابحث باسم الرخام...',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: context.palette.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
 }

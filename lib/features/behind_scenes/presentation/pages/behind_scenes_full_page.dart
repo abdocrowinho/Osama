@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/model/site_section.dart';
+import 'package:osama_marble/core/utils/arabic_numbers.dart';
+import 'package:osama_marble/core/widgets/media_grid_card.dart';
 import 'package:osama_marble/core/widgets/responsive_sliver_grid.dart';
 import 'package:osama_marble/core/widgets/site_scaffold.dart';
 import 'package:osama_marble/features/behind_scenes/data/repositories/clip_repository_impl.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_overlay.dart';
-import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_polaroid.dart';
-import 'package:osama_marble/features/works/presentation/widgets/works_layout.dart';
 
 class BehindScenesFullPage extends StatelessWidget {
   const BehindScenesFullPage({super.key});
@@ -14,13 +14,7 @@ class BehindScenesFullPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SiteScaffold(
         section: SiteSection.behindScenes,
-        slivers: const [
-          SliverToBoxAdapter(
-            child: Text('كل فيديوهات خلف الكواليس',
-                style: TextStyle(fontSize: 28)),
-          ),
-          _BehindScenesSliverGrid(),
-        ],
+        slivers: const [_BehindScenesSliverGrid()],
       );
 }
 
@@ -74,6 +68,13 @@ class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
     );
   }
 
+  String _duration(double seconds) {
+    final total = seconds.round();
+    final minutes = total ~/ 60;
+    final remainder = total % 60;
+    return '${arabicNumber(minutes)}:${arabicNumber(remainder)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading && _clips.isEmpty) {
@@ -87,72 +88,12 @@ class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
     return ResponsiveSliverGrid<ClipItem>(
       items: _clips,
       childAspectRatio: 0.82,
-      itemBuilder: (context, item, index) => _ClipGridCard(
-        item: item,
-        pinColor: workThreadColors[index % workThreadColors.length],
-        playing: _playing,
-        onPlay: (number) => _playing.value = number,
-        onOpen: _open,
+      itemBuilder: (context, item, _) => MediaGridCard(
+        imageUrl: item.posterUrl,
+        title: item.title ?? 'مقطع ${arabicNumber(item.number)}',
+        subtitle: _duration(item.seconds),
+        onTap: () => _open(item),
       ),
     );
   }
-}
-
-class _ClipGridCard extends StatefulWidget {
-  const _ClipGridCard({
-    required this.item,
-    required this.pinColor,
-    required this.playing,
-    required this.onPlay,
-    required this.onOpen,
-  });
-
-  final ClipItem item;
-  final Color pinColor;
-  final ValueListenable<int?> playing;
-  final ValueChanged<int?> onPlay;
-  final ValueChanged<ClipItem> onOpen;
-
-  @override
-  State<_ClipGridCard> createState() => _ClipGridCardState();
-}
-
-class _ClipGridCardState extends State<_ClipGridCard> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: AnimatedScale(
-          scale: _hovered ? 1.035 : 1,
-          duration: const Duration(milliseconds: 180),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            decoration: BoxDecoration(
-              boxShadow: _hovered
-                  ? const [
-                      BoxShadow(
-                        color: Color(0x22000000),
-                        blurRadius: 18,
-                        offset: Offset(0, 8),
-                      ),
-                    ]
-                  : const [],
-            ),
-            child: LayoutBuilder(
-              builder: (context, box) => ClipPolaroid(
-                item: widget.item,
-                width: box.maxWidth,
-                rotation: 0,
-                pinColor: widget.pinColor,
-                playing: widget.playing,
-                onPlay: widget.onPlay,
-                onOpen: widget.onOpen,
-                hoverEnabled: false,
-              ),
-            ),
-          ),
-        ),
-      );
 }
