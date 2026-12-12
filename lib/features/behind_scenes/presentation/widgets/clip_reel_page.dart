@@ -23,9 +23,10 @@ class ClipReelPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ready = controller?.value.isInitialized ?? false;
-    final ratio = ready && controller!.value.aspectRatio > 0
-        ? controller.value.aspectRatio
+    final videoController = controller;
+    final ready = videoController?.value.isInitialized ?? false;
+    final ratio = videoController != null && videoController.value.aspectRatio > 0
+        ? videoController.value.aspectRatio
         : 9 / 16;
 
     return ColoredBox(
@@ -42,7 +43,7 @@ class ClipReelPage extends StatelessWidget {
             Center(
               child: AspectRatio(
                 aspectRatio: ratio,
-                child: VideoPlayer(controller!),
+                child: VideoPlayer(videoController!),
               ),
             ),
           if (active && !ready && !failed) _loading(),
