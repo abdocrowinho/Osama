@@ -27,6 +27,8 @@ void main() {
     cubit.onIntent(
       const WorkInstallationTypeSelected(WorksInstallationType.walls),
     );
+    expect(cubit.state.selectedType, WorksInstallationType.walls);
+    expect(cubit.state.status, WorksStatus.loading);
 
     final filtered = await cubit.stream.firstWhere(
       (state) =>
