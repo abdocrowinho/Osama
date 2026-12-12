@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:video_player/video_player.dart';
+import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_reel_page.dart';
 
 /// Full-screen vertical reels viewer. Only the active page owns a player.
 class ClipOverlay extends StatefulWidget {
@@ -172,7 +173,14 @@ class _ClipOverlayState extends State<ClipOverlay> {
               scrollDirection: Axis.vertical,
               itemCount: widget.items.length,
               onPageChanged: _onPageChanged,
-              itemBuilder: (context, index) => _buildPage(index),
+              itemBuilder: (context, index) => ClipReelPage(
+                item: widget.items[index],
+                active: index == _index,
+                controller: index == _index ? _controller : null,
+                failed: _failed,
+                playing: _playing,
+                onTap: _togglePlayback,
+              ),
             ),
             SafeArea(
               child: Align(
@@ -238,79 +246,6 @@ class _ClipOverlayState extends State<ClipOverlay> {
       ),
     );
   }
-
-  Widget _buildPage(int index) {
-    final item = widget.items[index];
-    final active = index == _index;
-    final controller = active ? _controller : null;
-    final ready = controller?.value.isInitialized ?? false;
-    final ratio = ready && controller!.value.aspectRatio > 0
-        ? controller.value.aspectRatio
-        : 9 / 16;
-
-    return ColoredBox(
-      color: Colors.black,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.network(
-            item.posterUrl,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ),
-          if (active && ready)
-            Center(
-              child: AspectRatio(
-                aspectRatio: ratio,
-                child: VideoPlayer(controller),
-              ),
-            ),
-          if (active && !ready && !_failed) _loading(),
-          if (active && _failed) _failure(),
-          if (active && ready)
-            Positioned.fill(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _togglePlayback,
-              ),
-            ),
-          if (active && ready && !_playing)
-            const IgnorePointer(
-              child: Center(
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: Colors.white,
-                  size: 76,
-                  shadows: [Shadow(color: Colors.black54, blurRadius: 12)],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _loading() => const Center(
-        child: SizedBox(
-          width: 28,
-          height: 28,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-          ),
-        ),
-      );
-
-  Widget _failure() => const Center(
-        child: Text(
-          'المقطع مش متاح دلوقتي',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
 
   Widget _counter() => Text(
         '${arabicNumber(_index + 1)} / ${arabicNumber(widget.items.length)}',
