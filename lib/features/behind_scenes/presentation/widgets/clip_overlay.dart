@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
-import 'package:video_player/video_player.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_reel_page.dart';
+import 'package:video_player/video_player.dart';
 
 /// Full-screen vertical reels viewer. Only the active page owns a player.
 class ClipOverlay extends StatefulWidget {
@@ -60,7 +60,6 @@ class _ClipOverlayState extends State<ClipOverlay> {
     final generation = ++_generation;
     final previous = _controller;
     _controller = null;
-    if (mounted) setState(() => _failed = false);
     await previous?.dispose();
     if (_disposed || generation != _generation) return;
 
@@ -150,8 +149,25 @@ class _ClipOverlayState extends State<ClipOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.items.isEmpty) {
-      return const Material(
+    if (widget.items.isEmpty) return _emptyState();
+    return Material(
+      color: Colors.black,
+      child: SizedBox.expand(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _buildPages(),
+            _closeButton(),
+            _counterOverlay(),
+            _muteButton(),
+            _titleOverlay(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _emptyState() => const Material(
         color: Colors.black,
         child: Center(
           child: Text(
@@ -160,92 +176,81 @@ class _ClipOverlayState extends State<ClipOverlay> {
           ),
         ),
       );
-    }
 
-    return Material(
-      color: Colors.black,
-      child: SizedBox.expand(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PageView.builder(
-              controller: _pageController,
-              scrollDirection: Axis.vertical,
-              itemCount: widget.items.length,
-              onPageChanged: _onPageChanged,
-              itemBuilder: (context, index) => ClipReelPage(
-                item: widget.items[index],
-                active: index == _index,
-                controller: index == _index ? _controller : null,
-                failed: _failed,
-                playing: _playing,
-                onTap: _togglePlayback,
-              ),
-            ),
-            SafeArea(
-              child: Align(
-                alignment: AlignmentDirectional.topEnd,
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: _circleButton(
-                    icon: Icons.close_rounded,
-                    tooltip: 'قفل',
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                ),
-              ),
-            ),
-            SafeArea(
-              child: Align(
-                alignment: AlignmentDirectional.topStart,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: _counter(),
-                ),
-              ),
-            ),
-            SafeArea(
-              child: Align(
-                alignment: AlignmentDirectional.bottomEnd,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: 14,
-                    bottom: 76,
-                  ),
-                  child: _circleButton(
-                    icon: _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                    tooltip: _muted ? 'تشغيل الصوت' : 'كتم الصوت',
-                    onPressed: _toggleMute,
-                  ),
-                ),
-              ),
-            ),
-            SafeArea(
-              child: Align(
-                alignment: AlignmentDirectional.bottomStart,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 72, 24),
-                  child: Text(
-                    _item.title ?? 'مقطع ${arabicNumber(_item.number)}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      shadows: [
-                        Shadow(color: Colors.black87, blurRadius: 8),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+  Widget _buildPages() => PageView.builder(
+        controller: _pageController,
+        scrollDirection: Axis.vertical,
+        itemCount: widget.items.length,
+        onPageChanged: _onPageChanged,
+        itemBuilder: (context, index) => ClipReelPage(
+          item: widget.items[index],
+          active: index == _index,
+          controller: index == _index ? _controller : null,
+          failed: _failed,
+          playing: _playing,
+          onTap: _togglePlayback,
         ),
-      ),
-    );
-  }
+      );
+
+  Widget _closeButton() => SafeArea(
+        child: Align(
+          alignment: AlignmentDirectional.topEnd,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: _circleButton(
+              icon: Icons.close_rounded,
+              tooltip: 'قفل',
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+        ),
+      );
+
+  Widget _counterOverlay() => SafeArea(
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: _counter(),
+          ),
+        ),
+      );
+
+  Widget _muteButton() => SafeArea(
+        child: Align(
+          alignment: AlignmentDirectional.bottomEnd,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 14, bottom: 76),
+            child: _circleButton(
+              icon: _muted
+                  ? Icons.volume_off_rounded
+                  : Icons.volume_up_rounded,
+              tooltip: _muted ? 'تشغيل الصوت' : 'كتم الصوت',
+              onPressed: _toggleMute,
+            ),
+          ),
+        ),
+      );
+
+  Widget _titleOverlay() => SafeArea(
+        child: Align(
+          alignment: AlignmentDirectional.bottomStart,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 72, 24),
+            child: Text(
+              _item.title ?? 'مقطع ${arabicNumber(_item.number)}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                shadows: [Shadow(color: Colors.black87, blurRadius: 8)],
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget _counter() => Text(
         '${arabicNumber(_index + 1)} / ${arabicNumber(widget.items.length)}',
