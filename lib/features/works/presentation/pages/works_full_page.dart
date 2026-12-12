@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osama_marble/app/di/injector.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/widgets/responsive_sliver_grid.dart';
 import 'package:osama_marble/core/widgets/site_scaffold.dart';
-import 'package:osama_marble/features/works/data/repositories/works_repository_impl.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
-import 'package:osama_marble/features/works/domain/usecases/get_works.dart';
-import 'package:osama_marble/features/works/domain/usecases/step_work_selection.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
 import 'package:osama_marble/features/works/presentation/state/works_state.dart';
@@ -18,14 +16,11 @@ class WorksFullPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-        create: (_) {
-          final repository = WorksRepositoryImpl();
-          return WorksCubit(
-            GetWorks(repository),
-            const StepWorkSelection(),
-            loadAll: true,
-          );
-        },
+        create: (_) => WorksCubit(
+          serviceLocator(),
+          serviceLocator(),
+          loadAll: true,
+        ),
         child: SiteScaffold(
           section: SiteSection.works,
           overlay: const Lightbox(),

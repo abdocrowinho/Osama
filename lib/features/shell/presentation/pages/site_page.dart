@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osama_marble/app/di/injector.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/mvi/event_listener.dart';
@@ -28,7 +29,6 @@ import 'package:osama_marble/features/shell/presentation/widgets/site_footer.dar
 import 'package:osama_marble/features/works/presentation/widgets/lightbox.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/behind_scenes_section.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_section.dart';
-import 'package:osama_marble/features/marble_catalog/data/repositories/marble_catalog_repository_impl.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_cubit.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/widgets/marble_catalog_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -227,7 +227,7 @@ class _SitePageState extends State<SitePage> {
           _section(SiteSection.behindScenes, const BehindScenesSection()),
           _section(SiteSection.process, const ProcessSection()),
           _section(SiteSection.pricing, const PricingSection()),
-          _section(SiteSection.marbleCatalog, BlocProvider(create: (_) => MarbleCatalogCubit(MarbleCatalogRepositoryImpl())..load(), child: const MarbleCatalogSection())),
+          _section(SiteSection.marbleCatalog, BlocProvider(create: (_) => serviceLocator<MarbleCatalogCubit>()..load(), child: const MarbleCatalogSection())),
           _section(SiteSection.contact, const ContactSection()),
           const SiteFooter(),
         ]),

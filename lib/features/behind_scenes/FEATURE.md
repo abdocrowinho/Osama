@@ -5,3 +5,7 @@ The home preview shows a fixed subset controlled by `homePreviewItemCount`. The 
 Standalone clip cards use the shared core `MediaGridCard`; tapping a card opens the existing `ClipOverlay`. The full page opens the same overlay flow and does not use the home scroll scope when it closes.
 
 - The standalone grid uses the same 0.82 aspect ratio as the works grid. Home Behind the Scenes cards and playback behavior are unchanged.
+
+## API integration
+
+- Requests use the shared injected `WebServices` client. Repository instances are registered centrally and reused by home and standalone views; feature widgets no longer create or close HTTP clients.

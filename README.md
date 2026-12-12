@@ -1,21 +1,21 @@
 # Osama Gharib: marble contractor website
 
-Flutter Web, Arabic (RTL). MVI on Cubit: each feature has `intent/`, `state/`, `event/`, `cubit/`, `pages` or `widgets`, plus `domain/` (entities, repository interfaces, use cases) and `data/` (repository implementations). `get_it` wires dependencies (`lib/app/di/injector.dart`).
+Flutter Web, Arabic (RTL). Features use Clean Architecture and MVI/Cubit. `get_it` wires dependencies in `lib/app/di/injector.dart`.
 
-Rules followed (from the owner's `codex_rule.md`): naming kept consistent, clean architecture, MVI per feature, validation/filtering/mapping only in use cases, functions up to 50 lines, files up to 300 lines, interfaces for repositories, a FEATURE.md per feature.
+## API configuration
 
-## Placeholders to fill (nothing was invented)
-- WhatsApp, phone, address, map link: `lib/features/contact/data/repositories/contact_repository_impl.dart`
-- England trip text: `lib/core/constants/placeholders.dart` (shown in the About section). The About text itself is written from the owner's own words.
-- Prices: `lib/features/content/data/repositories/site_content_repository_impl.dart` (`prices`)
+All API calls go through the shared `WebServices` abstraction and one injected `http.Client`. The project base URL is centralized in `lib/core/network/api_config.dart`; feature repositories provide only their Supabase Function path.
 
-## Run and build
-```
+For local development, copy `.env.json.example` to `.env.json` and set the project URL. `.env.json` is ignored by Git.
+
+```bash
 flutter pub get
-flutter run -d chrome
-flutter build web --release --base-href /<repo-name>/
+flutter run -d chrome --dart-define-from-file=.env.json
+flutter build web --release --base-href /Osama/ --dart-define-from-file=.env.json
 ```
-Assets: videos in `assets/videos`, photos in `assets/images` (registered in `pubspec.yaml`). Fonts (Amiri, IBM Plex Sans Arabic, both OFL) are bundled in `assets/fonts`.
 
-## Deployment
-GitHub Actions builds the Flutter web release on every push to `main` and publishes `build/web` to `gh-pages`.
+You can override the value directly with `--dart-define=API_BASE_URL=https://your-project.supabase.co`. Flutter Web configuration is public in the generated client bundle; never place secrets or service-role keys there.
+
+## Assets and deployment
+
+Assets are in `assets/images`, `assets/images/webp`, and `assets/videos`. GitHub Actions deploys the Flutter Web build from `main` to `gh-pages`. Set the repository variable `API_BASE_URL` to override the default project URL in deployment.
