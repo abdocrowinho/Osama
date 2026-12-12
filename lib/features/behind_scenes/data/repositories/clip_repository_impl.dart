@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:osama_marble/core/network/api_config.dart';
 import 'package:osama_marble/core/network/web_services.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:osama_marble/features/behind_scenes/domain/repositories/clip_repository.dart';
@@ -24,11 +25,11 @@ class ClipRepositoryImpl implements ClipRepository {
     return url;
   }
 
-  static const _base =
-      'https://pffnxgtxffjxhvocdfsw.supabase.co/storage/v1/object/public/bts-videos';
+  static String get _base =>
+      ApiConfig.endpoint('storage/v1/object/public/bts-videos').toString();
 
   @override
-  List<ClipItem> fallback() => const [
+  List<ClipItem> fallback() => [
     ClipItem(number: 1, seconds: 22.1, videoUrl: '$_base/bts-01.mp4', posterUrl: '$_base/bts-01.jpg'),
     ClipItem(number: 2, seconds: 18.1, videoUrl: '$_base/bts-02.mp4', posterUrl: '$_base/bts-02.jpg'),
     ClipItem(number: 3, seconds: 22.1, videoUrl: '$_base/bts-03.mp4', posterUrl: '$_base/bts-03.jpg'),

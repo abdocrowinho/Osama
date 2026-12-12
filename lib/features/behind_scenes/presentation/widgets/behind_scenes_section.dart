@@ -6,7 +6,8 @@ import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
-import 'package:osama_marble/features/behind_scenes/data/repositories/clip_repository_impl.dart';
+import 'package:osama_marble/app/di/injector.dart';
+import 'package:osama_marble/features/behind_scenes/domain/usecases/get_clips.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_overlay.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_polaroid.dart';
@@ -27,20 +28,22 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
   final ValueNotifier<int?> _playing = ValueNotifier(null);
   final ValueNotifier<double> _threadProgress = ValueNotifier(1);
   final Map<int, GlobalKey> _cardKeys = {};
-  final ClipRepositoryImpl _repository = ClipRepositoryImpl();
+  late final GetClips _getClips;
 
-  List<ClipItem> _clips = ClipRepositoryImpl.fallback();
+  List<ClipItem> _clips = const [];
 
   @override
   void initState() {
     super.initState();
+    _getClips = serviceLocator<GetClips>();
+    _clips = _getClips.fallback();
     _load();
   }
 
   Future<void> _load() async {
     if (widget.fullPage) {
       try {
-        final fresh = await _repository.fetch(limit: null, persistCache: false);
+        final fresh = await _getClips.fetch(limit: null, persistCache: false);
         if (mounted) setState(() => _clips = fresh);
       } catch (error) {
         if (mounted) debugPrint('bts full list unavailable: $error');
@@ -48,7 +51,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
       return;
     }
     try {
-      final cached = await _repository.cached();
+      final cached = await _getClips.cached();
       if (cached != null && mounted) setState(() => _clips = cached.take(10).toList());
     } catch (_) {
       // Cache is optional; the live request still needs to run in sequence.
@@ -63,7 +66,6 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
 
   @override
   void dispose() {
-    _repository.dispose();
     _clips = const [];
     _cardKeys.clear();
     _playing.value = null;

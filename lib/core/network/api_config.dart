@@ -9,7 +9,8 @@ class ApiConfig {
 
   static Uri endpoint(String path, [Map<String, String>? query]) {
     final normalized = path.startsWith('/') ? path.substring(1) : path;
-    return Uri.parse('$baseUrl/$normalized').replace(
+    final root = baseUrl.endsWith('/') ? baseUrl.substring(0, baseUrl.length - 1) : baseUrl;
+    return Uri.parse('$root/$normalized').replace(
       queryParameters: query == null || query.isEmpty ? null : query,
     );
   }

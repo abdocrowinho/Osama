@@ -4,7 +4,8 @@ import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/core/widgets/media_grid_card.dart';
 import 'package:osama_marble/core/widgets/responsive_sliver_grid.dart';
 import 'package:osama_marble/core/widgets/site_scaffold.dart';
-import 'package:osama_marble/features/behind_scenes/data/repositories/clip_repository_impl.dart';
+import 'package:osama_marble/app/di/injector.dart';
+import 'package:osama_marble/features/behind_scenes/domain/usecases/get_clips.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_overlay.dart';
 
@@ -27,19 +28,21 @@ class _BehindScenesSliverGrid extends StatefulWidget {
 }
 
 class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
-  final ClipRepositoryImpl _repository = ClipRepositoryImpl();
-  List<ClipItem> _clips = ClipRepositoryImpl.fallback();
+  late final GetClips _getClips;
+  List<ClipItem> _clips = const [];
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
+    _getClips = serviceLocator<GetClips>();
+    _clips = _getClips.fallback();
     _load();
   }
 
   Future<void> _load() async {
     try {
-      final clips = await _repository.fetch(limit: null, persistCache: false);
+      final clips = await _getClips.fetch(limit: null, persistCache: false);
       if (mounted) setState(() => _clips = clips);
     } catch (error) {
       debugPrint('bts full list unavailable: $error');
@@ -50,7 +53,6 @@ class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
 
   @override
   void dispose() {
-    _repository.dispose();
     super.dispose();
   }
 

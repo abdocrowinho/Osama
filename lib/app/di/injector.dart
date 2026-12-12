@@ -20,6 +20,7 @@ import 'package:osama_marble/features/content/domain/usecases/get_site_content.d
 import 'package:osama_marble/features/content/presentation/cubit/content_cubit.dart';
 import 'package:osama_marble/features/marble_catalog/data/repositories/marble_catalog_repository_impl.dart';
 import 'package:osama_marble/features/marble_catalog/domain/repositories/marble_catalog_repository.dart';
+import 'package:osama_marble/features/marble_catalog/domain/usecases/get_marble_catalog.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_cubit.dart';
 import 'package:osama_marble/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:osama_marble/features/works/data/repositories/works_repository_impl.dart';
@@ -55,6 +56,7 @@ void configureDependencies() {
     ..registerFactory(() => GetSiteContent(serviceLocator()))
     ..registerFactory(() => GetWorks(serviceLocator()))
     ..registerFactory(() => GetClips(serviceLocator()))
+    ..registerFactory(() => GetMarbleCatalog(serviceLocator()))
     ..registerFactory(() => GetContactInfo(serviceLocator()))
     ..registerFactory(() => const StepWorkSelection())
     ..registerFactory(() => const ValidateContactForm())
