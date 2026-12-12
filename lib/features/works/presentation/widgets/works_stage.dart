@@ -212,7 +212,7 @@ class _WorksStageState extends State<WorksStage>
               ),
               if (filter != null) ...[
                 const SizedBox(height: 20),
-                filter,
+                PageWidth(child: filter),
               ],
               const SizedBox(height: 28),
               SizedBox(
