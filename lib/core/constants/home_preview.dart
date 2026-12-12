@@ -1,0 +1,1 @@
+const homePreviewItemCount = 8;

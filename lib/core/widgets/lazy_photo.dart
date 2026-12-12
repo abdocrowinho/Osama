@@ -3,7 +3,7 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class LazyPhoto extends StatefulWidget {
-  const LazyPhoto({super.key, this.asset = '', this.url, this.cacheWidth = 640, this.fit = BoxFit.cover, this.background});
+  const LazyPhoto({super.key, this.asset = '', this.url, this.cacheWidth = 640, this.cacheHeight, this.fit = BoxFit.cover, this.background});
 
   final String asset;
 
@@ -14,6 +14,7 @@ class LazyPhoto extends StatefulWidget {
   /// Decode width in physical pixels: the polaroids render at a few hundred
   /// logical pixels, so decoding the full asset wastes memory on phones.
   final int cacheWidth;
+  final int? cacheHeight;
 
   /// [BoxFit.contain] keeps a photo whole when the card frame is a different
   /// shape; the default fills the frame.
@@ -54,10 +55,10 @@ class _LazyPhotoState extends State<LazyPhoto> {
         widget.url!,
         fit: widget.fit,
         cacheWidth: widget.cacheWidth,
+        cacheHeight: widget.cacheHeight ?? widget.cacheWidth,
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) =>
             widget.asset.isEmpty ? _placeholder() : _local(),
-        frameBuilder: _fade,
       );
     }
     return _local();
@@ -69,36 +70,9 @@ class _LazyPhotoState extends State<LazyPhoto> {
           widget.asset,
           fit: widget.fit,
           cacheWidth: widget.cacheWidth,
+          cacheHeight: widget.cacheHeight,
           gaplessPlayback: true,
           errorBuilder: (_, __, ___) => const SizedBox.expand(),
-          frameBuilder: _fade,
         );
 
-  /// A soft paper tone under the photo until its first frame arrives, so a
-  /// slow photo reads as loading instead of as an empty card.
-  Widget _placeholder() => const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFE9E4DA), Color(0xFFF3EFE7)],
-          ),
-        ),
-        child: SizedBox.expand(),
-      );
-
-  Widget _fade(BuildContext context, Widget child, int? frame, bool sync) {
-    final ready = sync || frame != null;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (!ready) _placeholder(),
-        AnimatedOpacity(
-          opacity: ready ? 1 : 0,
-          duration: const Duration(milliseconds: 220),
-          child: child,
-        ),
-      ],
-    );
-  }
 }

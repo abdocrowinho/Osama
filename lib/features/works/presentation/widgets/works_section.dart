@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/core/constants/home_preview.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/state/works_state.dart';
 import 'package:osama_marble/features/works/presentation/widgets/works_stage.dart';
@@ -19,7 +20,7 @@ class WorksSection extends StatelessWidget {
           child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            WorksStage(items: state.works),
+            WorksStage(items: state.works.take(homePreviewItemCount).toList()),
             if (!fullPage)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 30, 16, 48),

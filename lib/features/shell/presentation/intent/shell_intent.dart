@@ -22,3 +22,13 @@ class MenuToggled extends ShellIntent {
 class ThemeToggled extends ShellIntent {
   const ThemeToggled();
 }
+
+class ActiveSectionChanged extends ShellIntent {
+  const ActiveSectionChanged(this.section);
+  final SiteSection section;
+}
+
+class StandaloneSectionChanged extends ShellIntent {
+  const StandaloneSectionChanged(this.section);
+  final SiteSection? section;
+}

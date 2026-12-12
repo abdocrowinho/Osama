@@ -1,6 +1,7 @@
 // Behind-the-scenes clips use the same pinned-photo wall language as Works.
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/network/home_request_sequence.dart';
+import 'package:osama_marble/core/constants/home_preview.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
@@ -97,13 +98,14 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
             LayoutBuilder(
               builder: (context, constraints) {
                 final width = constraints.maxWidth;
+                final visibleClips = widget.fullPage ? _clips : _clips.take(homePreviewItemCount).toList();
                 final layout = mobile
                     ? mobileStaticWorksLayout(
-                        count: _clips.length,
+                        count: visibleClips.length,
                         windowWidth: width,
                       )
                     : desktopWorksLayout(
-                        count: _clips.length,
+                        count: visibleClips.length,
                         windowWidth: width,
                         windowHeight: worldHeight,
                       );
@@ -122,7 +124,7 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
                           ),
                         ),
                       ),
-                      ..._positionedCards(layout, mobile),
+                      ..._positionedCards(layout, mobile, visibleClips),
                     ],
                   ),
                 );
@@ -147,10 +149,10 @@ class _BehindScenesSectionState extends State<BehindScenesSection> {
     );
   }
 
-  List<Widget> _positionedCards(WorksLayoutResult layout, bool mobile) {
+  List<Widget> _positionedCards(WorksLayoutResult layout, bool mobile, List<ClipItem> clips) {
     final cards = <Widget>[];
-    for (var index = 0; index < _clips.length && index < layout.centers.length; index++) {
-      final item = _clips[index];
+    for (var index = 0; index < clips.length && index < layout.centers.length; index++) {
+      final item = clips[index];
       final center = layout.centers[index];
       cards.add(
         Positioned(

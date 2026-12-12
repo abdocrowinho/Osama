@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/core/constants/home_preview.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
+import 'package:osama_marble/core/widgets/segmented_chips.dart';
 import 'package:osama_marble/core/widgets/lazy_network_photo.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:osama_marble/features/contact/data/repositories/contact_repository_impl.dart';
@@ -15,8 +17,8 @@ import 'package:osama_marble/features/marble_catalog/presentation/pages/marble_c
 class MarbleCatalogSection extends StatelessWidget {
   const MarbleCatalogSection({super.key, this.fullPage = false});
   final bool fullPage;
-  Future<void> _inquire(MarbleItem item) async { final uri = _inquiryUri(item); if (uri == null) return; try { await launchUrl(uri, webOnlyWindowName: '_blank'); } catch (_) {} }
-  Uri? _inquiryUri(MarbleItem item) { final digits = (const ContactRepositoryImpl().load().whatsapp ?? '').replaceAll(RegExp(r'[^0-9]'), ''); if (digits.isEmpty) return null; return Uri.https('wa.me', '/$digits', {'text': _inquiryMessage(item)}); }
+  static Future<void> inquire(MarbleItem item) async { final uri = _inquiryUri(item); if (uri == null) return; try { await launchUrl(uri, webOnlyWindowName: '_blank'); } catch (_) {} }
+  static Uri? _inquiryUri(MarbleItem item) { final digits = (const ContactRepositoryImpl().load().whatsapp ?? '').replaceAll(RegExp(r'[^0-9]'), ''); if (digits.isEmpty) return null; return Uri.https('wa.me', '/$digits', {'text': _inquiryMessage(item)}); }
   @override Widget build(BuildContext context) {
     final cubit = context.read<MarbleCatalogCubit>();
     return Container(color: context.palette.background, padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)), child: PageWidth(child: Directionality(textDirection: TextDirection.rtl, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -24,7 +26,15 @@ class MarbleCatalogSection extends StatelessWidget {
       const SizedBox(height: 12), Text('اكتشف أنواع الرخام ومميزاتها والأسعار المنشورة.', style: AppText.body(14, color: context.palette.muted)),
       const SizedBox(height: 24),
       BlocBuilder<MarbleCatalogCubit, MarbleCatalogState>(builder: (context, state) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(spacing: 8, children: [for (final entry in [(MarbleOrigin.all, 'الكل'), (MarbleOrigin.local, 'محلي'), (MarbleOrigin.imported, 'مستورد')]) ChoiceChip(label: Text(entry.$2), selected: state.origin == entry.$1, onSelected: (_) => cubit.setOrigin(entry.$1))]),
+        SegmentedChips<MarbleOrigin>(
+          items: const [
+            SegmentedChipItem(label: 'الكل', value: MarbleOrigin.all),
+            SegmentedChipItem(label: 'محلي', value: MarbleOrigin.local),
+            SegmentedChipItem(label: 'مستورد', value: MarbleOrigin.imported),
+          ],
+          selectedValue: state.origin,
+          onSelected: cubit.setOrigin,
+        ),
         const SizedBox(height: 12),
         LayoutBuilder(builder: (context, box) => Center(child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: box.maxWidth > 650 ? 1000 : 330),
@@ -35,7 +45,7 @@ class MarbleCatalogSection extends StatelessWidget {
         if (state.error != null) Padding(padding: const EdgeInsets.all(24), child: Center(child: Column(children: [Text(state.error!, style: AppText.body(14, color: context.palette.textPrimary)), TextButton(onPressed: cubit.load, child: const Text('إعادة المحاولة'))]))),
         if (state.loading && state.items.isEmpty) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
         if (!state.loading && state.error == null && state.items.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text('مفيش أنواع مطابقة.', style: AppText.body(14, color: context.palette.muted)))),
-        if (state.items.isNotEmpty) _MarbleGrid(key: ValueKey('${state.origin.name}-${state.query}-${state.items.length}'), items: state.items, onInquire: _inquire),
+        if (state.items.isNotEmpty) _MarbleGrid(key: ValueKey('${state.origin.name}-${state.query}-${state.items.length}'), items: fullPage ? state.items : state.items.take(homePreviewItemCount).toList(), onInquire: inquire),
         if (!fullPage)
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 30, 0, 12),
@@ -54,10 +64,10 @@ class MarbleCatalogSection extends StatelessWidget {
   }
 }
 
-class _MarbleCard extends StatelessWidget { const _MarbleCard({required this.item, required this.onInquire, this.preloadImageUrls = const []}); final MarbleItem item; final ValueChanged<MarbleItem> onInquire; final List<String> preloadImageUrls;
+class MarbleCatalogCard extends StatelessWidget { const MarbleCatalogCard({required this.item, required this.onInquire, this.preloadImageUrls = const []}); final MarbleItem item; final ValueChanged<MarbleItem> onInquire; final List<String> preloadImageUrls;
   String get price { if (item.priceMin == 0 || item.priceMax == 0) return 'لا يوجد سعر مستقر'; if (!item.hasPrice || (item.priceMin == null && item.priceMax == null)) return 'السعر مش منشور'; final p = item.priceMin != null && item.priceMax != null ? '${item.priceMin} إلى ${item.priceMax}' : '${item.priceMin ?? item.priceMax}'; return '${_arDigits(p)} ${_unitAr(item.unit)}'; }
   @override Widget build(BuildContext context) => Material(color: context.palette.surface, borderRadius: BorderRadius.circular(13), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => _details(context), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Expanded(flex: 7, child: Container(color: context.palette.soft.withValues(alpha: .22), child: Stack(fit: StackFit.expand, children: [if (item.imageUrl != null && item.imageUrl!.isNotEmpty) GestureDetector(onTap: () => _showImage(context), child: MouseRegion(cursor: SystemMouseCursors.zoomIn, child: LazyNetworkPhoto(key: ValueKey(item.imageUrl), url: item.imageUrl!, cacheWidth: 800, background: Colors.transparent, preloadUrls: preloadImageUrls))) else _placeholder(context), Positioned(top: 10, right: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: context.palette.panel, borderRadius: BorderRadius.circular(20)), child: Text(item.origin == 'local' ? 'محلي' : 'مستورد', style: AppText.body(10, color: context.palette.onPanel))))]))),
+    Expanded(flex: 7, child: Container(color: context.palette.soft.withValues(alpha: .22), child: Stack(fit: StackFit.expand, children: [if (item.imageUrl != null && item.imageUrl!.isNotEmpty) GestureDetector(onTap: () => _showImage(context), child: MouseRegion(cursor: SystemMouseCursors.zoomIn, child: LazyNetworkPhoto(key: ValueKey(item.imageUrl), url: item.imageUrl!, cacheWidth: 800, cacheHeight: 800, background: Colors.transparent, preloadUrls: preloadImageUrls))) else _placeholder(context), Positioned(top: 10, right: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: context.palette.panel, borderRadius: BorderRadius.circular(20)), child: Text(item.origin == 'local' ? 'محلي' : 'مستورد', style: AppText.body(10, color: context.palette.onPanel))))]))),
     Expanded(flex: 5, child: Padding(padding: const EdgeInsets.fromLTRB(11, 10, 11, 9), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(item.nameAr, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.display(18, color: context.palette.textPrimary)), const SizedBox(height: 3), Text(price, style: AppText.body(13, color: context.palette.brass, weight: FontWeight.w600)), const SizedBox(height: 6), Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: _prosCons(context, 'المميزات', item.pros.take(2).toList())), const SizedBox(width: 8), Expanded(child: _prosCons(context, 'العيوب', item.cons.take(2).toList()))])), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text('التفاصيل ←', style: AppText.body(11, color: context.palette.muted)), _InquirePill(onTap: () => onInquire(item))])])))
   ])));
   Widget _prosCons(BuildContext context, String title, List<String> values) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppText.body(11, color: context.palette.textSecondary, weight: FontWeight.w600)), for (final v in values) Text('• $v', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body(10, color: context.palette.muted))]);
@@ -149,7 +159,7 @@ class _MarbleGrid extends StatelessWidget {
           mainAxisSpacing: 16,
           childAspectRatio: cols == 1 ? 0.98 : 0.74,
         ),
-        itemBuilder: (_, i) => _MarbleCard(
+        itemBuilder: (_, i) => MarbleCatalogCard(
           item: items[i],
           onInquire: onInquire,
           preloadImageUrls: items.skip(i + 1).map((item) => item.imageUrl ?? '').where((url) => url.isNotEmpty).take(2).toList(),

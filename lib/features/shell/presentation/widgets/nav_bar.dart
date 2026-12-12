@@ -51,7 +51,7 @@ class NavBar extends StatelessWidget {
                             ],
                           )
                         else
-                          _Links(color: color, onIntro: onIntro),
+                          _Links(color: color, onIntro: onIntro, activeSection: state.activeSection),
                       ],
                     ),
                   ),
@@ -99,9 +99,10 @@ class _Logo extends StatelessWidget {
 }
 
 class _Links extends StatelessWidget {
-  const _Links({required this.color, required this.onIntro});
+  const _Links({required this.color, required this.onIntro, required this.activeSection});
   final Color color;
   final bool onIntro;
+  final SiteSection activeSection;
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +116,7 @@ class _Links extends StatelessWidget {
             child: _NavLink(
               label: section.title,
               color: color,
+              active: activeSection == section,
               onTap: () => cubit.onIntent(SectionRequested(section)),
             ),
           ),
@@ -136,11 +138,13 @@ class _NavLink extends StatefulWidget {
   const _NavLink({
     required this.label,
     required this.color,
+    required this.active,
     required this.onTap,
   });
 
   final String label;
   final Color color;
+  final bool active;
   final VoidCallback onTap;
 
   @override
@@ -163,7 +167,7 @@ class _NavLinkState extends State<_NavLink> {
               duration: const Duration(milliseconds: 150),
               style: AppText.body(
                 13,
-                color: _hovered ? context.palette.brass : widget.color,
+                color: widget.active ? AppColors.brandColor : (_hovered ? context.palette.brass : widget.color),
                 weight: _hovered ? FontWeight.w500 : FontWeight.w400,
               ),
               child: Text(widget.label),

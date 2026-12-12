@@ -1,6 +1,7 @@
 import 'package:flutter/painting.dart';
 
 abstract final class AppColors {
+  static const brandColor = Color(0xFFB44836);
   static const backgroundDark = Color(0xFF0B0B0B);
   static const surfaceDark = Color(0xFF141414);
   static const panelDark = Color(0xFF050505);
