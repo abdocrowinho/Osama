@@ -33,17 +33,11 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 ## Standalone gallery
 
 - The standalone page uses the shared pinned `SiteScaffold` and the shared responsive `ResponsiveSliverGrid`.
+- Installation filters appear only on the standalone `WorksFullPage`, where the shared core `SegmentedChips<T>` filters the grid. The home preview remains unfiltered and makes no filter requests.
 - Its builder creates simple image/name cards lazily, with a `RepaintBoundary` per card; the existing `WorkOpened` and `Lightbox` flow is retained.
 - The home preview is capped by the shared `homePreviewItemCount` constant.
 
 - The standalone works grid uses the shared core `MediaGridCard`; no feature-specific duplicate grid card remains.
-
-## Installation filter
-
-- The Works section reuses the core `SegmentedChips<T>` widget for the seven RTL installation filters: all, walls, stairs, bathrooms, fireplaces, waterfalls, and other.
-- `WorksCubit` owns the selected filter and explicit loading/loaded/error status. Filter changes keep the previous grid mounted while the new response loads, and request versions prevent stale responses from replacing newer selections.
-- The `works-list` request passes the selected uppercase value as the optional `type` query parameter. The all filter omits it; endpoint response parsing and card/lightbox behavior are unchanged.
-- Each filtered response has its own local cache entry; the existing unfiltered cache key remains unchanged.
 
 ## API integration
 
