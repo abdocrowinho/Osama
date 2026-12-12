@@ -29,7 +29,7 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 - Rotation and hover scale are both anchored at the top-center pin. The pin is outside the scale, the hover scale is 1.12, and MouseRegion tracks the resting rotated/unscaled card bounds to avoid edge flicker.
 - Tapping any card dispatches the existing `WorkOpened(number)`; Lightbox and its navigation/close behavior are unchanged.
 - With reduceMotion enabled, the pinned track and camera are bypassed. The gallery is rendered in normal flow, with a desktop grid or compact alternating mobile column, complete threads, no pins, and hover/tap still enabled.
-- No new packages; domain entities, use cases, repositories, cubit, and state are unchanged.
+- No new packages; the `WorkItem` entity and `WorkDto` response parsing remain unchanged.
 ## Standalone gallery
 
 - The standalone page uses the shared pinned `SiteScaffold` and the shared responsive `ResponsiveSliverGrid`.
