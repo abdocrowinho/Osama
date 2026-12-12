@@ -79,7 +79,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
       await controller.play();
       if (mounted) setState(() {});
     } catch (error) {
-      debugPrint('clip \${item.number} failed: $error');
+      debugPrint('clip ${item.number} failed: $error');
       await controller.dispose();
       if (identical(_controller, controller)) _controller = null;
       if (_disposed || generation != _generation) return;
@@ -106,7 +106,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
       await retry.play();
       if (mounted) setState(() {});
     } catch (error) {
-      debugPrint('clip \${item.number} fallback failed: $error');
+      debugPrint('clip ${item.number} fallback failed: $error');
       await retry.dispose();
       if (identical(_controller, retry)) _controller = null;
       _showFailure(generation);
@@ -218,7 +218,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 0, 72, 24),
                   child: Text(
-                    _item.title ?? 'مقطع \${arabicNumber(_item.number)}',
+                    _item.title ?? 'مقطع ${arabicNumber(_item.number)}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -313,7 +313,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
       );
 
   Widget _counter() => Text(
-        '\${arabicNumber(_index + 1)} / \${arabicNumber(widget.items.length)}',
+        '${arabicNumber(_index + 1)} / ${arabicNumber(widget.items.length)}',
         textDirection: TextDirection.ltr,
         style: const TextStyle(
           color: Colors.white,
