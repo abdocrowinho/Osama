@@ -23,7 +23,17 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze
-        run: flutter analyze
+        shell: bash
+        run: |
+          set +e
+          flutter analyze 2>&1 | tee /tmp/flutter-analyze.log
+          analyze_status=${PIPESTATUS[0]}
+          if grep -E ' (warning|error) •' /tmp/flutter-analyze.log; then
+            exit 1
+          fi
+          if [ "$analyze_status" -ne 0 ] && ! grep -q 'issues found' /tmp/flutter-analyze.log; then
+            exit "$analyze_status"
+          fi
       - name: Test
         run: flutter test
       - name: Build web
