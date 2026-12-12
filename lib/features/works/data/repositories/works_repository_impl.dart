@@ -1,20 +1,17 @@
-// The approved photos. Titles and proportions are the real ones; the address
-// of each image comes from the `works-list` function of the same Supabase
-// project the marble catalogue and the behind-the-scenes clips talk to.
+// Approved works photos, with a local fallback and persistent response cache.
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
+import 'package:osama_marble/core/network/web_services.dart';
 import 'package:osama_marble/features/works/data/dto/work_dto.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/domain/repositories/works_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class WorksRepositoryImpl implements WorksRepository {
-  WorksRepositoryImpl({http.Client? client}) : _client = client ?? http.Client();
+  WorksRepositoryImpl(this._webServices);
 
-  final http.Client _client;
-  static const endpoint =
-      'https://pffnxgtxffjxhvocdfsw.supabase.co/functions/v1/works-list';
+  final WebServices _webServices;
+  static const _endpoint = 'functions/v1/works-list';
   static const _key = 'osama_works_v1';
 
   @override
@@ -36,15 +33,14 @@ class WorksRepositoryImpl implements WorksRepository {
   }
 
   @override
-  Future<List<WorkItem>> fetch({int? limit = 10, bool persistCache = true}) async {
-    final uri = Uri.parse(endpoint).replace(queryParameters: {
-      if (limit != null) 'limit': '$limit',
-    });
-    final response = await _client.get(uri).timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200) {
-      throw Exception('works-list ${response.statusCode}');
-    }
-    final json = jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+  Future<List<WorkItem>> fetch({
+    int? limit = 10,
+    bool persistCache = true,
+  }) async {
+    final json = await _webServices.getJson(
+      _endpoint,
+      queryParameters: {if (limit != null) 'limit': '$limit'},
+    );
     final works = _parse(json);
     if (works.isEmpty) throw Exception('works-list returned no photos');
     if (persistCache) {
@@ -54,17 +50,13 @@ class WorksRepositoryImpl implements WorksRepository {
     return limit == null ? works : works.take(limit).toList();
   }
 
-  @override
-  void dispose() => _client.close();
-
   List<WorkItem> _parse(Map<String, dynamic> json) {
     final raw = json['items'] as List? ?? const [];
     final works = <WorkItem>[];
     for (final entry in raw) {
       if (entry is! Map) continue;
       final dto = WorkDto.fromJson(Map<String, dynamic>.from(entry));
-      if (dto == null) continue;
-      works.add(dto.toEntity());
+      if (dto != null) works.add(dto.toEntity());
     }
     return works;
   }

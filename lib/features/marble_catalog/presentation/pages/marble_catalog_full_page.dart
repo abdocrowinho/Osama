@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:osama_marble/app/di/injector.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/widgets/responsive_sliver_grid.dart';
 import 'package:osama_marble/core/widgets/segmented_chips.dart';
 import 'package:osama_marble/core/widgets/site_scaffold.dart';
-import 'package:osama_marble/features/marble_catalog/data/repositories/marble_catalog_repository_impl.dart';
 import 'package:osama_marble/features/marble_catalog/domain/entities/marble_item.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_cubit.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_state.dart';
@@ -18,7 +18,7 @@ class MarbleCatalogFullPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocProvider(
         create: (_) => MarbleCatalogCubit(
-          MarbleCatalogRepositoryImpl(),
+          serviceLocator(),
           loadAll: true,
         )..load(),
         child: SiteScaffold(

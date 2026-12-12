@@ -1,0 +1,30 @@
+name: Validate API refactor
+
+on:
+  push:
+    branches:
+      - refactor-api-calls
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Test
+        run: flutter test
+      - name: Build web
+        run: flutter build web --release --base-href /Osama/ --dart-define=API_BASE_URL=https://pffnxgtxffjxhvocdfsw.supabase.co

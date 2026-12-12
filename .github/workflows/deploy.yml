@@ -46,7 +46,7 @@ jobs:
         run: flutter test
 
       - name: Build web
-        run: flutter build web --release --base-href /Osama/
+        run: flutter build web --release --base-href /Osama/ --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://pffnxgtxffjxhvocdfsw.supabase.co' }}
 
       - name: Publish to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

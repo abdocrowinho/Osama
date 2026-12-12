@@ -21,29 +21,21 @@ class WorksCubit extends MviCubit<WorksIntent, WorksState, Never> {
     if (!_loadAll) {
       try {
         final cached = await _getWorks.cached();
-        if (cached != null && !isClosed) emit(state.withWorks(cached.take(10).toList()));
-      } catch (_) {
-        // A cache failure must not block the ordered network request.
-      }
+        if (cached != null && !isClosed) {
+          emit(state.withWorks(cached.take(10).toList()));
+        }
+      } catch (_) {}
     }
     try {
       final live = _loadAll
           ? await _getWorks.fetch(limit: null, persistCache: false)
           : await HomeRequestSequence.works(_getWorks.fetch);
-      if (!isClosed) emit(state.withWorks(_loadAll ? live : live.take(10).toList()));
+      if (!isClosed) {
+        emit(state.withWorks(_loadAll ? live : live.take(10).toList()));
+      }
     } catch (_) {
-      // The bundled or cached list remains visible; the next homepage
-      // request is still released by HomeRequestSequence.
+      // Keep bundled or cached data when the endpoint is unavailable.
     }
-  }
-
-  @override
-  Future<void> close() {
-    if (_loadAll) {
-      emit(const WorksState());
-      _getWorks.dispose();
-    }
-    return super.close();
   }
 
   @override

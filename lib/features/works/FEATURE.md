@@ -37,3 +37,7 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 - The home preview is capped by the shared `homePreviewItemCount` constant.
 
 - The standalone works grid uses the shared core `MediaGridCard`; no feature-specific duplicate grid card remains.
+
+## API integration
+
+- Requests use the shared injected `WebServices` client. Repository instances are registered centrally and reused by home and standalone views; feature widgets no longer create or close HTTP clients.
