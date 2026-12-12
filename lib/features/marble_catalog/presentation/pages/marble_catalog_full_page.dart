@@ -32,6 +32,7 @@ class MarbleCatalogFullPage extends StatelessWidget {
             _MarbleItemsGrid(),
           ],
         ),
+        ),
       );
 }
 
@@ -41,7 +42,8 @@ class _MarbleFilters extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<MarbleCatalogCubit, MarbleCatalogState>(
-        builder: (context, state) => Column(
+        builder: (context, state) => SliverToBoxAdapter(
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SegmentedChips<MarbleOrigin>(

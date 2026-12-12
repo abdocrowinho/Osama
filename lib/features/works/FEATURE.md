@@ -35,3 +35,5 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 - The standalone page uses the shared pinned `SiteScaffold` and the shared responsive `ResponsiveSliverGrid`.
 - Its builder creates simple image/name cards lazily, with a `RepaintBoundary` per card; the existing `WorkOpened` and `Lightbox` flow is retained.
 - The home preview is capped by the shared `homePreviewItemCount` constant.
+
+- The standalone works grid uses the shared core `MediaGridCard`; no feature-specific duplicate grid card remains.

@@ -34,7 +34,6 @@ class _BehindScenesSliverGrid extends StatefulWidget {
 
 class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
   final ClipRepositoryImpl _repository = ClipRepositoryImpl();
-  final ValueNotifier<int?> _playing = ValueNotifier(null);
   List<ClipItem> _clips = ClipRepositoryImpl.fallback();
   bool _loading = true;
 
@@ -58,13 +57,11 @@ class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
   @override
   void dispose() {
     _repository.dispose();
-    _playing.dispose();
     super.dispose();
   }
 
   Future<void> _open(ClipItem item) async {
     final index = _clips.indexWhere((clip) => clip.number == item.number);
-    _playing.value = item.number;
     await showDialog<void>(
       context: context,
       barrierColor: const Color(0xF2000000),
@@ -75,7 +72,6 @@ class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
         index: index < 0 ? 0 : index,
       ),
     );
-    _playing.value = null;
   }
 
   @override

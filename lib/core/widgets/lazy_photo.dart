@@ -64,6 +64,8 @@ class _LazyPhotoState extends State<LazyPhoto> {
     return _local();
   }
 
+  Widget _placeholder() => const SizedBox.expand();
+
   Widget _local() => widget.asset.isEmpty
       ? const SizedBox.expand()
       : Image.asset(
