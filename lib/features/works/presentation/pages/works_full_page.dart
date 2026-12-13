@@ -7,6 +7,8 @@ import 'package:osama_marble/core/widgets/media_grid_card.dart';
 import 'package:osama_marble/core/widgets/responsive_sliver_grid.dart';
 import 'package:osama_marble/core/widgets/segmented_chips.dart';
 import 'package:osama_marble/core/widgets/site_scaffold.dart';
+import 'package:osama_marble/core/widgets/standalone_heading_slot.dart';
+import 'package:osama_marble/features/works/presentation/widgets/works_heading.dart';
 import 'package:osama_marble/features/works/domain/entities/work_item.dart';
 import 'package:osama_marble/features/works/presentation/cubit/works_cubit.dart';
 import 'package:osama_marble/features/works/presentation/intent/works_intent.dart';
@@ -26,12 +28,19 @@ class WorksFullPage extends StatelessWidget {
         child: SiteScaffold(
           section: SiteSection.works,
           overlay: const Lightbox(),
-          slivers: const [
+          slivers: [
             SliverToBoxAdapter(
-              child: Text('كل الأعمال', style: TextStyle(fontSize: 28)),
+              child: StandaloneHeadingSlot(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: WorksHeading(
+                    width: MediaQuery.sizeOf(context).width,
+                  ),
+                ),
+              ),
             ),
-            _WorksFilters(),
-            _WorksSliverGrid(),
+            const _WorksFilters(),
+            const _WorksSliverGrid(),
           ],
         ),
       );

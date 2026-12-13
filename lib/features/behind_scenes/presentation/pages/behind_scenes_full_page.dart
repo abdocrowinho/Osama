@@ -3,7 +3,9 @@ import 'package:osama_marble/core/model/site_section.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/core/widgets/media_grid_card.dart';
 import 'package:osama_marble/core/widgets/responsive_sliver_grid.dart';
+import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/core/widgets/site_scaffold.dart';
+import 'package:osama_marble/core/widgets/standalone_heading_slot.dart';
 import 'package:osama_marble/app/di/injector.dart';
 import 'package:osama_marble/features/behind_scenes/domain/usecases/get_clips.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
@@ -15,7 +17,21 @@ class BehindScenesFullPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SiteScaffold(
         section: SiteSection.behindScenes,
-        slivers: const [_BehindScenesSliverGrid()],
+        slivers: const [
+          SliverToBoxAdapter(
+            child: StandaloneHeadingSlot(
+              child: SizedBox(
+                width: double.infinity,
+                child: SectionHeading(
+                  number: '٠٤',
+                  label: 'من قلب الشغل',
+                  title: 'خلف الكواليس',
+                ),
+              ),
+            ),
+          ),
+          _BehindScenesSliverGrid(),
+        ],
       );
 }
 
