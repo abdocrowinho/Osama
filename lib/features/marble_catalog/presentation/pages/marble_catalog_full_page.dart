@@ -25,18 +25,28 @@ class MarbleCatalogFullPage extends StatelessWidget {
         )..load(),
         child: SiteScaffold(
           section: SiteSection.marbleCatalog,
-          slivers: const [
+          slivers: [
             SliverToBoxAdapter(
               child: StandaloneHeadingSlot(
-                child: SectionHeading(
-                  number: '٠٧',
-                  label: 'كتالوج الخامات',
-                  title: 'اختار الرخام المناسب',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SectionHeading(
+                      number: '٠٧',
+                      label: 'كتالوج الخامات',
+                      title: 'اختار الرخام المناسب',
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'اكتشف أنواع الرخام ومميزاتها والأسعار المنشورة.',
+                      style: AppText.body(14, color: context.palette.muted),
+                    ),
+                  ],
                 ),
               ),
             ),
-            _MarbleFilters(),
-            _MarbleItemsGrid(),
+            const _MarbleFilters(),
+            const _MarbleItemsGrid(),
           ],
         ),
       );
