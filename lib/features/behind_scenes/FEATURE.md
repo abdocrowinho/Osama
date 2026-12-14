@@ -4,7 +4,9 @@ The home preview shows a fixed subset controlled by `homePreviewItemCount`. The 
 
 Standalone clip cards use the shared core `MediaGridCard`; tapping a card opens the existing `ClipOverlay`. The full page opens the same overlay flow and does not use the home scroll scope when it closes.
 
-- The standalone grid uses the same 0.82 aspect ratio as the works grid. Home Behind the Scenes cards and playback behavior are unchanged.
+- The standalone grid uses the same 0.82 aspect ratio as the works grid and shows a centered play icon on every clip card.
+- The full-screen clip overlay includes play/pause, elapsed and total time, and a seek slider. Video data is still initialized only after a clip is opened.
+- Home Behind the Scenes cards and their existing inline playback behavior are unchanged.
 
 ## API integration
 

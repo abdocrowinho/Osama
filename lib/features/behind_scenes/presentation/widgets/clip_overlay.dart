@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
+import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_playback_controls.dart';
 import 'package:video_player/video_player.dart';
 
 class ClipOverlay extends StatefulWidget {
@@ -205,11 +206,12 @@ class _ClipOverlayState extends State<ClipOverlay> {
               ),
             ),
           ),
+          if (ready) ClipPlaybackControls(controller: _controller!),
           SafeArea(
             child: Align(
               alignment: AlignmentDirectional.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 18),
+                padding: const EdgeInsets.only(bottom: 78),
                 child: Text(
                   _item.title ?? 'مقطع ${arabicNumber(_item.number)}',
                   style: const TextStyle(
