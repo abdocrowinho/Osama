@@ -33,7 +33,9 @@ extension IntroSectionFrame on IntroSectionState {
     ),
   );
 
-  Widget _buildStage(BuildContext context, IntroState state) => Stack(
+  Widget _buildStage(BuildContext context, IntroState state) => ColoredBox(
+    color: introBackground,
+    child: Stack(
     fit: StackFit.expand,
     children: [
       AnimatedBuilder(
@@ -53,6 +55,7 @@ extension IntroSectionFrame on IntroSectionState {
         ),
       ),
     ],
+  ),
   );
 
   Widget _buildReleaseLayer(BuildContext context, Widget child) {
