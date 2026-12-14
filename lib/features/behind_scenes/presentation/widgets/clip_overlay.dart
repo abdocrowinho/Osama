@@ -206,7 +206,13 @@ class _ClipOverlayState extends State<ClipOverlay> {
               ),
             ),
           ),
-          if (ready) ClipPlaybackControls(controller: _controller!),
+          if (ready)
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: MediaQuery.paddingOf(context).bottom + 18,
+              child: ClipPlaybackControls(controller: _controller!),
+            ),
           SafeArea(
             child: Align(
               alignment: AlignmentDirectional.bottomCenter,
