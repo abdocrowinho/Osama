@@ -110,6 +110,7 @@ class _BehindScenesSliverGridState extends State<_BehindScenesSliverGrid> {
         imageUrl: item.posterUrl,
         title: item.title ?? 'مقطع ${arabicNumber(item.number)}',
         subtitle: _duration(item.seconds),
+        showPlayIcon: true,
         onTap: () => _open(item),
       ),
     );
