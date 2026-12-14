@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
-import 'package:osama_marble/features/intro/intro_math.dart' show introImageCacheWidth;
+import 'package:osama_marble/features/intro/intro_math.dart' show introBackground, introImageCacheWidth;
 import 'package:osama_marble/features/intro/intro_input_gate.dart';
 import 'package:osama_marble/features/intro/intro_indicators.dart';
 import 'package:osama_marble/features/intro/intro_slide.dart';
