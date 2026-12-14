@@ -101,7 +101,7 @@ class IntroBookendScene extends StatelessWidget {
               children: opening
                   ? const [TextSpan(text: 'أسامة غريب')]
                   : const [
-                      TextSpan(text: 'كلمة الرخام .. '),
+                      TextSpan(text: 'الرخام..'),
                       TextSpan(text: 'فن', style: TextStyle(color: AppColors.brandColor)),
                     ],
             ),
