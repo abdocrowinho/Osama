@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_reveal.dart';
@@ -101,7 +102,7 @@ class IntroBookendScene extends StatelessWidget {
                   ? const [TextSpan(text: 'أسامة غريب')]
                   : const [
                       TextSpan(text: 'الرخام..'),
-                      TextSpan(text: 'فن'),
+                      TextSpan(text: 'فن', style: const TextStyle(color: AppColors.brandColor)),
                     ],
             ),
             textDirection: TextDirection.rtl,
