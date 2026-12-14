@@ -5,8 +5,8 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
-import 'package:video_player/video_player.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_playback_controls.dart';
+import 'package:video_player/video_player.dart';
 
 class ClipOverlay extends StatefulWidget {
   const ClipOverlay({
@@ -108,6 +108,7 @@ class _ClipOverlayState extends State<ClipOverlay> {
     super.dispose();
   }
 
+  @override
   Widget build(BuildContext context) {
     final ready = _controller?.value.isInitialized ?? false;
     return Material(
