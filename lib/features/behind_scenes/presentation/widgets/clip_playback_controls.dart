@@ -19,29 +19,21 @@ class ClipPlaybackControls extends StatelessWidget {
     final position = value.position.inMilliseconds
         .clamp(0, duration > 0 ? duration : 0)
         .toDouble();
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: const Color(0xCC1B1A18),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                _playPause(value),
-                _timeLabel(value.position),
-                const SizedBox(width: 8),
-                Expanded(child: _seekBar(duration, position)),
-                const SizedBox(width: 8),
-                _timeLabel(value.duration),
-              ],
-            ),
-          ),
-        ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xCC1B1A18),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          _playPause(value),
+          _timeLabel(value.position),
+          const SizedBox(width: 8),
+          Expanded(child: _seekBar(duration, position)),
+          const SizedBox(width: 8),
+          _timeLabel(value.duration),
+        ],
       ),
     );
   }
