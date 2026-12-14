@@ -34,29 +34,29 @@ extension IntroSectionFrame on IntroSectionState {
   );
 
   Widget _buildStage(BuildContext context, IntroState state) => ColoredBox(
-    color: introBackground,
-    child: Stack(
-    fit: StackFit.expand,
-    children: [
-      AnimatedBuilder(
-        animation: _release,
-        builder: (context, child) => _buildReleaseLayer(context, child!),
+        color: introBackground,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            _buildSlides(context, state, Layout.reduceMotion(context)),
-            IntroIndicators(
-              index: state.index,
-              target: state.target,
-              busy: state.busy,
-              size: MediaQuery.sizeOf(context),
+            AnimatedBuilder(
+              animation: _release,
+              builder: (context, child) => _buildReleaseLayer(context, child!),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _buildSlides(context, state, Layout.reduceMotion(context)),
+                  IntroIndicators(
+                    index: state.index,
+                    target: state.target,
+                    busy: state.busy,
+                    size: MediaQuery.sizeOf(context),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-      ),
-    ],
-  ),
-  );
+      );
 
   Widget _buildReleaseLayer(BuildContext context, Widget child) {
     final progress = const Cubic(.76, 0, .24, 1).transform(_release.value);
