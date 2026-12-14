@@ -64,6 +64,7 @@
       --splash-text: #17181A;
       --splash-muted: #5F6368;
       --splash-red: #B0321F;
+      --brand-color: #B44836;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -72,6 +73,7 @@
         --splash-text: #F5F5F5;
         --splash-muted: #A0A0A0;
         --splash-red: #E0563F;
+        --brand-color: #B44836;
       }
     }
 
@@ -187,6 +189,18 @@
       white-space: nowrap;
       direction: ltr;
     }
+    #boot .loader {
+      width: 26px;
+      height: 26px;
+      margin-top: 28px;
+      border: 2px solid rgba(180, 72, 54, .22);
+      border-top-color: var(--brand-color);
+      border-radius: 50%;
+      animation: boot-spin .8s linear infinite;
+    }
+    @keyframes boot-spin {
+      to { transform: rotate(360deg); }
+    }
     #boot.is-hiding {
       opacity: 0;
       transition: opacity 384ms cubic-bezier(.55, 0, 1, .45);
@@ -203,6 +217,9 @@
       }
       #boot .ring {
         display: none;
+      }
+      #boot .loader {
+        animation: none;
       }
       #boot.is-hiding {
         transition: opacity .2s ease;
@@ -222,6 +239,7 @@
           <span class="ring"></span>
         </div>
       </div>
+      <div class="loader" aria-hidden="true"></div>
       <div class="copy">
         <h1 class="name">أسامة غريب</h1>
         <p class="subtitle">MARBLE · GRANITE · STONE</p>
@@ -237,7 +255,6 @@
       var started = false;
       var startTime = 0;
       var frame = 0;
-      var fallback;
 
       var slabs = boot.querySelectorAll('.slabs');
       var diamond = boot.querySelector('.diamond');
@@ -303,7 +320,6 @@
       function start() {
         if (started) return;
         started = true;
-        window.clearTimeout(fallback);
 
         if (reducedMotion) {
           setSlabs('inset(19% 0 0 0)');
@@ -321,7 +337,6 @@
       }
 
       window.addEventListener('flutter-first-frame', start, { once: true });
-      fallback = window.setTimeout(start, 12000);
     })();
   </script>
   <script>
