@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_reveal.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
@@ -61,7 +62,7 @@ class IntroCopy extends StatelessWidget {
         scene.tag,
         textAlign: _align,
         style: const TextStyle(
-          color: introGold,
+          color: AppColors.brandColor,
           fontFamily: 'ReemKufi',
           fontSize: 11,
           letterSpacing: 4,
@@ -92,13 +93,13 @@ class IntroCopy extends StatelessWidget {
         textAlign: _align,
         style: AppText.body(
           mobile ? 15 : 21,
-          color: introText.withValues(alpha: .8),
+          color: AppColors.brandColor,
         ),
       );
 
   Widget _quote() => Text(
         scene.quote!,
         textAlign: _align,
-        style: AppText.display(mobile ? 16 : 22, color: introGold),
+        style: AppText.display(mobile ? 16 : 22, color: AppColors.brandColor),
       );
 }
