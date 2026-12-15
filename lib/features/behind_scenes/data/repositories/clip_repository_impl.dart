@@ -84,40 +84,76 @@ class ClipRepositoryImpl implements ClipRepository {
     return _joined(items);
   }
 
-  /// Clips 1, 2 and 3 are one bathroom: they show as a single item that plays
-  /// them in order, with the three lengths added up. When any of the three is
-  /// missing the list is left as it came.
-  static const _joinedTitle = 'حمام كرارة';
-  static const _joinedNumbers = [1, 2, 3];
+  /// Films of one piece, shown on the wall as a single item: they play in
+  /// order, their lengths are added up, and the item takes the works photo he
+  /// named for it. His rule is that a clip's thumbnail is a works image, never
+  /// a frame taken from the film. When any film of a group is missing, that
+  /// group is left as it came.
+  static final _groups = <_JoinGroup>[
+    _JoinGroup(
+      numbers: const [1, 2, 3],
+      title: 'حمام كرارة',
+      poster: _worksPhoto('work_10.webp'),
+    ),
+    _JoinGroup(
+      numbers: const [8, 9, 10],
+      title: 'حوض منحوت',
+      poster: _worksPhoto('work_26.webp'),
+    ),
+  ];
 
-  /// The works photo that stands for the joined bathroom. His rule is that a
-  /// clip's thumbnail is a works image he named, never a frame from the film.
-  static final _joinedPoster = MediaHosts.imageUrl(
-    ApiConfig.endpoint('storage/v1/object/public/works-photos/work_10.webp')
+  /// A photo from the `works-photos` bucket, on the image host.
+  static String _worksPhoto(String file) => MediaHosts.imageUrl(
+    ApiConfig.endpoint('storage/v1/object/public/works-photos/$file')
         .toString(),
   );
 
   List<ClipItem> _joined(List<ClipItem> items) {
+    var merged = items;
+    for (final group in _groups) {
+      merged = _join(merged, group);
+    }
+    return merged;
+  }
+
+  /// Replaces [group]'s films with one item in the place of the first of them.
+  List<ClipItem> _join(List<ClipItem> items, _JoinGroup group) {
     final parts = <ClipItem>[];
-    for (final number in _joinedNumbers) {
+    for (final number in group.numbers) {
       final match = items.where((item) => item.number == number);
       if (match.isEmpty) return items;
       parts.add(match.first);
     }
-    final merged = ClipItem(
-      number: parts.first.number,
-      seconds: parts.fold<double>(0, (sum, item) => sum + item.seconds),
-      videoUrl: parts.first.videoUrl,
-      posterUrl: _joinedPoster,
-      title: _joinedTitle,
-      parts: [
-        for (final item in parts)
-          ClipPart(videoUrl: item.videoUrl, seconds: item.seconds),
-      ],
-    );
+    final first = parts.first;
     return [
-      merged,
-      ...items.where((item) => !_joinedNumbers.contains(item.number)),
+      for (final item in items)
+        if (item.number == first.number)
+          ClipItem(
+            number: first.number,
+            seconds: parts.fold<double>(0, (sum, part) => sum + part.seconds),
+            videoUrl: first.videoUrl,
+            posterUrl: group.poster,
+            title: group.title,
+            parts: [
+              for (final part in parts)
+                ClipPart(videoUrl: part.videoUrl, seconds: part.seconds),
+            ],
+          )
+        else if (!group.numbers.contains(item.number))
+          item,
     ];
   }
+}
+
+/// Films of one piece that the wall shows as a single item.
+class _JoinGroup {
+  const _JoinGroup({
+    required this.numbers,
+    required this.title,
+    required this.poster,
+  });
+
+  final List<int> numbers;
+  final String title;
+  final String poster;
 }
