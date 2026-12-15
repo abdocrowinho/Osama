@@ -84,12 +84,21 @@
       overflow: hidden;
       background: var(--splash-bg);
     }
-    /* The clip player is a real <video> element on web. The Flutter layout
-       already sizes it to the video's own aspect ratio, and contain keeps the
-       whole frame inside that box: no crop, no stretch. Doing the sizing from
-       Flutter with a scale transform moves the platform view off screen. */
+    /* The clip player is a real <video> element on web. On a wide screen the
+       player box is the whole screen and contain fits the whole frame inside
+       it: no crop, no stretch. On a phone the player gives the film a box of
+       its own shape (clip_overlay.dart) and cover fills that box exactly, so a
+       clip cut into a wider file does not sit as a strip in the middle of the
+       screen; the black bars in the file are what falls outside, never the
+       picture. Doing the sizing from Flutter with a scale transform moves the
+       platform view off screen. */
     video {
       object-fit: contain;
+    }
+    @media (max-width: 700px) {
+      video {
+        object-fit: cover;
+      }
     }
     #boot {
       position: fixed;
