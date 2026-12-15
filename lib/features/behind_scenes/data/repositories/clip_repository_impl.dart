@@ -4,6 +4,7 @@ import 'package:osama_marble/core/network/api_config.dart';
 import 'package:osama_marble/core/network/media_hosts.dart';
 import 'package:osama_marble/core/network/web_services.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
+import 'package:osama_marble/features/behind_scenes/domain/entities/clip_names.dart';
 import 'package:osama_marble/features/behind_scenes/domain/repositories/clip_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,18 +18,18 @@ class ClipRepositoryImpl implements ClipRepository {
       ApiConfig.endpoint('storage/v1/object/public/bts-videos').toString();
 
   @override
-  List<ClipItem> fallback() => [
-    ClipItem(number: 1, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-01.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-01.jpg')),
-    ClipItem(number: 2, seconds: 18.1, videoUrl: '${MediaHosts.clips}/bts-02.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-02.jpg')),
-    ClipItem(number: 3, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-03.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-03.jpg')),
-    ClipItem(number: 4, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-04.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-04.jpg')),
-    ClipItem(number: 5, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-05.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-05.jpg')),
-    ClipItem(number: 6, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-06.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-06.jpg')),
-    ClipItem(number: 7, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-07.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-07.jpg')),
-    ClipItem(number: 8, seconds: 40, videoUrl: '${MediaHosts.clips}/bts-08.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-08.jpg')),
-    ClipItem(number: 9, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-09.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-09.jpg')),
-    ClipItem(number: 10, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-10.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-10.jpg')),
-  ];
+  List<ClipItem> fallback() => _joined([
+    ClipItem(number: 1, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-01.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-01.jpg'), title: ClipNames.of(1)),
+    ClipItem(number: 2, seconds: 18.1, videoUrl: '${MediaHosts.clips}/bts-02.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-02.jpg'), title: ClipNames.of(2)),
+    ClipItem(number: 3, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-03.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-03.jpg'), title: ClipNames.of(3)),
+    ClipItem(number: 4, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-04.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-04.jpg'), title: ClipNames.of(4)),
+    ClipItem(number: 5, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-05.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-05.jpg'), title: ClipNames.of(5)),
+    ClipItem(number: 6, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-06.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-06.jpg'), title: ClipNames.of(6)),
+    ClipItem(number: 7, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-07.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-07.jpg'), title: ClipNames.of(7)),
+    ClipItem(number: 8, seconds: 40, videoUrl: '${MediaHosts.clips}/bts-08.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-08.jpg'), title: ClipNames.of(8)),
+    ClipItem(number: 9, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-09.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-09.jpg'), title: ClipNames.of(9)),
+    ClipItem(number: 10, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-10.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-10.jpg'), title: ClipNames.of(10)),
+  ]);
 
   @override
   Future<List<ClipItem>?> cached() async {
@@ -76,10 +77,47 @@ class ClipRepositoryImpl implements ClipRepository {
         seconds: (entry['duration_seconds'] as num?)?.toDouble() ?? 0,
         videoUrl: clip,
         posterUrl: poster,
-        title: title == null || title.isEmpty ? null : title,
+        title: title == null || title.isEmpty ? ClipNames.of(order) : title,
       ));
     }
     items.sort((a, b) => a.number.compareTo(b.number));
-    return items;
+    return _joined(items);
+  }
+
+  /// Clips 1, 2 and 3 are one bathroom: they show as a single item that plays
+  /// them in order, with the three lengths added up. When any of the three is
+  /// missing the list is left as it came.
+  static const _joinedTitle = 'حمام كرارة';
+  static const _joinedNumbers = [1, 2, 3];
+
+  /// The works photo that stands for the joined bathroom. His rule is that a
+  /// clip's thumbnail is a works image he named, never a frame from the film.
+  static final _joinedPoster = MediaHosts.imageUrl(
+    ApiConfig.endpoint('storage/v1/object/public/works-photos/work_10.webp')
+        .toString(),
+  );
+
+  List<ClipItem> _joined(List<ClipItem> items) {
+    final parts = <ClipItem>[];
+    for (final number in _joinedNumbers) {
+      final match = items.where((item) => item.number == number);
+      if (match.isEmpty) return items;
+      parts.add(match.first);
+    }
+    final merged = ClipItem(
+      number: parts.first.number,
+      seconds: parts.fold<double>(0, (sum, item) => sum + item.seconds),
+      videoUrl: parts.first.videoUrl,
+      posterUrl: _joinedPoster,
+      title: _joinedTitle,
+      parts: [
+        for (final item in parts)
+          ClipPart(videoUrl: item.videoUrl, seconds: item.seconds),
+      ],
+    );
+    return [
+      merged,
+      ...items.where((item) => !_joinedNumbers.contains(item.number)),
+    ];
   }
 }

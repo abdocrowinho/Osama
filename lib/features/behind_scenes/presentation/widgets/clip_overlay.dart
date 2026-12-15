@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_playback_controls.dart';
+import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_sequence.dart';
 import 'package:video_player/video_player.dart';
 
 class ClipOverlay extends StatefulWidget {
@@ -28,6 +29,7 @@ class ClipOverlay extends StatefulWidget {
 
 class _ClipOverlayState extends State<ClipOverlay> {
   VideoPlayerController? _controller;
+  ClipSequence? _sequence;
   bool _failed = false;
   bool _disposed = false;
   late int _index = widget.index;
@@ -60,7 +62,24 @@ class _ClipOverlayState extends State<ClipOverlay> {
     final previous = _controller;
     _controller = null;
     await previous?.dispose();
+    _sequence?.dispose();
+    _sequence = null;
     if (_disposed || generation != _generation) return;
+    final parts = _item.parts;
+    if (parts != null) {
+      final sequence = ClipSequence(parts);
+      _sequence = sequence;
+      try {
+        await sequence.start();
+        if (_disposed || generation != _generation) return;
+        if (mounted) setState(() {});
+      } catch (error) {
+        debugPrint('clip ${_item.number} failed: $error');
+        if (!mounted || generation != _generation) return;
+        setState(() => _failed = true);
+      }
+      return;
+    }
     final controller = VideoPlayerController.networkUrl(
       Uri.parse(_item.videoUrl),
     );
@@ -105,12 +124,16 @@ class _ClipOverlayState extends State<ClipOverlay> {
   void dispose() {
     _disposed = true;
     _controller?.dispose();
+    _sequence?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final ready = _controller?.value.isInitialized ?? false;
+    final sequence = _sequence;
+    final ready = sequence != null
+        ? sequence.ready
+        : (_controller?.value.isInitialized ?? false);
     return Material(
       color: const Color(0xFF0E0D0C),
       child: SizedBox.expand(
@@ -128,7 +151,15 @@ class _ClipOverlayState extends State<ClipOverlay> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (ready) VideoPlayer(_controller!),
+                if (ready && sequence != null)
+                  ValueListenableBuilder<VideoPlayerController?>(
+                    valueListenable: sequence.current,
+                    builder: (_, controller, __) => controller == null
+                        ? const SizedBox.shrink()
+                        : VideoPlayer(controller, key: ObjectKey(controller)),
+                  )
+                else if (ready)
+                  VideoPlayer(_controller!),
                 if (!ready && !_failed)
                   const Center(
                     child: SizedBox(
@@ -211,7 +242,9 @@ class _ClipOverlayState extends State<ClipOverlay> {
               left: 18,
               right: 18,
               bottom: MediaQuery.paddingOf(context).bottom + 18,
-              child: ClipPlaybackControls(controller: _controller!),
+              child: sequence != null
+                  ? ClipPlaybackControls.sequence(sequence: sequence)
+                  : ClipPlaybackControls(controller: _controller!),
             ),
           SafeArea(
             child: Align(

@@ -1,16 +1,32 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
+import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_sequence.dart';
 import 'package:video_player/video_player.dart';
 
 class ClipPlaybackControls extends StatelessWidget {
-  const ClipPlaybackControls({super.key, required this.controller});
+  ClipPlaybackControls({super.key, required VideoPlayerController controller})
+      : value = controller,
+        onPlay = controller.play,
+        onPause = controller.pause,
+        onSeek = controller.seekTo;
 
-  final VideoPlayerController controller;
+  /// Controls for a joined clip: one bar over all of its films.
+  ClipPlaybackControls.sequence({super.key, required ClipSequence sequence})
+      : value = sequence.state,
+        onPlay = sequence.play,
+        onPause = sequence.pause,
+        onSeek = sequence.seekTo;
+
+  final ValueListenable<VideoPlayerValue> value;
+  final Future<void> Function() onPlay;
+  final Future<void> Function() onPause;
+  final Future<void> Function(Duration) onSeek;
 
   @override
   Widget build(BuildContext context) =>
       ValueListenableBuilder<VideoPlayerValue>(
-        valueListenable: controller,
+        valueListenable: value,
         builder: (context, value, _) => _controls(value),
       );
 
@@ -41,7 +57,7 @@ class ClipPlaybackControls extends StatelessWidget {
   Widget _playPause(VideoPlayerValue value) => IconButton(
         visualDensity: VisualDensity.compact,
         onPressed: () =>
-            value.isPlaying ? controller.pause() : controller.play(),
+            value.isPlaying ? onPause() : onPlay(),
         color: const Color(0xFFF1EDE5),
         icon: Icon(
           value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -56,7 +72,7 @@ class ClipPlaybackControls extends StatelessWidget {
           value: duration > 0 ? position : 0,
           onChanged: duration <= 0
               ? null
-              : (next) => controller.seekTo(
+              : (next) => onSeek(
                     Duration(milliseconds: next.round()),
                   ),
         ),
