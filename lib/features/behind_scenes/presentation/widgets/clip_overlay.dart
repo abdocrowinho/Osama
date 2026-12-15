@@ -5,6 +5,7 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
+import 'package:osama_marble/features/behind_scenes/domain/entities/clip_padding.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_playback_controls.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_sequence.dart';
 import 'package:video_player/video_player.dart';
@@ -128,6 +129,44 @@ class _ClipOverlayState extends State<ClipOverlay> {
     super.dispose();
   }
 
+  /// The film itself, swapped as the parts of a joined clip change.
+  Widget _player(ClipSequence? sequence, bool ready) {
+    if (ready && sequence != null) {
+      return ValueListenableBuilder<VideoPlayerController?>(
+        valueListenable: sequence.current,
+        builder: (_, controller, __) => controller == null
+            ? const SizedBox.shrink()
+            : VideoPlayer(controller, key: ObjectKey(controller)),
+      );
+    }
+    if (ready) return VideoPlayer(_controller!);
+    return const SizedBox.shrink();
+  }
+
+  /// The shape of the file playing now, so a clip with no bars keeps the box
+  /// it would have had on its own.
+  double? _fileAspect(ClipSequence? sequence) {
+    final controller = sequence == null ? _controller : sequence.current.value;
+    final value = controller?.value;
+    if (value == null || !value.isInitialized) return null;
+    return value.aspectRatio;
+  }
+
+  /// On a phone the film gets a box of its own shape, so it fills the screen as
+  /// far as that shape allows instead of sitting as a strip inside a
+  /// screen-shaped box. A clip whose file carries black bars down each side
+  /// takes its picture's shape, so the bars fall outside the box: the picture
+  /// is shown whole at the largest size the screen allows, nothing of the
+  /// footage is cut, and nothing is stretched past its own shape.
+  Widget _framed(BuildContext context, Widget player, double? fileAspect) {
+    if (MediaQuery.sizeOf(context).width >= 700) return player;
+    final aspect = ClipPadding.hasBars(_item.number)
+        ? ClipPadding.bandAspect
+        : fileAspect;
+    if (aspect == null) return player;
+    return Center(child: AspectRatio(aspectRatio: aspect, child: player));
+  }
+
   @override
   Widget build(BuildContext context) {
     final sequence = _sequence;
@@ -143,23 +182,18 @@ class _ClipOverlayState extends State<ClipOverlay> {
             GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).maybePop(),
-            // The player keeps the whole overlay, and the video element's
-            // object-fit: contain (web/index.html) fits the whole frame inside
-            // it, letterboxed on the dark screen: no crop, no stretch, whatever
-            // the screen's shape. Sizing the platform view from Flutter with a
-            // narrower box moves it off screen on web.
+            // On a wide screen the player keeps the whole overlay and the
+            // video element's object-fit: contain (web/index.html) fits the
+            // whole frame inside it. On a phone the film gets a box of its own
+            // shape (_framed) and the video element's cover fills that box
+            // exactly, so the black bars a file may carry are what falls
+            // outside the screen, not the film. Moving or scaling the platform
+            // view from Flutter itself pushes it off screen on web, so the
+            // filling is done in CSS.
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (ready && sequence != null)
-                  ValueListenableBuilder<VideoPlayerController?>(
-                    valueListenable: sequence.current,
-                    builder: (_, controller, __) => controller == null
-                        ? const SizedBox.shrink()
-                        : VideoPlayer(controller, key: ObjectKey(controller)),
-                  )
-                else if (ready)
-                  VideoPlayer(_controller!),
+                _framed(context, _player(sequence, ready), _fileAspect(sequence)),
                 if (!ready && !_failed)
                   const Center(
                     child: SizedBox(
