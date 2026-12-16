@@ -65,7 +65,6 @@ class MarbleCatalogSection extends StatelessWidget {
 }
 
 class MarbleCatalogCard extends StatelessWidget { const MarbleCatalogCard({required this.item, required this.onInquire, this.preloadImageUrls = const []}); final MarbleItem item; final ValueChanged<MarbleItem> onInquire; final List<String> preloadImageUrls;
-  String get price { if (item.priceMin == 0 || item.priceMax == 0) return 'لا يوجد سعر مستقر'; if (!item.hasPrice || (item.priceMin == null && item.priceMax == null)) return 'السعر مش منشور'; final p = item.priceMin != null && item.priceMax != null ? '${item.priceMin} إلى ${item.priceMax}' : '${item.priceMin ?? item.priceMax}'; return '${_arDigits(p)} ${_unitAr(item.unit)}'; }
   @override Widget build(BuildContext context) => Material(color: context.palette.surface, borderRadius: BorderRadius.circular(13), clipBehavior: Clip.antiAlias, child: InkWell(onTap: () => _details(context), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Expanded(flex: 7, child: Container(color: context.palette.soft.withValues(alpha: .22), child: Stack(fit: StackFit.expand, children: [if (item.imageUrl != null && item.imageUrl!.isNotEmpty) GestureDetector(onTap: () => _showImage(context), child: MouseRegion(cursor: SystemMouseCursors.zoomIn, child: LazyNetworkPhoto(key: ValueKey(item.imageUrl), url: item.imageUrl!, cacheWidth: 800, cacheHeight: 800, background: Colors.transparent, fit: BoxFit.contain, preloadUrls: preloadImageUrls))) else _placeholder(context), Positioned(top: 10, right: 10, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: context.palette.panel, borderRadius: BorderRadius.circular(20)), child: Text(item.origin == 'local' ? 'محلي' : 'مستورد', style: AppText.body(10, color: context.palette.onPanel))))]))),
     Expanded(
@@ -155,14 +154,10 @@ class MarbleCatalogCard extends StatelessWidget { const MarbleCatalogCard({requi
   void _details(BuildContext context) => showDialog<void>(context: context, builder: (ctx) => Dialog(backgroundColor: ctx.palette.surface, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 650, maxHeight: 720), child: Directionality(textDirection: TextDirection.rtl, child: SingleChildScrollView(padding: const EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Row(children: [Expanded(child: Text(item.nameAr, style: AppText.display(25, color: ctx.palette.textPrimary))), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close))]),
     if (item.imageUrl != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(item.imageUrl!, height: 320, width: double.infinity, fit: BoxFit.contain, cacheWidth: 900, errorBuilder: (_, __, ___) => _placeholder(ctx))),
-    if (item.imageLicense != null) Padding(padding: const EdgeInsets.only(top: 6), child: Text('حقوق الصورة: ${item.sourceName ?? 'المصدر الأصلي'}${item.imageSourceUrl == null ? '' : ' • ${item.imageSourceUrl}'} • الترخيص: ${item.imageLicense}', style: AppText.body(11, color: ctx.palette.muted))),
-    const SizedBox(height: 14), Text(price, style: AppText.body(15, color: ctx.palette.brass, weight: FontWeight.w600)),
     Padding(padding: const EdgeInsets.only(top: 10), child: Align(alignment: AlignmentDirectional.centerStart, child: _InquirePill(onTap: () => onInquire(item)))),
     if (item.thicknessCm != null || item.finish != null) Text([if (item.thicknessCm != null) 'السُمك: ${item.thicknessCm} سم', if (item.finish != null) 'التشطيب: ${item.finish}'].join(' • '), style: AppText.body(12, color: ctx.palette.muted)),
     const SizedBox(height: 16), _detailList(ctx, 'المميزات', item.pros),
-    if (item.sourceName != null || item.priceDate != null) Padding(padding: const EdgeInsets.only(top: 16), child: Text('المصدر: ${item.sourceName ?? 'غير محدد'}${item.priceDate == null ? '' : ' • تاريخ السعر: ${item.priceDate}'}', style: AppText.body(12, color: ctx.palette.muted))),
     if (item.note?.isNotEmpty == true) Padding(padding: const EdgeInsets.only(top: 10), child: Text(item.note!, style: AppText.body(13, color: ctx.palette.textSecondary))),
-    if (item.sourceUrl != null) Padding(padding: const EdgeInsets.only(top: 8), child: SelectableText(item.sourceUrl!, style: AppText.body(11, color: ctx.palette.muted)))
   ]))))));
   Widget _detailList(BuildContext context, String title, List<String> values) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppText.display(19, color: context.palette.textPrimary)), const SizedBox(height: 7), for (final value in values) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $value', style: AppText.body(13, color: context.palette.textSecondary)))]);
 }
@@ -200,19 +195,8 @@ class _InquirePill extends StatelessWidget { const _InquirePill({required this.o
   @override Widget build(BuildContext context) => Material(color: context.palette.panel, borderRadius: BorderRadius.circular(999), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(999), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), child: Row(mainAxisSize: MainAxisSize.min, children: [Text('استفسر', style: AppText.body(11, color: context.palette.onPanel, weight: FontWeight.w500)), const SizedBox(width: 6), const _WhatsappGlyph(size: 13, color: Color(0xFF25D366))]))));
 }
 
-String _plain(num v) => v % 1 == 0 ? v.toInt().toString() : v.toString();
-
 String _inquiryMessage(MarbleItem item) {
-  final zero = item.priceMin == 0 || item.priceMax == 0;
-  String? price;
-  if (!zero) {
-    if (item.priceMin != null && item.priceMax != null && item.priceMin != item.priceMax) {
-      price = 'السعر المنشور من ${_plain(item.priceMin!)} لـ ${_plain(item.priceMax!)} جنيه للمتر المربع';
-    } else if (item.priceMin != null) {
-      price = 'السعر المنشور ${_plain(item.priceMin!)} جنيه للمتر المربع';
-    }
-  }
-  return 'السلام عليكم، عايز أستفسر عن رخام ${item.nameAr}${price == null ? '' : ' — $price'}. متوفر عندكم النهاردة بكام؟';
+  return 'السلام عليكم، عايز أستفسر عن رخام ${item.nameAr}. متوفر عندكم؟';
 }
 
 class _WhatsappGlyph extends StatelessWidget {
@@ -285,16 +269,3 @@ class _WhatsappGlyphPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _WhatsappGlyphPainter oldDelegate) => oldDelegate.color != color;
 }
-
-String _arDigits(String s) {
-  const digits = '٠١٢٣٤٥٦٧٨٩';
-  return s.split('').map((c) {
-    final i = '0123456789'.indexOf(c);
-    return i < 0 ? c : digits[i];
-  }).join();
-}
-
-String _unitAr(String unit) => unit
-    .replaceAll('per m²', 'للمتر المربع')
-    .replaceAll('per m2', 'للمتر المربع')
-    .replaceAll('per m', 'للمتر المربع');
