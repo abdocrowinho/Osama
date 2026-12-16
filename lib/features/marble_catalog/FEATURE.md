@@ -9,3 +9,9 @@ The standalone catalog uses `SiteScaffold` and `ResponsiveSliverGrid` so cards a
 ## API integration
 
 - Requests use the shared injected `WebServices` client. Repository instances are registered centrally and reused by home and standalone views; feature widgets no longer create or close HTTP clients.
+
+## Marble card presentation
+
+- Catalog images use `BoxFit.contain` so the complete marble photo remains visible.
+- Cards keep the inquiry and details actions together in a bottom-aligned row.
+- Cards and details omit displayed prices, disadvantages, and source attribution; the card retains the marble's advantages.
