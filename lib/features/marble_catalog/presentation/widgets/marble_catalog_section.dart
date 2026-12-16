@@ -12,7 +12,7 @@ import '../cubit/marble_catalog_cubit.dart';
 import '../cubit/marble_catalog_state.dart';
 import '../../domain/entities/marble_item.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/pages/marble_catalog_full_page.dart';
-import 'marble_catalog_card.dart';
+import 'marble_catalog_grid.dart';
 
 class MarbleCatalogSection extends StatelessWidget {
   const MarbleCatalogSection({super.key, this.fullPage = false});
@@ -26,7 +26,7 @@ class MarbleCatalogSection extends StatelessWidget {
       const SectionHeading(number: '٠٧', label: 'كتالوج الخامات', title: 'اختار الرخام المناسب'),
       const SizedBox(height: 12), Text('اكتشف أنواع الرخام ومميزاتها.', style: AppText.body(14, color: context.palette.muted)),
       const SizedBox(height: 24),
-      BlocBuilder<MarbleCatalogCubit, MarbleCatalogState>(builder: (context, state) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      BlocBuilder<MarbleCatalogCubit, MarbleCatalogState>(builder: (context, state) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SegmentedChips<MarbleOrigin>(
           items: const [
             SegmentedChipItem(label: 'الكل', value: MarbleOrigin.all),
@@ -37,16 +37,13 @@ class MarbleCatalogSection extends StatelessWidget {
           onSelected: cubit.setOrigin,
         ),
         const SizedBox(height: 12),
-        LayoutBuilder(builder: (context, box) => Center(child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: box.maxWidth > 650 ? 1000 : 330),
-          child: TextField(textDirection: TextDirection.rtl, onChanged: cubit.setQuery, decoration: InputDecoration(hintText: 'ابحث باسم الرخام...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: context.palette.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
-        ))),
+        TextField(textDirection: TextDirection.rtl, onChanged: cubit.setQuery, decoration: InputDecoration(hintText: 'ابحث باسم الرخام...', prefixIcon: const Icon(Icons.search), filled: true, fillColor: context.palette.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
         const SizedBox(height: 20),
         if (state.offline && state.updatedAt != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text('بيانات محفوظة دون اتصال • آخر تحديث: ${state.updatedAt}', style: AppText.body(11, color: context.palette.muted))),
         if (state.error != null) Padding(padding: const EdgeInsets.all(24), child: Center(child: Column(children: [Text(state.error!, style: AppText.body(14, color: context.palette.textPrimary)), TextButton(onPressed: cubit.load, child: const Text('إعادة المحاولة'))]))),
         if (state.loading && state.items.isEmpty) const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
         if (!state.loading && state.error == null && state.items.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text('مفيش أنواع مطابقة.', style: AppText.body(14, color: context.palette.muted)))),
-        if (state.items.isNotEmpty) _MarbleGrid(key: ValueKey('${state.origin.name}-${state.query}-${state.items.length}'), items: fullPage ? state.items : state.items.take(homePreviewItemCount).toList(), onInquire: inquire),
+        if (state.items.isNotEmpty) MarbleCatalogGrid(key: ValueKey('${state.origin.name}-${state.query}-${state.items.length}'), items: fullPage ? state.items : state.items.take(homePreviewItemCount).toList(), onInquire: inquire),
         if (!fullPage)
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 30, 0, 12),
@@ -64,49 +61,3 @@ class MarbleCatalogSection extends StatelessWidget {
     ]))));
   }
 }
-
-class _MarbleGrid extends StatelessWidget {
-  const _MarbleGrid({
-    super.key,
-    required this.items,
-    required this.onInquire,
-  });
-
-  final List<MarbleItem> items;
-  final ValueChanged<MarbleItem> onInquire;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final cardWidth =
-              constraints.maxWidth < 260 ? constraints.maxWidth : 260.0;
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1000),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 16,
-                runSpacing: 16,
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    SizedBox(
-                      width: cardWidth,
-                      child: MarbleCatalogCard(
-                        item: items[i],
-                        onInquire: onInquire,
-                        preloadImageUrls: items
-                            .skip(i + 1)
-                            .map((item) => item.imageUrl ?? '')
-                            .where((url) => url.isNotEmpty)
-                            .take(2)
-                            .toList(),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-}
-

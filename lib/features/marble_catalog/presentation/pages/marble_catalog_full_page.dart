@@ -11,7 +11,7 @@ import 'package:osama_marble/core/widgets/standalone_heading_slot.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_cubit.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_state.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/widgets/marble_catalog_section.dart';
-import 'package:osama_marble/features/marble_catalog/presentation/widgets/marble_catalog_card.dart';
+import 'package:osama_marble/features/marble_catalog/presentation/widgets/marble_catalog_grid.dart';
 
 class MarbleCatalogFullPage extends StatelessWidget {
   const MarbleCatalogFullPage({super.key});
@@ -116,33 +116,12 @@ class _MarbleItemsGrid extends StatelessWidget {
             );
           }
           return SliverToBoxAdapter(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final cardWidth =
-                    constraints.maxWidth < 260 ? constraints.maxWidth : 260.0;
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1000),
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 16,
-                      runSpacing: 16,
-                      children: [
-                        for (final item in state.items)
-                          SizedBox(
-                            width: cardWidth,
-                            child: MarbleCatalogCard(
-                              item: item,
-                              onInquire: MarbleCatalogSection.inquire,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+            child: MarbleCatalogGrid(
+              items: state.items,
+              onInquire: MarbleCatalogSection.inquire,
             ),
           );
         },
       );
 }
+

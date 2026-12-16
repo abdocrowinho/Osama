@@ -15,104 +15,104 @@ class MarbleCatalogCard extends StatelessWidget {
   final List<String> preloadImageUrls;
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 260),
-      child: Material(
-        color: context.palette.surface,
-        borderRadius: BorderRadius.circular(13),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _details(context),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (item.imageUrl != null && item.imageUrl!.isNotEmpty)
-                      GestureDetector(
-                        onTap: () => _showImage(context),
-                        child: MouseRegion(
-                          cursor: SystemMouseCursors.zoomIn,
-                          child: LazyNetworkPhoto(
-                            key: ValueKey(item.imageUrl),
-                            url: item.imageUrl!,
-                            cacheWidth: 800,
-                            cacheHeight: 800,
-                            background: Colors.transparent,
-                            fit: BoxFit.contain,
-                            preloadUrls: preloadImageUrls,
-                          ),
+    return Material(
+      color: context.palette.surface,
+      borderRadius: BorderRadius.circular(13),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _details(context),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (item.imageUrl != null && item.imageUrl!.isNotEmpty)
+                    GestureDetector(
+                      onTap: () => _showImage(context),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.zoomIn,
+                        child: LazyNetworkPhoto(
+                          key: ValueKey(item.imageUrl),
+                          url: item.imageUrl!,
+                          cacheWidth: 800,
+                          cacheHeight: 800,
+                          background: Colors.transparent,
+                          fit: BoxFit.contain,
+                          preloadUrls: preloadImageUrls,
                         ),
-                      )
-                    else
-                      _placeholder(context),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
+                      ),
+                    )
+                  else
+                    _placeholder(context),
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.palette.panel,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        item.origin == 'local' ? 'محلي' : 'مستورد',
+                        style: AppText.body(
+                          10,
+                          color: context.palette.onPanel,
                         ),
-                        decoration: BoxDecoration(
-                          color: context.palette.panel,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.nameAr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.display(
+                      19,
+                      color: context.palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  _prosCons(context, 'المميزات', item.pros.take(2).toList()),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      InkWell(
+                        onTap: () => _details(context),
                         child: Text(
-                          item.origin == 'local' ? 'محلي' : 'مستورد',
+                          'التفاصيل ←',
                           style: AppText.body(
-                            10,
-                            color: context.palette.onPanel,
+                            12,
+                            color: context.palette.muted,
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                      _InquirePill(onTap: () => onInquire(item)),
+                    ],
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.nameAr,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.display(
-                        19,
-                        color: context.palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    _prosCons(context, 'المميزات', item.pros.take(2).toList()),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        InkWell(
-                          onTap: () => _details(context),
-                          child: Text(
-                            'التفاصيل ←',
-                            style: AppText.body(
-                              12,
-                              color: context.palette.muted,
-                            ),
-                          ),
-                        ),
-                        _InquirePill(onTap: () => onInquire(item)),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -285,3 +285,4 @@ class _WhatsappGlyphPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _WhatsappGlyphPainter oldDelegate) => oldDelegate.color != color;
 }
+
