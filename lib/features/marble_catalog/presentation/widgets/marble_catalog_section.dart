@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:osama_marble/features/contact/data/repositories/contact_repository_impl.dart';
 import '../cubit/marble_catalog_cubit.dart';
 import '../cubit/marble_catalog_state.dart';
+import '../../domain/entities/marble_item.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/pages/marble_catalog_full_page.dart';
 import 'marble_catalog_card.dart';
 
