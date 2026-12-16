@@ -12,7 +12,8 @@ The standalone catalog uses `SiteScaffold` and `ResponsiveSliverGrid` so cards a
 
 ## Marble card presentation
 
-- Catalog images use a centered square viewport with `BoxFit.contain`; the viewport is narrower than the card when needed, so side gutters are removed without stretching or cropping the photo.
-- Cards keep the inquiry and details actions together in a bottom-aligned row.
+- Catalog images use a full-card-width square viewport with `BoxFit.contain` and retain their original API URLs.
+- Product cards have a maximum width of 260 px and wrap to content height; both the home preview and standalone catalog use wrapping layouts instead of fixed-height grid cells.
+- The local/imported badge overlays the image at the top-right with an 8 px inset. Text content uses 14 px padding, with the details and WhatsApp inquiry actions below the advantages.
 - Cards and details omit displayed prices, disadvantages, and source attribution; the card retains the marble's advantages.
 - On single-column layouts, the marble card grid uses the full available content width instead of a fixed 330 px cap, so the card matches the image/container width.
