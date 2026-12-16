@@ -90,12 +90,14 @@ class MarbleCatalogCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   _prosCons(context, 'المميزات', item.pros.take(2).toList()),
                   const SizedBox(height: 12),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
                       InkWell(
                         onTap: () => _details(context),
                         child: Text(
@@ -108,6 +110,7 @@ class MarbleCatalogCard extends StatelessWidget {
                       ),
                       _InquirePill(onTap: () => onInquire(item)),
                     ],
+                    ),
                   ),
                 ],
               ),
