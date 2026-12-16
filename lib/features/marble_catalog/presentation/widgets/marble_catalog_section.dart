@@ -170,7 +170,7 @@ class _MarbleGrid extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
     final cols = box.maxWidth > 1050 ? 3 : box.maxWidth > 650 ? 2 : 1;
     return Center(child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: cols == 1 ? 330 : 1000),
+      constraints: BoxConstraints(maxWidth: cols == 1 ? box.maxWidth : 1000),
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
