@@ -38,7 +38,7 @@ class MarbleCatalogFullPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'اكتشف أنواع الرخام ومميزاتها والأسعار المنشورة.',
+                      'اكتشف أنواع الرخام ومميزاتها.',
                       style: AppText.body(14, color: context.palette.muted),
                     ),
                   ],
