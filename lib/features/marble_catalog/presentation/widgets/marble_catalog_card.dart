@@ -3,7 +3,6 @@ import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/widgets/lazy_network_photo.dart';
 import '../../domain/entities/marble_item.dart';
-
 class MarbleCatalogCard extends StatelessWidget {
   const MarbleCatalogCard({
     super.key,
@@ -11,11 +10,9 @@ class MarbleCatalogCard extends StatelessWidget {
     required this.onInquire,
     this.preloadImageUrls = const [],
   });
-
   final MarbleItem item;
   final ValueChanged<MarbleItem> onInquire;
   final List<String> preloadImageUrls;
-
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
@@ -120,7 +117,6 @@ class MarbleCatalogCard extends StatelessWidget {
       ),
     );
   }
-
   Widget _prosCons(
     BuildContext context,
     String title,
@@ -146,7 +142,6 @@ class MarbleCatalogCard extends StatelessWidget {
             ),
         ],
       );
-
   Widget _placeholder(BuildContext context) => Container(
         color: context.palette.soft.withValues(alpha: .3),
         alignment: Alignment.center,
@@ -156,7 +151,6 @@ class MarbleCatalogCard extends StatelessWidget {
           color: context.palette.muted,
         ),
       );
-
   void _showImage(BuildContext context) {
     final imageUrl = item.imageUrl;
     if (imageUrl == null || imageUrl.isEmpty) return;
@@ -209,7 +203,6 @@ class MarbleCatalogCard extends StatelessWidget {
       },
     );
   }
-
   void _details(BuildContext context) => showDialog<void>(context: context, builder: (ctx) => Dialog(backgroundColor: ctx.palette.surface, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 650, maxHeight: 720), child: Directionality(textDirection: TextDirection.rtl, child: SingleChildScrollView(padding: const EdgeInsets.all(22), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Row(children: [Expanded(child: Text(item.nameAr, style: AppText.display(25, color: ctx.palette.textPrimary))), IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close))]),
     if (item.imageUrl != null) ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(item.imageUrl!, height: 320, width: double.infinity, fit: BoxFit.contain, cacheWidth: 900, errorBuilder: (_, __, ___) => _placeholder(ctx))),
@@ -221,16 +214,12 @@ class MarbleCatalogCard extends StatelessWidget {
   Widget _detailList(BuildContext context, String title, List<String> values) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppText.display(19, color: context.palette.textPrimary)), const SizedBox(height: 7), for (final value in values) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $value', style: AppText.body(13, color: context.palette.textSecondary)))]);
 }
 }
-
-
 class _InquirePill extends StatelessWidget { const _InquirePill({required this.onTap}); final VoidCallback onTap;
   @override Widget build(BuildContext context) => Material(color: context.palette.panel, borderRadius: BorderRadius.circular(999), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(999), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), child: Row(mainAxisSize: MainAxisSize.min, children: [Text('استفسر', style: AppText.body(11, color: context.palette.onPanel, weight: FontWeight.w500)), const SizedBox(width: 6), const _WhatsappGlyph(size: 13, color: Color(0xFF25D366))]))));
 }
-
 String _inquiryMessage(MarbleItem item) {
   return 'السلام عليكم، عايز أستفسر عن رخام ${item.nameAr}. متوفر عندكم؟';
 }
-
 class _WhatsappGlyph extends StatelessWidget {
   const _WhatsappGlyph({this.size = 13, this.color = const Color(0xFF25D366)});
   final double size;
@@ -238,7 +227,6 @@ class _WhatsappGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _WhatsappGlyphPainter(color));
 }
-
 class _WhatsappGlyphPainter extends CustomPainter {
   const _WhatsappGlyphPainter(this.color);
   final Color color;
