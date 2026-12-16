@@ -213,12 +213,8 @@ class MarbleCatalogCard extends StatelessWidget {
   ]))))));
   Widget _detailList(BuildContext context, String title, List<String> values) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppText.display(19, color: context.palette.textPrimary)), const SizedBox(height: 7), for (final value in values) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• $value', style: AppText.body(13, color: context.palette.textSecondary)))]);
 }
-}
 class _InquirePill extends StatelessWidget { const _InquirePill({required this.onTap}); final VoidCallback onTap;
   @override Widget build(BuildContext context) => Material(color: context.palette.panel, borderRadius: BorderRadius.circular(999), child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(999), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5), child: Row(mainAxisSize: MainAxisSize.min, children: [Text('استفسر', style: AppText.body(11, color: context.palette.onPanel, weight: FontWeight.w500)), const SizedBox(width: 6), const _WhatsappGlyph(size: 13, color: Color(0xFF25D366))]))));
-}
-String _inquiryMessage(MarbleItem item) {
-  return 'السلام عليكم، عايز أستفسر عن رخام ${item.nameAr}. متوفر عندكم؟';
 }
 class _WhatsappGlyph extends StatelessWidget {
   const _WhatsappGlyph({this.size = 13, this.color = const Color(0xFF25D366)});

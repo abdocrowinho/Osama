@@ -19,6 +19,7 @@ class MarbleCatalogSection extends StatelessWidget {
   final bool fullPage;
   static Future<void> inquire(MarbleItem item) async { final uri = _inquiryUri(item); if (uri == null) return; try { await launchUrl(uri, webOnlyWindowName: '_blank'); } catch (_) {} }
   static Uri? _inquiryUri(MarbleItem item) { final digits = (const ContactRepositoryImpl().load().whatsapp ?? '').replaceAll(RegExp(r'[^0-9]'), ''); if (digits.isEmpty) return null; return Uri.https('wa.me', '/$digits', {'text': _inquiryMessage(item)}); }
+  static String _inquiryMessage(MarbleItem item) => 'السلام عليكم، عايز أستفسر عن رخام ${item.nameAr}. متوفر عندكم؟';
   @override Widget build(BuildContext context) {
     final cubit = context.read<MarbleCatalogCubit>();
     return Container(color: context.palette.background, padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)), child: PageWidth(child: Directionality(textDirection: TextDirection.rtl, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
