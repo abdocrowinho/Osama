@@ -12,7 +12,7 @@ The standalone catalog uses `SiteScaffold` and `ResponsiveSliverGrid` so cards a
 
 ## Marble card presentation
 
-- Catalog images use `BoxFit.contain` so the complete marble photo remains visible.
+- Catalog images use a centered square viewport with `BoxFit.contain`; the viewport is narrower than the card when needed, so side gutters are removed without stretching or cropping the photo.
 - Cards keep the inquiry and details actions together in a bottom-aligned row.
 - Cards and details omit displayed prices, disadvantages, and source attribution; the card retains the marble's advantages.
 - On single-column layouts, the marble card grid uses the full available content width instead of a fixed 330 px cap, so the card matches the image/container width.
