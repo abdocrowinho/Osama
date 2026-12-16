@@ -8,7 +8,6 @@ import 'package:osama_marble/core/widgets/segmented_chips.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
 import 'package:osama_marble/core/widgets/site_scaffold.dart';
 import 'package:osama_marble/core/widgets/standalone_heading_slot.dart';
-import 'package:osama_marble/features/marble_catalog/domain/entities/marble_item.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_cubit.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/cubit/marble_catalog_state.dart';
 import 'package:osama_marble/features/marble_catalog/presentation/widgets/marble_catalog_section.dart';
