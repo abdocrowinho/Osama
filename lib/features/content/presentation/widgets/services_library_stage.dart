@@ -8,6 +8,7 @@ import 'package:osama_marble/features/works/presentation/widgets/work_photo.dart
 
 class ServicesLibraryStage extends StatelessWidget {
   const ServicesLibraryStage({
+    super.key,
     required this.items,
     required this.active,
     required this.next,
@@ -200,7 +201,7 @@ class _ServiceCopy extends StatelessWidget {
 }
 
 class StaticServices extends StatelessWidget {
-  const StaticServices({required this.items});
+  const StaticServices({super.key, required this.items});
 
   final List<ServiceItem> items;
 
