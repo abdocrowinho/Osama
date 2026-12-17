@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
-import 'package:osama_marble/core/utils/arabic_numbers.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/content/domain/entities/service_item.dart';
 import 'package:osama_marble/features/content/presentation/cubit/content_cubit.dart';
