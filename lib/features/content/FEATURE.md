@@ -10,6 +10,7 @@ Clean architecture
 
 Services presentation
 - `presentation/widgets/services_section.dart` uses the existing `ScrollOffsetScope` page notifier to pin a viewport while the visitor scrolls through the service sequence.
+- `presentation/widgets/services_library_stage.dart` renders the image slabs, service copy and reduced-motion fallback.
 - Each incoming service image is fetched by the existing `WorkPhoto` widget from the works API; service copy and photo numbers remain sourced from the existing `ServiceItem` data.
 - The transition is painted with clipped vertical image slabs and scroll-derived transforms. No GSAP, JavaScript bridge, extra animation ticker, package, or duplicate API request is introduced by the section.
 - Mobile uses fewer slabs and smaller image decode targets. Reduced-motion settings fall back to a static responsive service list.
