@@ -11,3 +11,4 @@ Standalone clip cards use the shared core `MediaGridCard`; tapping a card opens 
 ## API integration
 
 - Requests use the shared injected `WebServices` client. Repository instances are registered centrally and reused by home and standalone views; feature widgets no longer create or close HTTP clients.
+- Clip names come only from the API response field `title_ar`; Flutter contains no per-video title map or locally assigned group titles. When the API title is empty, the UI falls back to the clip number.
