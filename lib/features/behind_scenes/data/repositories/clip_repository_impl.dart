@@ -4,7 +4,6 @@ import 'package:osama_marble/core/network/api_config.dart';
 import 'package:osama_marble/core/network/media_hosts.dart';
 import 'package:osama_marble/core/network/web_services.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
-import 'package:osama_marble/features/behind_scenes/domain/entities/clip_names.dart';
 import 'package:osama_marble/features/behind_scenes/domain/repositories/clip_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,16 +18,16 @@ class ClipRepositoryImpl implements ClipRepository {
 
   @override
   List<ClipItem> fallback() => _joined([
-    ClipItem(number: 1, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-01.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-01.jpg'), title: ClipNames.of(1)),
-    ClipItem(number: 2, seconds: 18.1, videoUrl: '${MediaHosts.clips}/bts-02.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-02.jpg'), title: ClipNames.of(2)),
-    ClipItem(number: 3, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-03.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-03.jpg'), title: ClipNames.of(3)),
-    ClipItem(number: 4, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-04.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-04.jpg'), title: ClipNames.of(4)),
-    ClipItem(number: 5, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-05.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-05.jpg'), title: ClipNames.of(5)),
-    ClipItem(number: 6, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-06.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-06.jpg'), title: ClipNames.of(6)),
-    ClipItem(number: 7, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-07.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-07.jpg'), title: ClipNames.of(7)),
-    ClipItem(number: 8, seconds: 40, videoUrl: '${MediaHosts.clips}/bts-08.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-08.jpg'), title: ClipNames.of(8)),
-    ClipItem(number: 9, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-09.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-09.jpg'), title: ClipNames.of(9)),
-    ClipItem(number: 10, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-10.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-10.jpg'), title: ClipNames.of(10)),
+    ClipItem(number: 1, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-01.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-01.jpg')),
+    ClipItem(number: 2, seconds: 18.1, videoUrl: '${MediaHosts.clips}/bts-02.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-02.jpg')),
+    ClipItem(number: 3, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-03.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-03.jpg')),
+    ClipItem(number: 4, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-04.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-04.jpg')),
+    ClipItem(number: 5, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-05.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-05.jpg')),
+    ClipItem(number: 6, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-06.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-06.jpg')),
+    ClipItem(number: 7, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-07.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-07.jpg')),
+    ClipItem(number: 8, seconds: 40, videoUrl: '${MediaHosts.clips}/bts-08.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-08.jpg')),
+    ClipItem(number: 9, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-09.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-09.jpg')),
+    ClipItem(number: 10, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-10.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-10.jpg')),
   ]);
 
   @override
@@ -67,8 +66,12 @@ class ClipRepositoryImpl implements ClipRepository {
     final items = <ClipItem>[];
     for (final entry in raw) {
       if (entry is! Map) continue;
-      final clip = MediaHosts.clipUrl((entry['clip_url'] as String?)?.trim() ?? '');
-      final poster = MediaHosts.imageUrl((entry['poster_url'] as String?)?.trim() ?? '');
+      final clip = MediaHosts.clipUrl(
+        (entry['clip_url'] as String?)?.trim() ?? '',
+      );
+      final poster = MediaHosts.imageUrl(
+        (entry['poster_url'] as String?)?.trim() ?? '',
+      );
       if (clip.isEmpty || poster.isEmpty) continue;
       final order = (entry['sort_order'] as num?)?.toInt() ?? items.length + 1;
       final title = (entry['title_ar'] as String?)?.trim();
@@ -77,27 +80,23 @@ class ClipRepositoryImpl implements ClipRepository {
         seconds: (entry['duration_seconds'] as num?)?.toDouble() ?? 0,
         videoUrl: clip,
         posterUrl: poster,
-        title: title == null || title.isEmpty ? ClipNames.of(order) : title,
+        title: title == null || title.isEmpty ? null : title,
       ));
     }
     items.sort((a, b) => a.number.compareTo(b.number));
     return _joined(items);
   }
 
-  /// Films of one piece, shown on the wall as a single item: they play in
-  /// order, their lengths are added up, and the item takes the works photo he
-  /// named for it. His rule is that a clip's thumbnail is a works image, never
-  /// a frame taken from the film. When any film of a group is missing, that
-  /// group is left as it came.
+  /// Films of one piece, shown on the wall as a single item. Their playback
+  /// order and combined duration stay the same; the displayed title comes
+  /// from the first film's API title.
   static final _groups = <_JoinGroup>[
     _JoinGroup(
       numbers: const [1, 2, 3],
-      title: 'حمام كرارة',
       poster: _worksPhoto('work_10.webp'),
     ),
     _JoinGroup(
       numbers: const [8, 9, 10],
-      title: 'حوض منحوت',
       poster: _worksPhoto('work_26.webp'),
     ),
   ];
@@ -133,7 +132,7 @@ class ClipRepositoryImpl implements ClipRepository {
             seconds: parts.fold<double>(0, (sum, part) => sum + part.seconds),
             videoUrl: first.videoUrl,
             posterUrl: group.poster,
-            title: group.title,
+            title: first.title,
             parts: [
               for (final part in parts)
                 ClipPart(videoUrl: part.videoUrl, seconds: part.seconds),
@@ -147,13 +146,8 @@ class ClipRepositoryImpl implements ClipRepository {
 
 /// Films of one piece that the wall shows as a single item.
 class _JoinGroup {
-  const _JoinGroup({
-    required this.numbers,
-    required this.title,
-    required this.poster,
-  });
+  const _JoinGroup({required this.numbers, required this.poster});
 
   final List<int> numbers;
-  final String title;
   final String poster;
 }
