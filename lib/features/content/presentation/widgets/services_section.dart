@@ -87,7 +87,7 @@ class _PinnedServicesState extends State<_PinnedServices> {
       child: ValueListenableBuilder<double>(
         valueListenable: offset,
         builder: (context, pageOffset, _) {
-          final local = (pageOffset - _documentTop).clamp(0.0, pinDistance);
+          final local = (pageOffset - _documentTop).clamp(0.0, pinDistance).toDouble();
           final progress = local / step;
           final active = progress.floor().clamp(0, items.length - 1).toInt();
           final next = (active + 1).clamp(0, items.length - 1).toInt();
