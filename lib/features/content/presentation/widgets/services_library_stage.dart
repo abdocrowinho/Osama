@@ -38,7 +38,7 @@ class ServicesLibraryStage extends StatelessWidget {
                 number: items[active].photoNumber,
                 width: width,
                 height: height,
-                cacheWidth: mobile ? 720 : 1280,
+                cacheWidth: mobile ? 960 : 1600,
               ),
               if (next != active && transition < 1)
                 Row(
@@ -77,14 +77,14 @@ class ServicesLibraryStage extends StatelessWidget {
                 ),
               const _StageShade(),
               Positioned(
-                top: 34,
+                top: mobile ? 94 : 104,
                 right: Layout.horizontalPadding(context),
                 left: Layout.horizontalPadding(context),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'خدماتنا',
+                      '٠٢  /  خدماتنا',
                       style: AppText.label(color: const Color(0xFFE9D5AD)),
                     ),
                     const SizedBox(height: 8),
