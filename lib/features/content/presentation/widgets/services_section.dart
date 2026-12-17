@@ -91,8 +91,8 @@ class _PinnedServicesState extends State<_PinnedServices> {
         builder: (context, pageOffset, _) {
           final local = (pageOffset - _documentTop).clamp(0.0, pinDistance);
           final progress = local / step;
-          final active = progress.floor().clamp(0, items.length - 1);
-          final next = math.min(active + 1, items.length - 1);
+          final active = progress.floor().clamp(0, items.length - 1).toInt();
+          final next = math.min(active + 1, items.length - 1).toInt();
           final transition = active == items.length - 1
               ? 0.0
               : Curves.easeInOutCubic.transform(progress - active);
