@@ -1,189 +1,372 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/utils/arabic_numbers.dart';
-import 'package:osama_marble/core/widgets/reveal.dart';
-import 'package:osama_marble/core/widgets/section_heading.dart';
+import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/features/content/domain/entities/service_item.dart';
-import 'package:osama_marble/features/works/presentation/widgets/work_photo.dart';
 import 'package:osama_marble/features/content/presentation/cubit/content_cubit.dart';
 import 'package:osama_marble/features/content/presentation/state/content_state.dart';
+import 'package:osama_marble/features/works/presentation/widgets/work_photo.dart';
 
-class ServicesSection extends StatefulWidget {
+class ServicesSection extends StatelessWidget {
   const ServicesSection({super.key});
 
   @override
-  State<ServicesSection> createState() => _ServicesSectionState();
+  Widget build(BuildContext context) =>
+      BlocBuilder<ContentCubit, ContentState>(
+        builder: (context, state) => ColoredBox(
+          color: context.palette.background,
+          child: Column(
+            children: [
+              _PinnedServices(items: state.content.services),
+              const SizedBox(height: 30),
+              PageWidth(child: _ScopeStrip(items: state.content.scope)),
+            ],
+          ),
+        ),
+      );
 }
 
-class _ServicesSectionState extends State<ServicesSection> {
-  int _hovered = 0;
+/// A pinned viewport driven by the page's existing scroll notifier.
+/// It adds no controller, animation ticker, package, or extra network source.
+class _PinnedServices extends StatefulWidget {
+  const _PinnedServices({required this.items});
+
+  final List<ServiceItem> items;
+
+  @override
+  State<_PinnedServices> createState() => _PinnedServicesState();
+}
+
+class _PinnedServicesState extends State<_PinnedServices> {
+  final GlobalKey _sectionKey = GlobalKey();
+  ValueNotifier<double>? _pageOffset;
+  double _documentTop = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pageOffset = context
+        .getInheritedWidgetOfExactType<ScrollOffsetScope>()
+        ?.notifier;
+    _measureSection();
+  }
+
+  void _measureSection() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final render = _sectionKey.currentContext?.findRenderObject();
+      if (render is! RenderBox || !render.hasSize) return;
+      final top = render.localToGlobal(Offset.zero).dy +
+          (_pageOffset?.value ?? 0);
+      if ((top - _documentTop).abs() > 0.5) {
+        setState(() => _documentTop = top);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items;
+    if (items.isEmpty) return const SizedBox.shrink();
+    if (Layout.reduceMotion(context)) {
+      return _StaticServices(items: items);
+    }
+
+    final height = MediaQuery.sizeOf(context).height;
+    final step = height * 1.08;
+    final pinDistance = step * (items.length - 1);
+    final sectionHeight = height + pinDistance;
+    final offset = _pageOffset ?? const AlwaysStoppedAnimation<double>(0);
+
+    return SizedBox(
+      key: _sectionKey,
+      height: sectionHeight,
+      child: ValueListenableBuilder<double>(
+        valueListenable: offset,
+        builder: (context, pageOffset, _) {
+          final local = (pageOffset - _documentTop).clamp(0.0, pinDistance);
+          final progress = local / step;
+          final active = progress.floor().clamp(0, items.length - 1);
+          final next = math.min(active + 1, items.length - 1);
+          final transition = active == items.length - 1
+              ? 0.0
+              : Curves.easeInOutCubic.transform(progress - active);
+
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: local,
+                left: 0,
+                right: 0,
+                height: height,
+                child: RepaintBoundary(
+                  child: _ServiceStage(
+                    items: items,
+                    active: active,
+                    next: next,
+                    transition: transition,
+                    height: height,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ServiceStage extends StatelessWidget {
+  const _ServiceStage({
+    required this.items,
+    required this.active,
+    required this.next,
+    required this.transition,
+    required this.height,
+  });
+
+  final List<ServiceItem> items;
+  final int active;
+  final int next;
+  final double transition;
+  final double height;
 
   @override
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
-    return Container(
-      color: context.palette.background,
-      padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
-      child: PageWidth(
-        child: BlocBuilder<ContentCubit, ContentState>(
-          builder: (context, state) {
-            final items = state.content.services;
-            final list = _ServiceList(
-              items: items,
-              showPhotos: mobile,
-              onHover: (i) => setState(() => _hovered = i),
-            );
+    final columns = mobile ? 3 : 6;
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Reveal(
-                  child: SectionHeading(
-                    number: '٠٢',
-                    label: 'خدماتنا',
-                    title: 'من الحجر إلى التسليم',
-                  ),
-                ),
-                const SizedBox(height: 28),
-                if (mobile || items.isEmpty)
-                  list
-                else
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(flex: 6, child: list),
-                      const SizedBox(width: 36),
-                      Expanded(
-                        flex: 4,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxHeight: 310),
-                          child: _Preview(item: items[_hovered % items.length]),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final slabWidth = width / columns;
+        return ClipRect(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              WorkPhoto(
+                number: items[active].photoNumber,
+                width: width,
+                height: height,
+                cacheWidth: mobile ? 720 : 1280,
+              ),
+              if (next != active && transition < 1)
+                Row(
+                  children: List.generate(columns, (index) {
+                    final direction = index.isEven ? -1.0 : 1.0;
+                    final verticalOffset =
+                        direction * height * (1 - transition);
+                    return Expanded(
+                      child: ClipRect(
+                        child: SizedBox.expand(
+                          child: OverflowBox(
+                            alignment: Alignment.centerLeft,
+                            minWidth: width,
+                            maxWidth: width,
+                            child: Transform.translate(
+                              offset: Offset(
+                                -index * slabWidth,
+                                verticalOffset,
+                              ),
+                              child: SizedBox(
+                                width: width,
+                                height: height,
+                                child: WorkPhoto(
+                                  number: items[next].photoNumber,
+                                  width: width,
+                                  height: height,
+                                  cacheWidth: mobile ? 720 : 1280,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ],
+                    );
+                  }),
+                ),
+              const _StageShade(),
+              Positioned(
+                top: 34,
+                right: Layout.horizontalPadding(context),
+                left: Layout.horizontalPadding(context),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'خدماتنا',
+                      style: AppText.label(color: const Color(0xFFE9D5AD)),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'من الحجر إلى التسليم',
+                      style: AppText.display(
+                        mobile ? 25 : 32,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              for (final index in {active, next})
+                if (index < items.length)
+                  _ServiceCopy(
+                    item: items[index],
+                    index: index,
+                    opacity: index == active ? 1 - transition : transition,
+                    height: height,
                   ),
-                const SizedBox(height: 30),
-                Reveal(
-                  delay: const Duration(milliseconds: 160),
-                  child: _ScopeStrip(items: state.content.scope),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StageShade extends StatelessWidget {
+  const _StageShade();
+
+  @override
+  Widget build(BuildContext context) => const DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0x99000000),
+              Color(0x08000000),
+              Color(0x16000000),
+              Color(0xE6000000),
+            ],
+            stops: [0, .28, .48, 1],
+          ),
+        ),
+      );
+}
+
+class _ServiceCopy extends StatelessWidget {
+  const _ServiceCopy({
+    required this.item,
+    required this.index,
+    required this.opacity,
+    required this.height,
+  });
+
+  final ServiceItem item;
+  final int index;
+  final double opacity;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = Layout.isMobile(context);
+    return Positioned(
+      right: Layout.horizontalPadding(context),
+      left: Layout.horizontalPadding(context),
+      bottom: height * .075,
+      child: IgnorePointer(
+        child: Opacity(
+          opacity: opacity.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, 34 * (1 - opacity)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  arabicNumber(index + 1),
+                  style: AppText.label(color: const Color(0xFFE9D5AD)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.display(
+                    mobile ? 36 : 72,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Text(
+                    item.description,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(
+                      mobile ? 14 : 18,
+                      color: const Color(0xFFE7E3DC),
+                    ),
+                  ),
                 ),
               ],
-            );
-          },
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _Preview extends StatelessWidget {
-  const _Preview({required this.item});
-  final ServiceItem item;
-
-  @override
-  Widget build(BuildContext context) => AspectRatio(
-        aspectRatio: 1.18,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 280),
-            child: WorkPhoto(
-              number: item.photoNumber,
-              key: ValueKey(item.photoNumber),
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-          ),
-        ),
-      );
-}
-
-class _ServiceList extends StatelessWidget {
-  const _ServiceList({
-    required this.items,
-    required this.showPhotos,
-    required this.onHover,
-  });
+class _StaticServices extends StatelessWidget {
+  const _StaticServices({required this.items});
 
   final List<ServiceItem> items;
-  final bool showPhotos;
-  final ValueChanged<int> onHover;
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        for (var i = 0; i < items.length; i++)
-          Reveal(
-            delay: Duration(milliseconds: 50 * i),
-            child: _ServiceRow(
-              index: i,
-              item: items[i],
-              showPhoto: showPhotos,
-              onHover: onHover,
+  Widget build(BuildContext context) => PageWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('خدماتنا', style: AppText.label(color: context.palette.brass)),
+            const SizedBox(height: 8),
+            Text(
+              'من الحجر إلى التسليم',
+              style: AppText.display(30, color: context.palette.textPrimary),
             ),
-          ),
-      ]);
-}
-
-class _ServiceRow extends StatelessWidget {
-  const _ServiceRow({
-    required this.index,
-    required this.item,
-    required this.showPhoto,
-    required this.onHover,
-  });
-
-  final int index;
-  final ServiceItem item;
-  final bool showPhoto;
-  final ValueChanged<int> onHover;
-
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-        onEnter: (_) => onHover(index),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: context.palette.hairline)),
-          ),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 34,
-                child: Text(
-                  arabicNumber(index + 1),
-                  style: AppText.label(color: context.palette.brass),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  item.title,
-                  style: AppText.display(
-                    Layout.isMobile(context) ? 23 : 29,
-                    color: context.palette.textPrimary,
-                  ),
-                ),
-              ),
-              if (showPhoto) ...[
-                const SizedBox(width: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: SizedBox(
-                    width: 76,
-                    height: 62,
-                    child: WorkPhoto(
-                      number: item.photoNumber,
-                      fit: BoxFit.cover,
+            const SizedBox(height: 24),
+            for (var i = 0; i < items.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 22),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(arabicNumber(i + 1),
+                              style: AppText.label(
+                                  color: context.palette.brass)),
+                          Text(items[i].title,
+                              style: AppText.display(
+                                  24, color: context.palette.textPrimary)),
+                          Text(items[i].description,
+                              style: AppText.body(
+                                  14, color: context.palette.textSecondary)),
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 16),
+                    SizedBox(
+                      width: 104,
+                      height: 88,
+                      child: WorkPhoto(
+                        number: items[i].photoNumber,
+                        cacheWidth: 320,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ],
-          ),
+              ),
+          ],
         ),
       );
 }
