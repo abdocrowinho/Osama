@@ -157,7 +157,7 @@ class _ServiceCopy extends StatelessWidget {
       bottom: height * .075,
       child: IgnorePointer(
         child: Opacity(
-          opacity: opacity.clamp(0.0, 1.0),
+          opacity: opacity.clamp(0.0, 1.0).toDouble(),
           child: Transform.translate(
             offset: Offset(0, 34 * (1 - opacity)),
             child: Column(
