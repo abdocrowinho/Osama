@@ -171,9 +171,6 @@ class ClipSequence {
     }
     final responsePosition = _pendingSeekPosition;
     _completedSeconds = _pendingSeekStart;
-    _partOffsetSeconds = current.value?.value.position.inMilliseconds == null
-        ? 0
-        : _partOffsetSeconds;
     if (wasPlaying) await controller.play();
     _show(responsePosition, controller);
   }
