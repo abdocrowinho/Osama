@@ -163,7 +163,7 @@ class ClipSequence {
     final generation = ++_generation;
     final wasPlaying = current.value?.value.isPlaying ?? true;
     final requested = (position.inMilliseconds / 1000)
-        .clamp(0, totalSeconds);
+        .clamp(0, totalSeconds).toDouble();
     final controller = await _load(1, offset: requested);
     if (_disposed || generation != _generation) {
       await controller.dispose();
@@ -182,10 +182,14 @@ class ClipSequence {
     _disposed = true;
     _generation++;
     current.value?.removeListener(_tick);
+    final active = current.value;
     final futures = _loads.values.toSet();
     for (final future in futures) {
-      future.then((controller) => controller.dispose()).catchError((_) {});
+      future.then((controller) {
+        if (!identical(controller, active)) controller.dispose();
+      }).catchError((_) {});
     }
+    active?.dispose();
     _loads.clear();
     state.dispose();
     current.dispose();
