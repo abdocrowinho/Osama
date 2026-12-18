@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
 import 'package:video_player/video_player.dart';
 
-typedef GroupPartLoader = Future<ClipPart> Function(
-  String groupId, {
+typedef GroupPartLoader = Future<ClipPart> Function({
+  required String groupId,
   int? position,
   double? offsetSeconds,
 });
@@ -40,7 +40,7 @@ class ClipSequence {
     }
     final future = () async {
       final part = await loadPart(
-        groupId,
+        groupId: groupId,
         position: offset == null ? position : null,
         offsetSeconds: offset,
       );
@@ -111,11 +111,12 @@ class ClipSequence {
         _advance();
       }
     }
+    final part = _partByController[controller];
     state.value = VideoPlayerValue(
       duration: Duration(milliseconds: (totalSeconds * 1000).round()),
       position: Duration(
-        milliseconds: value.position.inMilliseconds +
-            (_completedSeconds * 1000).round(),
+        milliseconds: ((part?.startSeconds ?? 0) * 1000).round() +
+            value.position.inMilliseconds,
       ),
       isInitialized: true,
       isPlaying: value.isPlaying || _advancing,
@@ -124,22 +125,17 @@ class ClipSequence {
     );
   }
 
-  double _completedSeconds = 0;
-  double _partOffsetSeconds = 0;
 
   Future<void> _advance() async {
     final generation = _generation;
     _advancing = true;
     try {
-      final previousDuration = current.value?.value.duration.inMilliseconds ?? 0;
       final nextPosition = _position + 1;
       final next = await _load(nextPosition);
       if (_disposed || generation != _generation || nextPosition != _position + 1) {
         await next.dispose();
         return;
       }
-      _completedSeconds += (previousDuration / 1000) - _partOffsetSeconds;
-      _partOffsetSeconds = 0;
       await next.play();
       _show(nextPosition, next);
     } finally {
@@ -168,8 +164,6 @@ class ClipSequence {
       return;
     }
     final part = _partByController[controller]!;
-    _completedSeconds = part.startSeconds;
-    _partOffsetSeconds = part.offsetInPart;
     if (wasPlaying) await controller.play();
     _show(part.position, controller);
   }
