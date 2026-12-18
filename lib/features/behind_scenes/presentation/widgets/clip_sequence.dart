@@ -50,6 +50,10 @@ class ClipSequence {
       try {
         await controller.initialize();
         await controller.setVolume(1);
+        if (offset != null) {
+          _pendingSeekPosition = part.position;
+          _pendingSeekStart = part.startSeconds;
+        }
         if (offset != null && part.offsetInPart > 0) {
           await controller.seekTo(
             Duration(milliseconds: (part.offsetInPart * 1000).round()),
@@ -113,21 +117,13 @@ class ClipSequence {
       duration: Duration(milliseconds: (totalSeconds * 1000).round()),
       position: Duration(
         milliseconds: value.position.inMilliseconds +
-            _startOffsetSeconds(value.duration) * 1000.round(),
+            (_completedSeconds * 1000).round(),
       ),
       isInitialized: true,
       isPlaying: value.isPlaying || _advancing,
       isBuffering: value.isBuffering,
       isCompleted: _position == partCount && value.isCompleted,
     );
-  }
-
-  // Cumulative position is resolved server-side for seek responses; for
-  // sequential playback, sum the known durations of already completed parts.
-  double _startOffsetSeconds(Duration currentDuration) {
-    // The endpoint returns each part's duration, so preserve that metadata
-    // from the part fetch rather than fetching a manifest containing URLs.
-    return _completedSeconds;
   }
 
   double _completedSeconds = 0;
