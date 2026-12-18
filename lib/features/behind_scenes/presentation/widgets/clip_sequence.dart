@@ -26,6 +26,7 @@ class ClipSequence {
       ValueNotifier(const VideoPlayerValue(duration: Duration.zero));
   final ValueNotifier<VideoPlayerController?> current = ValueNotifier(null);
   final Map<int, Future<VideoPlayerController>> _loads = {};
+  final Map<VideoPlayerController, ClipPart> _partByController = {};
   int _position = 1;
   int _generation = 0;
   bool _disposed = false;
@@ -50,11 +51,7 @@ class ClipSequence {
       try {
         await controller.initialize();
         await controller.setVolume(1);
-        if (offset != null) {
-          _pendingSeekPosition = part.position;
-          _pendingSeekStart = part.startSeconds;
-          _partOffsetSeconds = part.offsetInPart;
-        }
+        _partByController[controller] = part;
         if (offset != null && part.offsetInPart > 0) {
           await controller.seekTo(
             Duration(milliseconds: (part.offsetInPart * 1000).round()),
@@ -131,12 +128,13 @@ class ClipSequence {
   double _partOffsetSeconds = 0;
 
   Future<void> _advance() async {
+    final generation = _generation;
     _advancing = true;
     try {
       final previousDuration = current.value?.value.duration.inMilliseconds ?? 0;
       final nextPosition = _position + 1;
       final next = await _load(nextPosition);
-      if (_disposed || nextPosition != _position + 1) {
+      if (_disposed || generation != _generation || nextPosition != _position + 1) {
         await next.dispose();
         return;
       }
@@ -169,14 +167,12 @@ class ClipSequence {
       await controller.dispose();
       return;
     }
-    final responsePosition = _pendingSeekPosition;
-    _completedSeconds = _pendingSeekStart;
+    final part = _partByController[controller]!;
+    _completedSeconds = part.startSeconds;
+    _partOffsetSeconds = part.offsetInPart;
     if (wasPlaying) await controller.play();
-    _show(responsePosition, controller);
+    _show(part.position, controller);
   }
-
-  int _pendingSeekPosition = 1;
-  double _pendingSeekStart = 0;
 
   void dispose() {
     _disposed = true;
@@ -191,6 +187,7 @@ class ClipSequence {
     }
     active?.dispose();
     _loads.clear();
+    _partByController.clear();
     state.dispose();
     current.dispose();
   }
