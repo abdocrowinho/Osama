@@ -103,7 +103,7 @@ class ClipSequence {
     final remaining = value.duration - value.position;
     if (_position < partCount && value.isInitialized) {
       if (remaining <= preloadLead) {
-        _load(_position + 1).catchError((_) => throw StateError('Next part failed'));
+        _load(_position + 1).then<void>((_) {}, onError: (_) {});
       }
       if ((value.isCompleted ||
               remaining <= const Duration(milliseconds: 80)) &&
@@ -138,6 +138,8 @@ class ClipSequence {
       }
       await next.play();
       _show(nextPosition, next);
+    } catch (_) {
+      // The current part remains usable if the following part cannot load.
     } finally {
       _advancing = false;
       if (!_disposed) _tick();
