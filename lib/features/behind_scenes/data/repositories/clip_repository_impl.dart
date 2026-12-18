@@ -22,7 +22,7 @@ class ClipRepositoryImpl implements ClipRepository {
     for (var i = 1; i <= 10; i++)
       ClipItem(
         number: i,
-        seconds: const [22.1,18.1,22.1,22.1,22.1,22.1,22.1,40,20.1,20.1][i-1],
+        seconds: const <double>[22.1,18.1,22.1,22.1,22.1,22.1,22.1,40.0,20.1,20.1][i-1],
         videoUrl: '${MediaHosts.clips}/bts-${i.toString().padLeft(2,'0')}.mp4',
         posterUrl: MediaHosts.imageUrl('$_base/bts-${i.toString().padLeft(2,'0')}.jpg'),
       ),
