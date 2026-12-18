@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - refactor-api-calls
+      - feat/proof-of-work-lazy-groups
   pull_request:
     branches:
       - main

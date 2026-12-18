@@ -12,23 +12,21 @@ class ClipRepositoryImpl implements ClipRepository {
 
   final WebServices _webServices;
   static const _endpoint = 'functions/v1/bts-list';
-  static const _key = 'osama_bts_clips_v1';
+  static const _groupPartEndpoint = 'functions/v1/bts-group-part';
+  static const _key = 'osama_bts_clips_v2';
   static String get _base =>
       ApiConfig.endpoint('storage/v1/object/public/bts-videos').toString();
 
   @override
-  List<ClipItem> fallback() => _joined([
-    ClipItem(number: 1, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-01.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-01.jpg')),
-    ClipItem(number: 2, seconds: 18.1, videoUrl: '${MediaHosts.clips}/bts-02.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-02.jpg')),
-    ClipItem(number: 3, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-03.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-03.jpg')),
-    ClipItem(number: 4, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-04.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-04.jpg')),
-    ClipItem(number: 5, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-05.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-05.jpg')),
-    ClipItem(number: 6, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-06.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-06.jpg')),
-    ClipItem(number: 7, seconds: 22.1, videoUrl: '${MediaHosts.clips}/bts-07.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-07.jpg')),
-    ClipItem(number: 8, seconds: 40, videoUrl: '${MediaHosts.clips}/bts-08.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-08.jpg')),
-    ClipItem(number: 9, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-09.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-09.jpg')),
-    ClipItem(number: 10, seconds: 20.1, videoUrl: '${MediaHosts.clips}/bts-10.mp4', posterUrl: MediaHosts.imageUrl('$_base/bts-10.jpg')),
-  ]);
+  List<ClipItem> fallback() => [
+    for (var i = 1; i <= 10; i++)
+      ClipItem(
+        number: i,
+        seconds: const <double>[22.1,18.1,22.1,22.1,22.1,22.1,22.1,40.0,20.1,20.1][i-1],
+        videoUrl: '${MediaHosts.clips}/bts-${i.toString().padLeft(2,'0')}.mp4',
+        posterUrl: MediaHosts.imageUrl('$_base/bts-${i.toString().padLeft(2,'0')}.jpg'),
+      ),
+  ];
 
   @override
   Future<List<ClipItem>?> cached() async {
@@ -50,7 +48,10 @@ class ClipRepositoryImpl implements ClipRepository {
   }) async {
     final json = await _webServices.getJson(
       _endpoint,
-      queryParameters: {if (limit != null) 'limit': '$limit'},
+      queryParameters: {
+        'format': 'groups',
+        if (limit != null) 'limit': '$limit',
+      },
     );
     final list = _parse(json);
     if (list.isEmpty) throw Exception('bts-list returned no clips');
@@ -58,7 +59,34 @@ class ClipRepositoryImpl implements ClipRepository {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, jsonEncode(json));
     }
-    return limit == null ? list : list.take(limit).toList();
+    return list;
+  }
+
+  @override
+  Future<ClipPart> fetchGroupPart({
+    required String groupId,
+    int? position,
+    double? offsetSeconds,
+  }) async {
+    final json = await _webServices.getJson(
+      _groupPartEndpoint,
+      queryParameters: {
+        'group_id': groupId,
+        if (position != null) 'position': '$position',
+        if (offsetSeconds != null) 'offset_seconds': '$offsetSeconds',
+      },
+    );
+    final item = json['item'] as Map<String, dynamic>? ?? const {};
+    final url = MediaHosts.clipUrl((item['clip_url'] as String?)?.trim() ?? '');
+    if (url.isEmpty) throw Exception('Group part has no video URL');
+    return ClipPart(
+      videoUrl: url,
+      seconds: (item['duration_seconds'] as num?)?.toDouble() ?? 0,
+      position: (json['position'] as num?)?.toInt() ?? position ?? 1,
+      isLast: json['is_last'] == true,
+      offsetInPart: (json['offset_in_part'] as num?)?.toDouble() ?? 0,
+      startSeconds: (json['start_seconds'] as num?)?.toDouble() ?? 0,
+    );
   }
 
   List<ClipItem> _parse(Map<String, dynamic> json) {
@@ -66,88 +94,41 @@ class ClipRepositoryImpl implements ClipRepository {
     final items = <ClipItem>[];
     for (final entry in raw) {
       if (entry is! Map) continue;
-      final clip = MediaHosts.clipUrl(
-        (entry['clip_url'] as String?)?.trim() ?? '',
-      );
       final poster = MediaHosts.imageUrl(
         (entry['poster_url'] as String?)?.trim() ?? '',
       );
-      if (clip.isEmpty || poster.isEmpty) continue;
+      if (poster.isEmpty) continue;
       final order = (entry['sort_order'] as num?)?.toInt() ?? items.length + 1;
       final title = (entry['title_ar'] as String?)?.trim();
-      items.add(ClipItem(
-        number: order,
-        seconds: (entry['duration_seconds'] as num?)?.toDouble() ?? 0,
-        videoUrl: clip,
-        posterUrl: poster,
-        title: title == null || title.isEmpty ? null : title,
-      ));
+      final type = entry['type'] as String? ?? 'clip';
+      if (type == 'group') {
+        final groupId = entry['group_id'] as String? ?? entry['id'] as String?;
+        final partCount = (entry['part_count'] as num?)?.toInt() ?? 0;
+        if (groupId == null || partCount <= 0) continue;
+        items.add(ClipItem(
+          number: order,
+          seconds: (entry['duration_seconds'] as num?)?.toDouble() ?? 0,
+          videoUrl: '',
+          posterUrl: poster,
+          title: title == null || title.isEmpty ? null : title,
+          groupId: groupId,
+          partCount: partCount,
+        ));
+      } else {
+        final clip = MediaHosts.clipUrl(
+          (entry['clip_url'] as String?)?.trim() ?? '',
+        );
+        if (clip.isEmpty) continue;
+        items.add(ClipItem(
+          number: order,
+          seconds: (entry['duration_seconds'] as num?)?.toDouble() ?? 0,
+          videoUrl: clip,
+          posterUrl: poster,
+          title: title == null || title.isEmpty ? null : title,
+        ));
+      }
     }
     items.sort((a, b) => a.number.compareTo(b.number));
-    return _joined(items);
+    return items;
   }
-
-  /// Films of one piece, shown on the wall as a single item. Their playback
-  /// order and combined duration stay the same; the displayed title comes
-  /// from the first film's API title.
-  static final _groups = <_JoinGroup>[
-    _JoinGroup(
-      numbers: const [1, 2, 3],
-      poster: _worksPhoto('work_10.webp'),
-    ),
-    _JoinGroup(
-      numbers: const [8, 9, 10],
-      poster: _worksPhoto('work_26.webp'),
-    ),
-  ];
-
-  /// A photo from the `works-photos` bucket, on the image host.
-  static String _worksPhoto(String file) => MediaHosts.imageUrl(
-    ApiConfig.endpoint('storage/v1/object/public/works-photos/$file')
-        .toString(),
-  );
-
-  List<ClipItem> _joined(List<ClipItem> items) {
-    var merged = items;
-    for (final group in _groups) {
-      merged = _join(merged, group);
-    }
-    return merged;
-  }
-
-  /// Replaces [group]'s films with one item in the place of the first of them.
-  List<ClipItem> _join(List<ClipItem> items, _JoinGroup group) {
-    final parts = <ClipItem>[];
-    for (final number in group.numbers) {
-      final match = items.where((item) => item.number == number);
-      if (match.isEmpty) return items;
-      parts.add(match.first);
-    }
-    final first = parts.first;
-    return [
-      for (final item in items)
-        if (item.number == first.number)
-          ClipItem(
-            number: first.number,
-            seconds: parts.fold<double>(0, (sum, part) => sum + part.seconds),
-            videoUrl: first.videoUrl,
-            posterUrl: group.poster,
-            title: first.title,
-            parts: [
-              for (final part in parts)
-                ClipPart(videoUrl: part.videoUrl, seconds: part.seconds),
-            ],
-          )
-        else if (!group.numbers.contains(item.number))
-          item,
-    ];
-  }
-}
-
-/// Films of one piece that the wall shows as a single item.
-class _JoinGroup {
-  const _JoinGroup({required this.numbers, required this.poster});
-
-  final List<int> numbers;
-  final String poster;
 }

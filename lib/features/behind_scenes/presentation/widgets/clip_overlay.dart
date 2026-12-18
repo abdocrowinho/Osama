@@ -8,6 +8,8 @@ import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.da
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_padding.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_playback_controls.dart';
 import 'package:osama_marble/features/behind_scenes/presentation/widgets/clip_sequence.dart';
+import 'package:osama_marble/features/behind_scenes/domain/usecases/get_clips.dart';
+import 'package:osama_marble/app/di/injector.dart';
 import 'package:video_player/video_player.dart';
 
 class ClipOverlay extends StatefulWidget {
@@ -66,9 +68,13 @@ class _ClipOverlayState extends State<ClipOverlay> {
     _sequence?.dispose();
     _sequence = null;
     if (_disposed || generation != _generation) return;
-    final parts = _item.parts;
-    if (parts != null) {
-      final sequence = ClipSequence(parts);
+    if (_item.isGroup) {
+      final sequence = ClipSequence(
+        groupId: _item.groupId!,
+        partCount: _item.partCount!,
+        totalSeconds: _item.seconds,
+        loadPart: serviceLocator<GetClips>().fetchGroupPart,
+      );
       _sequence = sequence;
       try {
         await sequence.start();
