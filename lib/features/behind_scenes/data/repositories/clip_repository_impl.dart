@@ -48,7 +48,10 @@ class ClipRepositoryImpl implements ClipRepository {
   }) async {
     final json = await _webServices.getJson(
       _endpoint,
-      queryParameters: {if (limit != null) 'limit': '$limit'},
+      queryParameters: {
+        'format': 'groups',
+        if (limit != null) 'limit': '$limit',
+      },
     );
     final list = _parse(json);
     if (list.isEmpty) throw Exception('bts-list returned no clips');
