@@ -53,6 +53,7 @@ class ClipSequence {
         if (offset != null) {
           _pendingSeekPosition = part.position;
           _pendingSeekStart = part.startSeconds;
+          _partOffsetSeconds = part.offsetInPart;
         }
         if (offset != null && part.offsetInPart > 0) {
           await controller.seekTo(
@@ -127,6 +128,7 @@ class ClipSequence {
   }
 
   double _completedSeconds = 0;
+  double _partOffsetSeconds = 0;
 
   Future<void> _advance() async {
     _advancing = true;
@@ -138,7 +140,8 @@ class ClipSequence {
         await next.dispose();
         return;
       }
-      _completedSeconds += previousDuration / 1000;
+      _completedSeconds += (previousDuration / 1000) - _partOffsetSeconds;
+      _partOffsetSeconds = 0;
       await next.play();
       _show(nextPosition, next);
     } finally {
@@ -168,6 +171,9 @@ class ClipSequence {
     }
     final responsePosition = _pendingSeekPosition;
     _completedSeconds = _pendingSeekStart;
+    _partOffsetSeconds = current.value?.value.position.inMilliseconds == null
+        ? 0
+        : _partOffsetSeconds;
     if (wasPlaying) await controller.play();
     _show(responsePosition, controller);
   }
