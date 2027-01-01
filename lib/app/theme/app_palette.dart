@@ -46,7 +46,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textPrimary: AppColors.textDark,
     textSecondary: AppColors.textSecondaryLight,
     muted: AppColors.mutedLight,
-    soft: AppColors.mutedDark,
+    soft: AppColors.softLight,
     brass: AppColors.brassLight,
     hairline: AppColors.hairlineLight,
     hairlineOnPanel: AppColors.dividerLight,
