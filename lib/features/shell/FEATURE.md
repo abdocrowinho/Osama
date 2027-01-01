@@ -12,3 +12,5 @@ UI: `pages/site_page.dart`, `widgets/nav_bar.dart`, `mobile_menu.dart`, `site_fo
 
 - `activeSection` is updated by the home scroll spy and by standalone page entry; the cubit emits only when it changes.
 - `SiteScaffold` owns the standalone-page navigation chrome. A different section request pops the standalone route, waits for `ModalRoute.completed`, then dispatches the home section intent. A guard prevents duplicate pop handling while the route is leaving.
+
+- Home sections are wrapped in `MarbleBackground` with alternating light/dark palette surfaces; navigation, footer and active links use theme accent tokens.
