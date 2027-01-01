@@ -46,7 +46,7 @@ class _MarbleVeinPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = fill);
-    final scale = math.max(size.width / 600, size.height / 600);
+    final scale = math.max(size.width / 600, size.height / 600).toDouble();
     final dx = (size.width - 600 * scale) / 2;
     final dy = (size.height - 600 * scale) / 2;
     canvas.save();
