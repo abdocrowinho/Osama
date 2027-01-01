@@ -75,9 +75,7 @@ class _PinnedMediaCardState extends State<PinnedMediaCard> {
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF5B4632).withValues(
-                          alpha: hovered ? .22 : .13,
-                        ),
+                        color: const Color(0xFF5B4632).withOpacity(hovered ? .22 : .13),
                         blurRadius: hovered ? 30 : 18,
                         offset: Offset(0, hovered ? 18 : 9),
                       ),
@@ -168,7 +166,7 @@ class _GlossyPin extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: color.withValues(alpha: .42),
+                color: color.withOpacity(.42),
                 blurRadius: 12,
                 spreadRadius: 2,
               ),
