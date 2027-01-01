@@ -28,6 +28,19 @@ const workRotations = <double>[
   -6, 5, -4, 6, -7, 4, -5, 7, -4, 6, -6, 5, -5, -3,
 ];
 
+/// Height the shared hanging card actually draws at a given width: 12 px of
+/// padding above and below, a 5:4 media window inset by that padding, and the
+/// 34 px caption strip. The layout reserves exactly this, so a card fills its
+/// slot and the connecting threads land on the card edge.
+double polaroidCardHeight(double cardWidth) => cardWidth * .8 + 38.8;
+
+/// Desktop cards are drawn well above the base size: 4/3 over the original
+/// card, then another 30% on top of that at his word.
+const double _desktopCardScale = 4 / 3 * 1.3;
+
+/// Cards per row on a desktop grid.
+const int desktopCardsPerRow = 4;
+
 double _frac(double value) => value - value.truncateToDouble();
 
 double _signedHash(int index, double frequency, double multiplier) =>
@@ -49,11 +62,11 @@ WorksLayoutResult desktopWorksLayout({
   final cellWidth = windowWidth / columns;
   final cellHeight = windowHeight / rows;
   final cardWidth = _fitDesktopCardWidth(
-    (windowWidth * .095).clamp(118.0, 175.0).toDouble(),
+    ((windowWidth * .095).clamp(118.0, 175.0) * _desktopCardScale).toDouble(),
     cellWidth,
     cellHeight,
   );
-  final cardHeight = (cardWidth - 12) / 1.18 + 28;
+  final cardHeight = polaroidCardHeight(cardWidth);
   final centers = _desktopCenters(
     count,
     columns,
@@ -82,11 +95,10 @@ WorksLayoutResult _emptyDesktopLayout(double width, double height) =>
       rotations: const [],
     );
 
+/// Desktop grids run four cards to a row, at his word, however many items
+/// there are: the row count follows from that.
 int _desktopColumns(int count, double width, double height) =>
-    math.min(
-      count,
-      math.max(1, (math.sqrt(count * width / height)).ceil()),
-    ).toInt();
+    math.min(count, desktopCardsPerRow);
 
 double _fitDesktopCardWidth(
   double preferred,
@@ -108,7 +120,7 @@ double _fitDesktopCardWidth(
 }
 
 bool _fitsDesktopCard(double width, double cellWidth, double cellHeight) {
-  final height = (width - 12) / 1.18 + 28;
+  final height = polaroidCardHeight(width);
   final radians = 7 * math.pi / 180;
   final rotatedWidth = width * math.cos(radians) +
       height * math.sin(radians);
