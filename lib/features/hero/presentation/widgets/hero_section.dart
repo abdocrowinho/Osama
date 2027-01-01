@@ -87,7 +87,7 @@ class _HeroCopy extends StatelessWidget {
             child: Text(
               'الرخام…\nحين تصبح التفاصيل فنّاً',
               style: AppText.display(
-                Layout.isMobile(context) ? 38 : 52,
+                Layout.isMobile(context) ? 34 : 52,
                 color: context.palette.textPrimary,
               ),
             ),
