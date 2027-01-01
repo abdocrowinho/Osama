@@ -22,7 +22,7 @@ class MarbleCatalogSection extends StatelessWidget {
   static String _inquiryMessage(MarbleItem item) => 'السلام عليكم، عايز أستفسر عن رخام ${item.nameAr}. متوفر عندكم؟';
   @override Widget build(BuildContext context) {
     final cubit = context.read<MarbleCatalogCubit>();
-    return Container(color: context.palette.background, padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)), child: PageWidth(child: Directionality(textDirection: TextDirection.rtl, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Container(color: Colors.transparent, padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)), child: PageWidth(child: Directionality(textDirection: TextDirection.rtl, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SectionHeading(number: '٠٧', label: 'كتالوج الخامات', title: 'اختار الرخام المناسب'),
       const SizedBox(height: 12), Text('اكتشف أنواع الرخام ومميزاتها.', style: AppText.body(14, color: context.palette.muted)),
       const SizedBox(height: 24),
