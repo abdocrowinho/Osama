@@ -25,7 +25,7 @@ class _ServicesSectionState extends State<ServicesSection> {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return Container(
-      color: context.palette.background,
+      color: Colors.transparent,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: BlocBuilder<ContentCubit, ContentState>(
@@ -232,7 +232,7 @@ class _ScopeChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: context.palette.surface,
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(7),
           border: Border.all(color: context.palette.hairline),
         ),
