@@ -25,7 +25,7 @@ class AboutSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: context.palette.surface,
+        color: Colors.transparent,
         padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
         child: PageWidth(
           child: Column(
