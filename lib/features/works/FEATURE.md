@@ -42,3 +42,7 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 ## API integration
 
 - Requests use the shared injected `WebServices` client. Repository instances are registered centrally and reused by home and standalone views; feature widgets no longer create or close HTTP clients.
+
+## Theme
+
+- The Works home section is rendered on the alternate static marble background; its card/photo presentation and layout remain unchanged.
