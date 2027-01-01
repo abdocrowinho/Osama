@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/core/widgets/brand_mark.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
@@ -83,8 +82,8 @@ class _Logo extends StatelessWidget {
                 painter: BrandMarkPainter(
                   color: color,
                   dotColor: context.palette.isDark
-                      ? AppColors.logoRedDark
-                      : AppColors.logoRedLight,
+                      ? context.palette.brass
+                      : context.palette.brass,
                 ),
               ),
               const SizedBox(width: 12),
@@ -167,7 +166,7 @@ class _NavLinkState extends State<_NavLink> {
               duration: const Duration(milliseconds: 150),
               style: AppText.body(
                 13,
-                color: widget.active ? AppColors.brandColor : (_hovered ? context.palette.brass : widget.color),
+                color: widget.active ? context.palette.brass : (_hovered ? context.palette.brass : widget.color),
                 weight: _hovered ? FontWeight.w500 : FontWeight.w400,
               ),
               child: Text(widget.label),
