@@ -21,7 +21,6 @@ class EnglandRouteText {
 
   static const String _sourceText =
       'من السيدة عائشة لمدينة مانشستر في إنجلترا';
-  static const Color _red = Color(0xFFE5253A);
 
   // Words (by index in `_sourceText`) painted in the accent colour.
   static const Set<int> _accentWords = {0, 1, 2, 4};
@@ -95,7 +94,7 @@ class EnglandRouteText {
         accentWords: _accentWords,
         redWord: _redWord,
         redIndices: redIndices.toSet(),
-        tracking: _desktopFontSize * .2,
+        tracking: 0,
       );
 
   _StackedLayout _stackedLayout(_Palette palette) =>
@@ -271,8 +270,7 @@ class EnglandRouteYear {
     final value = progress.clamp(0.0, 1.0).toDouble();
     if (value < .34) return;
 
-    // The year is always red, never the theme accent.
-    final palette = _Palette(_red, _red, outline);
+    final palette = _Palette(color, color, outline);
     if (_palette != palette) {
       _palette = palette;
       _layout = null;
@@ -291,7 +289,7 @@ class EnglandRouteYear {
       accentWords: const {0},
       redWord: -1,
       redIndices: const <int>{},
-      tracking: size * .2,
+      tracking: 0,
     );
 
     final opacity = ((value - .34) / .4).clamp(0.0, 1.0).toDouble();
@@ -388,7 +386,7 @@ class _CurvedLayout {
       for (var i = 0; i < word.length; i++) {
         final shaped = _shaped(word, i);
         final color = w == redWord && redIndices.contains(i)
-            ? EnglandRouteText._red
+            ? palette.accent
             : accentWords.contains(w)
                 ? palette.accent
                 : palette.ink;
@@ -398,7 +396,6 @@ class _CurvedLayout {
             _painter(
               shaped,
               TextStyle(
-                fontFamily: 'Ruqaa',
                 fontSize: fontSize,
                 foreground: stroke,
               ),
