@@ -239,7 +239,7 @@ class _SitePageState extends State<SitePage> {
           _section(SiteSection.pricing, const PricingSection()),
           _section(SiteSection.marbleCatalog, BlocProvider(create: (_) => serviceLocator<MarbleCatalogCubit>()..load(), child: const MarbleCatalogSection())),
           _section(SiteSection.contact, const ContactSection()),
-          const SiteFooter(),
+          MarbleBackground(alternate: true, child: const SiteFooter()),
         ]),
       ); 
 }
