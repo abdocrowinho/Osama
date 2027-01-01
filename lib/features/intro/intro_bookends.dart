@@ -49,7 +49,7 @@ class IntroBookendScene extends StatelessWidget {
               ),
             ),
             SizedBox(height: size.height * .03),
-            _title(),
+            _title(context),
           ],
         ),
       ),
@@ -100,8 +100,8 @@ class IntroBookendScene extends StatelessWidget {
               style: style,
               children: opening
                   ? const [TextSpan(text: 'أسامة غريب')]
-                  : const [
-                      TextSpan(text: 'الرخام..'),
+                  : [
+                      const TextSpan(text: 'الرخام..'),
                       TextSpan(text: 'فن', style: TextStyle(color: context.palette.brass)),
                     ],
             ),
