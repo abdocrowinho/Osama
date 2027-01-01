@@ -15,7 +15,7 @@ abstract final class AppColors {
   static const dividerDark = Color(0x21FFFFFF);
 
   // Compatibility aliases for existing widgets while the palette is migrated.
-  static const surfaceLight = backgroundLight;
+  static const surfaceLight = alternateLight;
   static const surfaceDark = alternateDark;
   static const panelLight = alternateLight;
   static const panelDark = alternateDark;
