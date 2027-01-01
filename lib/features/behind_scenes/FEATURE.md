@@ -14,3 +14,4 @@ Standalone clip cards use the shared core `MediaGridCard`; tapping a card opens 
 - Requests use the shared injected `WebServices` client.
 - Clip names come only from the API response field `title_ar`; Flutter has no local group mapping or title map.
 - Group posters, order, and total duration are provided by Supabase. The API does not send part video URLs in the list response.
+\n## Shared hanging cards\n\n- Home Works photos and Behind-the-scenes clips use the same core `PinnedMediaCard` shell, so their dimensions, rounded glass surface, media crop, caption typography, pin treatment, and hover/press scale stay consistent.\n- Video initialization remains lazy and starts only after the clip is opened; poster, duration, fallback URL, and single-playing-clip coordination remain in `ClipPolaroid`.\n- The shared card reduces blur on narrow screens and respects the system reduce-motion preference.\n
