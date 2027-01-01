@@ -162,9 +162,10 @@ class _ServiceRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.title,
-                  style: AppText.display(
-                    Layout.isMobile(context) ? 23 : 29,
+                  style: AppText.body(
+                    21,
                     color: context.palette.textPrimary,
+                    weight: FontWeight.w500,
                   ),
                 ),
               ),
