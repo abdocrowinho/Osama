@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_reveal.dart';
@@ -49,7 +49,7 @@ class IntroBookendScene extends StatelessWidget {
               ),
             ),
             SizedBox(height: size.height * .03),
-            _title(),
+            _title(context),
           ],
         ),
       ),
@@ -85,7 +85,7 @@ class IntroBookendScene extends StatelessWidget {
     );
   }
 
-  Widget _title() {
+  Widget _title(BuildContext context) {
     final style = AppText.display(_mobile ? 44 : 72, color: introText);
     return IntroReveal(
       animation: enter,
@@ -100,9 +100,9 @@ class IntroBookendScene extends StatelessWidget {
               style: style,
               children: opening
                   ? const [TextSpan(text: 'أسامة غريب')]
-                  : const [
-                      TextSpan(text: 'الرخام..'),
-                      TextSpan(text: 'فن', style: const TextStyle(color: AppColors.brandColor)),
+                  : [
+                      const TextSpan(text: 'الرخام..'),
+                      TextSpan(text: 'فن', style: TextStyle(color: context.palette.brass)),
                     ],
             ),
             textDirection: TextDirection.rtl,
@@ -111,12 +111,7 @@ class IntroBookendScene extends StatelessWidget {
           Text(
             opening ? 'MARBLE · GRANITE · STONE' : 'OSAMA GHAREEB',
             textDirection: TextDirection.ltr,
-            style: const TextStyle(
-              color: introGold,
-              fontFamily: 'ReemKufi',
-              fontSize: 12,
-              letterSpacing: 5,
-            ),
+            style: AppText.label(color: context.palette.muted),
           ),
         ],
       ),

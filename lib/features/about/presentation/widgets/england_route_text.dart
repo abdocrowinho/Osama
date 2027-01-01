@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Paints the England route caption.
 ///
@@ -20,7 +21,6 @@ class EnglandRouteText {
 
   static const String _sourceText =
       'من السيدة عائشة لمدينة مانشستر في إنجلترا';
-  static const Color _red = Color(0xFFE5253A);
 
   // Words (by index in `_sourceText`) painted in the accent colour.
   static const Set<int> _accentWords = {0, 1, 2, 4};
@@ -94,7 +94,7 @@ class EnglandRouteText {
         accentWords: _accentWords,
         redWord: _redWord,
         redIndices: redIndices.toSet(),
-        tracking: _desktopFontSize * .2,
+        tracking: 0,
       );
 
   _StackedLayout _stackedLayout(_Palette palette) =>
@@ -253,7 +253,6 @@ class EnglandRouteYear {
 
   final String text;
 
-  static const Color _red = Color(0xFFE5253A);
 
   _CurvedLayout? _layout;
   _Palette? _palette;
@@ -270,8 +269,7 @@ class EnglandRouteYear {
     final value = progress.clamp(0.0, 1.0).toDouble();
     if (value < .34) return;
 
-    // The year is always red, never the theme accent.
-    final palette = _Palette(_red, _red, outline);
+    final palette = _Palette(color, color, outline);
     if (_palette != palette) {
       _palette = palette;
       _layout = null;
@@ -290,7 +288,7 @@ class EnglandRouteYear {
       accentWords: const {0},
       redWord: -1,
       redIndices: const <int>{},
-      tracking: size * .2,
+      tracking: 0,
     );
 
     final opacity = ((value - .34) / .4).clamp(0.0, 1.0).toDouble();
@@ -377,7 +375,7 @@ class _CurvedLayout {
   }) {
     final stroke = _strokePaint(palette.outline);
     TextStyle style(Color color) =>
-        TextStyle(fontFamily: 'Ruqaa', fontSize: fontSize, color: color);
+        GoogleFonts.alexandria(fontSize: fontSize, color: color);
 
     final words = text.split(' ');
     final built = <_Glyph>[]; // reading order: first glyph is the rightmost
@@ -387,7 +385,7 @@ class _CurvedLayout {
       for (var i = 0; i < word.length; i++) {
         final shaped = _shaped(word, i);
         final color = w == redWord && redIndices.contains(i)
-            ? EnglandRouteText._red
+            ? palette.accent
             : accentWords.contains(w)
                 ? palette.accent
                 : palette.ink;
@@ -397,7 +395,6 @@ class _CurvedLayout {
             _painter(
               shaped,
               TextStyle(
-                fontFamily: 'Ruqaa',
                 fontSize: fontSize,
                 foreground: stroke,
               ),
@@ -501,7 +498,7 @@ class _StackedLayout {
         accentWords: segment.accent ? const {0} : const <int>{},
         redWord: segment.red ? 0 : -1,
         redIndices: redIndices,
-        tracking: fontSize * .2,
+        tracking: 0,
       );
       rows.add(
         _StackedRow(layout, layout.width, layout.height, layout.maxBaseline),

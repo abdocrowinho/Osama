@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/features/shell/presentation/cubit/shell_cubit.dart';
 import 'package:osama_marble/features/shell/presentation/intent/shell_intent.dart';
 import 'package:osama_marble/features/shell/presentation/state/shell_state.dart';
@@ -42,12 +43,7 @@ class ThemeToggle extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(
                   state.isDarkTheme ? 'نهاري' : 'ليلي',
-                  style: TextStyle(
-                    fontFamily: 'ReemKufi',
-                    fontSize: 15,
-                    height: 1.4,
-                    color: color,
-                  ),
+                  style: AppText.body(15, color: color),
                 ),
               ],
             ]),

@@ -25,7 +25,7 @@ class _ServicesSectionState extends State<ServicesSection> {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return Container(
-      color: context.palette.background,
+      color: Colors.transparent,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: BlocBuilder<ContentCubit, ContentState>(
@@ -162,9 +162,10 @@ class _ServiceRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   item.title,
-                  style: AppText.display(
-                    Layout.isMobile(context) ? 23 : 29,
+                  style: AppText.body(
+                    21,
                     color: context.palette.textPrimary,
+                    weight: FontWeight.w500,
                   ),
                 ),
               ),

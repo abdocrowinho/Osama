@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/features/intro/intro_math.dart';
 import 'package:osama_marble/features/intro/intro_reveal.dart';
 import 'package:osama_marble/features/intro/intro_scenes.dart';
@@ -30,7 +31,7 @@ class IntroCopy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lines = <Widget>[
-      _tag(),
+      _tag(context),
       _title(),
       _description(),
       if (scene.quote != null) _quote(),
@@ -57,16 +58,10 @@ class IntroCopy extends StatelessWidget {
     );
   }
 
-  Widget _tag() => Text(
+  Widget _tag(BuildContext context) => Text(
         scene.tag,
         textAlign: _align,
-        style: const TextStyle(
-          color: const Color(0xFFB8860B),
-          fontFamily: 'ReemKufi',
-          fontSize: 11,
-          letterSpacing: 4,
-          fontWeight: FontWeight.w500,
-        ),
+        style: AppText.label(color: context.palette.brass),
       );
 
   Widget _title() {

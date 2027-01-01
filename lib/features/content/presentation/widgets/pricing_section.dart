@@ -19,7 +19,7 @@ class PricingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        color: context.palette.panel,
+        color: Colors.transparent,
         padding:
             EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
         child: PageWidth(

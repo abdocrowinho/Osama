@@ -14,7 +14,7 @@ class ContactSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return Container(
-      color: context.palette.surface,
+      color: Colors.transparent,
       padding: EdgeInsets.symmetric(vertical: Layout.sectionSpacing(context)),
       child: PageWidth(
         child: Column(

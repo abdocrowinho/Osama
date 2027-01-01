@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
 
 abstract final class AppTheme {
@@ -16,6 +17,12 @@ abstract final class AppTheme {
       surface: palette.surface,
       onSurface: palette.textPrimary,
     );
+    final textTheme = GoogleFonts.alexandriaTextTheme(
+      palette.isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme,
+    ).apply(
+      bodyColor: palette.textPrimary,
+      displayColor: palette.textPrimary,
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -23,6 +30,9 @@ abstract final class AppTheme {
       brightness: palette.isDark ? Brightness.dark : Brightness.light,
       scaffoldBackgroundColor: palette.background,
       canvasColor: palette.background,
+      textTheme: textTheme,
+      fontFamily: GoogleFonts.alexandria().fontFamily,
+      dividerColor: palette.hairline,
       splashFactory: NoSplash.splashFactory,
       highlightColor: Colors.transparent,
       extensions: <ThemeExtension<dynamic>>[palette],

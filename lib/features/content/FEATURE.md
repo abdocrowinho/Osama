@@ -9,3 +9,5 @@ Clean architecture
 - `data/repositories/site_content_repository_impl.dart`: the texts. Prices list is empty on purpose; add `PriceItem`s there and the Pricing section shows them.
 
 MVI flow: `ContentStarted` intent -> `ContentCubit` -> `ContentState(content)`. No events (`Never`).
+
+- Services, Process and Pricing inherit alternating static marble section backgrounds; service list labels use Alexandria medium at 21 px.

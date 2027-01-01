@@ -21,7 +21,7 @@ class NavBar extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<ShellCubit, ShellState>(
         builder: (context, state) {
-          final color = onIntro ? const Color(0xFFF3ECE1) : context.palette.textPrimary;
+          final color = onIntro ? AppColors.textLight : context.palette.textPrimary;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 350),
             height: 72,
@@ -82,9 +82,7 @@ class _Logo extends StatelessWidget {
                 size: const Size(29, 38),
                 painter: BrandMarkPainter(
                   color: color,
-                  dotColor: context.palette.isDark
-                      ? AppColors.logoRedDark
-                      : AppColors.logoRedLight,
+                  dotColor: context.palette.brass,
                 ),
               ),
               const SizedBox(width: 12),
@@ -167,7 +165,7 @@ class _NavLinkState extends State<_NavLink> {
               duration: const Duration(milliseconds: 150),
               style: AppText.body(
                 13,
-                color: widget.active ? AppColors.brandColor : (_hovered ? context.palette.brass : widget.color),
+                color: widget.active ? context.palette.brass : (_hovered ? context.palette.brass : widget.color),
                 weight: _hovered ? FontWeight.w500 : FontWeight.w400,
               ),
               child: Text(widget.label),
@@ -212,7 +210,7 @@ class _SkipIntroButton extends StatelessWidget {
               'تخطي المقدمة',
               style: AppText.body(
                 Layout.isMobile(context) ? 12 : 13,
-                color: const Color(0xFFF3ECE1),
+                color: AppColors.textLight,
                 weight: FontWeight.w500,
               ),
             ),

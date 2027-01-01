@@ -20,8 +20,8 @@ class SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final titleColor = dark ? palette.onPanel : palette.textPrimary;
-    final labelColor = dark ? palette.soft : palette.muted;
+    final titleColor = palette.brass;
+    final labelColor = palette.brass;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

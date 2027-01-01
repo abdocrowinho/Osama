@@ -17,3 +17,7 @@ The standalone catalog uses `SiteScaffold` with a wrapping card layout so each p
 - The local/imported badge overlays the image at the top-right with an 8 px inset. Text content uses 14 px padding, with the details and WhatsApp inquiry actions below the advantages.
 - Cards and details omit displayed prices, disadvantages, and source attribution; the card retains the marble's advantages.
 - On single-column layouts, the marble card grid uses the full available content width instead of a fixed 330 px cap, so the card matches the image/container width.
+
+## Theme
+
+- The catalog home section inherits the alternate marble surface and Alexandria typography from the site theme.

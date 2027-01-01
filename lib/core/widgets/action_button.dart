@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 
 enum ActionButtonStyle { solidLight, outlineLight, solidDark, outlineDark, outlineIntro }
@@ -34,7 +35,7 @@ class _ActionButtonState extends State<ActionButton> {
 
   Color _baseColor(AppPalette palette) =>
       widget.style == ActionButtonStyle.outlineIntro
-          ? Colors.white
+          ? AppColors.textLight
           : (_onDarkBackground ? palette.onPanel : palette.textPrimary);
 
   Color _background(AppPalette palette) {
@@ -45,7 +46,7 @@ class _ActionButtonState extends State<ActionButton> {
     }
     return _hovered
         ? (widget.style == ActionButtonStyle.outlineIntro
-            ? Colors.white.withValues(alpha: 0.12)
+            ? AppColors.textLight.withValues(alpha: 0.12)
             : palette.brass.withValues(alpha: 0.08))
         : Colors.transparent;
   }
@@ -53,8 +54,8 @@ class _ActionButtonState extends State<ActionButton> {
   Color _foreground(AppPalette palette) {
     if (!_solid) {
       return widget.style == ActionButtonStyle.outlineIntro
-          ? Colors.white
-          : palette.textPrimary;
+          ? AppColors.textLight
+          : palette.brass;
     }
     if (_hovered) {
       return _onDarkBackground ? palette.panel : palette.onPanel;
@@ -87,8 +88,8 @@ class _ActionButtonState extends State<ActionButton> {
               color: _solid
                   ? (_hovered ? palette.brass : base)
                   : (widget.style == ActionButtonStyle.outlineIntro
-                      ? Colors.white
-                      : palette.hairline),
+                      ? AppColors.textLight
+                      : palette.brass),
             ),
           ),
           child: Row(
@@ -109,7 +110,7 @@ class _ActionButtonState extends State<ActionButton> {
                 color: _solid
                     ? foreground
                     : (widget.style == ActionButtonStyle.outlineIntro
-                        ? Colors.white
+                        ? AppColors.textLight
                         : palette.brass),
               ),
             ],

@@ -10,6 +10,7 @@ import 'package:osama_marble/core/mvi/event_listener.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/network/home_request_sequence.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
+import 'package:osama_marble/core/widgets/marble_background.dart';
 import 'package:osama_marble/features/about/presentation/widgets/about_section.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/event/contact_event.dart';
@@ -157,8 +158,17 @@ class _SitePageState extends State<SitePage> {
     }
   }
 
-  Widget _section(SiteSection section, Widget child) =>
-      KeyedSubtree(key: _keys[section], child: child);
+  Widget _section(SiteSection section, Widget child) => KeyedSubtree(
+        key: _keys[section],
+        child: MarbleBackground(
+          alternate: switch (section) {
+            SiteSection.about || SiteSection.works || SiteSection.process ||
+            SiteSection.marbleCatalog => true,
+            _ => false,
+          },
+          child: child,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -183,8 +193,8 @@ class _SitePageState extends State<SitePage> {
             child: Stack(children: [
               _buildScroll(),
               if (!_introReady)
-                const Positioned.fill(
-                  child: ColoredBox(color: Color(0xFF0B0B0B)),
+                Positioned.fill(
+                  child: ColoredBox(color: context.palette.background),
                 ),
               if (_introReady && !_introReleased)
                 Positioned.fill(
@@ -229,7 +239,7 @@ class _SitePageState extends State<SitePage> {
           _section(SiteSection.pricing, const PricingSection()),
           _section(SiteSection.marbleCatalog, BlocProvider(create: (_) => serviceLocator<MarbleCatalogCubit>()..load(), child: const MarbleCatalogSection())),
           _section(SiteSection.contact, const ContactSection()),
-          const SiteFooter(),
+          MarbleBackground(alternate: true, child: const SiteFooter()),
         ]),
       ); 
 }

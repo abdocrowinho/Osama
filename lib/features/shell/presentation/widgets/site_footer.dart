@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
-import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/core/widgets/brand_mark.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
@@ -17,7 +16,7 @@ class SiteFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<ShellCubit>();
     return Container(
-      color: context.palette.panel,
+      color: Colors.transparent,
       padding: const EdgeInsets.only(top: 56, bottom: 36),
       child: PageWidth(
         child: Column(children: [
@@ -35,8 +34,8 @@ class SiteFooter extends StatelessWidget {
                   painter: BrandMarkPainter(
                     color: context.palette.onPanel,
                     dotColor: context.palette.isDark
-                        ? AppColors.logoRedDark
-                        : AppColors.logoRedLight,
+                        ? context.palette.brass
+                        : context.palette.brass,
                   ),
                 ),
                 const SizedBox(width: 14),
