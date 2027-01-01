@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:path_drawing/path_drawing.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
@@ -45,10 +46,7 @@ class _MarbleVeinPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = fill);
-    final scale = (size.width / 600).clamp(0.0, double.infinity) >
-            (size.height / 600)
-        ? size.width / 600
-        : size.height / 600;
+    final scale = math.max(size.width / 600, size.height / 600);
     final dx = (size.width - 600 * scale) / 2;
     final dy = (size.height - 600 * scale) / 2;
     canvas.save();
