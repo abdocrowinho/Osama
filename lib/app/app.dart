@@ -1,5 +1,6 @@
 // Root widget: provides the cubits, both themes and the RTL Arabic setup.
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:osama_marble/app/di/injector.dart';
@@ -44,7 +45,7 @@ class MarbleApp extends StatelessWidget {
             themeMode: state.isDarkTheme ? ThemeMode.dark : ThemeMode.light,
             builder: (context, child) => MediaQuery.withNoTextScaling(
               child: DefaultTextStyle.merge(
-                style: TextStyle(color: context.palette.textPrimary),
+                style: GoogleFonts.alexandria(color: context.palette.textPrimary),
                 child: _TypeScale(child: child ?? const SizedBox.shrink()),
               ),
             ),
