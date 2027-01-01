@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_colors.dart';
 import 'package:osama_marble/core/widgets/brand_mark.dart';
 import 'package:osama_marble/app/theme/app_text.dart';
 import 'package:osama_marble/core/model/site_section.dart';
@@ -20,7 +21,7 @@ class NavBar extends StatelessWidget {
   Widget build(BuildContext context) =>
       BlocBuilder<ShellCubit, ShellState>(
         builder: (context, state) {
-          final color = onIntro ? const Color(0xFFF3ECE1) : context.palette.textPrimary;
+          final color = onIntro ? AppColors.textLight : context.palette.textPrimary;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 350),
             height: 72,
@@ -81,9 +82,7 @@ class _Logo extends StatelessWidget {
                 size: const Size(29, 38),
                 painter: BrandMarkPainter(
                   color: color,
-                  dotColor: context.palette.isDark
-                      ? context.palette.brass
-                      : context.palette.brass,
+                  dotColor: context.palette.brass,
                 ),
               ),
               const SizedBox(width: 12),
@@ -211,7 +210,7 @@ class _SkipIntroButton extends StatelessWidget {
               'تخطي المقدمة',
               style: AppText.body(
                 Layout.isMobile(context) ? 12 : 13,
-                color: const Color(0xFFF3ECE1),
+                color: AppColors.textLight,
                 weight: FontWeight.w500,
               ),
             ),
