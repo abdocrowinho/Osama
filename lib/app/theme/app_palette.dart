@@ -67,7 +67,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     soft: AppColors.softDark,
     brass: AppColors.brassDark,
     hairline: AppColors.hairlineDark,
-    hairlineOnPanel: Color(0x26FFFFFF),
+    hairlineOnPanel: Color(0x21FFFFFF),
     glassFill: Color(0xE6141414),
     glassBorder: Color(0x26FFFFFF),
     glassHighlight: Color(0x1AFFFFFF),
