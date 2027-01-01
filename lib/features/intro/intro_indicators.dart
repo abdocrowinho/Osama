@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_text.dart';
 
 class IntroIndicators extends StatefulWidget {
   const IntroIndicators({super.key, required this.index, required this.target, required this.busy, required this.size});
@@ -39,7 +41,7 @@ class _IntroIndicatorsState extends State<IntroIndicators> with SingleTickerProv
               height: i == active ? 34 : 18,
               margin: const EdgeInsets.symmetric(vertical: 5),
               decoration: BoxDecoration(
-                color: i == active ? const Color(0xFFE8E8E8) : Colors.white.withValues(alpha: .42),
+                color: i == active ? context.palette.brass : context.palette.muted.withValues(alpha: .42),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -51,14 +53,14 @@ class _IntroIndicatorsState extends State<IntroIndicators> with SingleTickerProv
           left: 0,
           right: 0,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Text('SCROLL', style: TextStyle(color: Color(0xFFC9A96A), fontSize: 10, letterSpacing: 5, fontFamily: 'Plex')),
+            Text('SCROLL', style: AppText.label(color: context.palette.brass)),
             const SizedBox(height: 12),
             AnimatedBuilder(
               animation: _hint,
               builder: (context, _) => Container(
                 width: 1,
                 height: 30 * _hint.value,
-                color: const Color(0xFFC9A96A),
+                color: context.palette.brass,
               ),
             ),
           ]),
