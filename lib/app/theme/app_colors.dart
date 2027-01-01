@@ -7,6 +7,7 @@ abstract final class AppColors {
   static const alternateDark = Color(0xFF161616);
   static const textLight = Color(0xFFF2F2F2);
   static const textDark = Color(0xFF171717);
+  static const brandColor = accentLight;
   static const mutedLight = Color(0xFFA5A5A5);
   static const mutedDark = Color(0xFF666666);
   static const accentLight = Color(0xFF8C5A2B);
