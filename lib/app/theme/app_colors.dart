@@ -8,8 +8,8 @@ abstract final class AppColors {
   static const textLight = Color(0xFFF2F2F2);
   static const textDark = Color(0xFF171717);
   static const brandColor = accentLight;
-  static const mutedLight = Color(0xFFA5A5A5);
-  static const mutedDark = Color(0xFF666666);
+  static const mutedLight = Color(0xFF666666);
+  static const mutedDark = Color(0xFFA5A5A5);
   static const accentLight = Color(0xFF8C5A2B);
   static const accentDark = Color(0xFF86BFAE);
   static const dividerLight = Color(0x12000000);
@@ -20,10 +20,10 @@ abstract final class AppColors {
   static const surfaceDark = alternateDark;
   static const panelLight = alternateLight;
   static const panelDark = alternateDark;
-  static const textSecondaryLight = mutedDark;
-  static const textSecondaryDark = mutedLight;
-  static const softLight = mutedDark;
-  static const softDark = mutedLight;
+  static const textSecondaryLight = mutedLight;
+  static const textSecondaryDark = mutedDark;
+  static const softLight = mutedLight;
+  static const softDark = mutedDark;
   static const brassLight = accentLight;
   static const brassDark = accentDark;
   static const hairlineLight = dividerLight;
