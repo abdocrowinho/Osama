@@ -41,7 +41,7 @@ class _IntroIndicatorsState extends State<IntroIndicators> with SingleTickerProv
               height: i == active ? 34 : 18,
               margin: const EdgeInsets.symmetric(vertical: 5),
               decoration: BoxDecoration(
-                color: i == active ? context.palette.brass : context.palette.muted.withValues(alpha: .42),
+                color: i == active ? context.palette.textPrimary : context.palette.muted.withValues(alpha: .42),
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
@@ -53,14 +53,14 @@ class _IntroIndicatorsState extends State<IntroIndicators> with SingleTickerProv
           left: 0,
           right: 0,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('SCROLL', style: AppText.label(color: context.palette.brass)),
+            Text('SCROLL', style: AppText.label(color: context.palette.muted)),
             const SizedBox(height: 12),
             AnimatedBuilder(
               animation: _hint,
               builder: (context, _) => Container(
                 width: 1,
                 height: 30 * _hint.value,
-                color: context.palette.brass,
+                color: context.palette.muted,
               ),
             ),
           ]),
