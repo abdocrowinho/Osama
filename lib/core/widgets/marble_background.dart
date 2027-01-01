@@ -23,7 +23,7 @@ class MarbleBackground extends StatelessWidget {
     return RepaintBoundary(
       child: ClipRect(
         child: CustomPaint(
-        painter: _MarbleVeinPainter(fill: fill, vein: vein),
+          painter: _MarbleVeinPainter(fill: fill, vein: vein),
           child: child,
         ),
       ),
