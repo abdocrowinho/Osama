@@ -253,7 +253,6 @@ class EnglandRouteYear {
 
   final String text;
 
-  static const Color _red = Color(0xFFE5253A);
 
   _CurvedLayout? _layout;
   _Palette? _palette;
@@ -499,7 +498,7 @@ class _StackedLayout {
         accentWords: segment.accent ? const {0} : const <int>{},
         redWord: segment.red ? 0 : -1,
         redIndices: redIndices,
-        tracking: fontSize * .2,
+        tracking: 0,
       );
       rows.add(
         _StackedRow(layout, layout.width, layout.height, layout.maxBaseline),
