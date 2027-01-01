@@ -200,15 +200,14 @@ class _MarbleHeroButtonState extends State<_MarbleHeroButton> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    final dark = palette.isDark;
     final primary = widget.primary;
     final base = primary ? palette.textPrimary : palette.surface;
     final idleBorder = primary ? palette.textPrimary : palette.brass;
     final idleText = primary ? palette.background : palette.brass;
     final accent = palette.brass;
     final hoverFill = primary
-        ? gold
-        : Color.alphaBlend(gold.withValues(alpha: .10), base);
+        ? palette.muted
+        : Color.alphaBlend(accent.withValues(alpha: .08), base);
     final hoverText = primary ? palette.background : accent;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
