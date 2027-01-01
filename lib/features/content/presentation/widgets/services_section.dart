@@ -233,7 +233,7 @@ class _ScopeChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.transparent,
+          color: context.palette.surface,
           borderRadius: BorderRadius.circular(7),
           border: Border.all(color: context.palette.hairline),
         ),
