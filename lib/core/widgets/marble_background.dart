@@ -21,9 +21,11 @@ class MarbleBackground extends StatelessWidget {
         ? Colors.white.withValues(alpha: .07)
         : Colors.black.withValues(alpha: .065);
     return RepaintBoundary(
-      child: CustomPaint(
+      child: ClipRect(
+        child: CustomPaint(
         painter: _MarbleVeinPainter(fill: fill, vein: vein),
-        child: child,
+          child: child,
+        ),
       ),
     );
   }
