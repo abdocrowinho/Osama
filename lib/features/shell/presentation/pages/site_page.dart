@@ -10,6 +10,7 @@ import 'package:osama_marble/core/mvi/event_listener.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/network/home_request_sequence.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
+import 'package:osama_marble/core/widgets/marble_background.dart';
 import 'package:osama_marble/features/about/presentation/widgets/about_section.dart';
 import 'package:osama_marble/features/contact/presentation/cubit/contact_cubit.dart';
 import 'package:osama_marble/features/contact/presentation/event/contact_event.dart';
@@ -157,8 +158,17 @@ class _SitePageState extends State<SitePage> {
     }
   }
 
-  Widget _section(SiteSection section, Widget child) =>
-      KeyedSubtree(key: _keys[section], child: child);
+  Widget _section(SiteSection section, Widget child) => KeyedSubtree(
+        key: _keys[section],
+        child: MarbleBackground(
+          alternate: switch (section) {
+            SiteSection.about || SiteSection.works || SiteSection.process ||
+            SiteSection.marbleCatalog => true,
+            _ => false,
+          },
+          child: child,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
