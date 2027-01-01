@@ -18,7 +18,7 @@ class HeroSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final mobile = Layout.isMobile(context);
     return Container(
-      color: context.palette.background,
+      color: Colors.transparent,
       child: PageWidth(
         child: Padding(
           padding: EdgeInsets.only(
@@ -202,20 +202,14 @@ class _MarbleHeroButtonState extends State<_MarbleHeroButton> {
     final palette = context.palette;
     final dark = palette.isDark;
     final primary = widget.primary;
-    final base = primary
-        ? palette.panel
-        : (dark ? const Color(0xFF141414) : const Color(0xFFF5F5F3));
-    final idleBorder = primary
-        ? palette.panel
-        : (dark ? const Color(0x24FFFFFF) : const Color(0x1A202A25));
-    final idleText = primary ? palette.onPanel : palette.textPrimary;
-    // A true warm gold for the hover state: the palette's "brass" token is a
-    // muted sage (#5F6B60), which reads olive on this surface.
-    final gold = dark ? const Color(0xFFC9A75A) : const Color(0xFFB08D3F);
+    final base = primary ? palette.textPrimary : palette.surface;
+    final idleBorder = primary ? palette.textPrimary : palette.brass;
+    final idleText = primary ? palette.background : palette.brass;
+    final accent = palette.brass;
     final hoverFill = primary
         ? gold
         : Color.alphaBlend(gold.withValues(alpha: .10), base);
-    final hoverText = primary ? const Color(0xFF202A25) : gold;
+    final hoverText = primary ? palette.background : accent;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
@@ -233,12 +227,12 @@ class _MarbleHeroButtonState extends State<_MarbleHeroButton> {
             color: _hovered ? hoverFill : base,
             borderRadius: BorderRadius.circular(9),
             border: Border.all(
-              color: _hovered ? gold : idleBorder,
+              color: _hovered ? accent : idleBorder,
             ),
             boxShadow: _hovered
                 ? [
                     BoxShadow(
-                      color: gold.withValues(alpha: .26),
+                      color: accent.withValues(alpha: .18),
                       blurRadius: 18,
                       offset: const Offset(0, 7),
                     ),
