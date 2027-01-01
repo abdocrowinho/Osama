@@ -193,8 +193,8 @@ class _SitePageState extends State<SitePage> {
             child: Stack(children: [
               _buildScroll(),
               if (!_introReady)
-                const Positioned.fill(
-                  child: ColoredBox(color: Color(0xFF0B0B0B)),
+                Positioned.fill(
+                  child: ColoredBox(color: context.palette.background),
                 ),
               if (_introReady && !_introReleased)
                 Positioned.fill(
