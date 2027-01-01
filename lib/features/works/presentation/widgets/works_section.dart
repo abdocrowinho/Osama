@@ -15,7 +15,7 @@ class WorksSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BlocBuilder<WorksCubit, WorksState>(
         builder: (context, state) => ColoredBox(
-          color: context.palette.surface,
+          color: Colors.transparent,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
