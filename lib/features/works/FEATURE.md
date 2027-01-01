@@ -24,7 +24,7 @@ A gallery of all finished-work photos. It reuses the existing WorksCubit, WorkOp
 
 ## Cards and reduced motion
 
-- `WorkPolaroid` uses the photo the `works-list` endpoint returns through `LazyPhoto`, with a paper tone while it loads. It keeps a 1.18 image ratio, warm paper surface, 22 px caption area, 12 px radial pin, and local ValueNotifier hover state.
+- `WorkPolaroid` uses the photo returned by `works-list` through `LazyPhoto` and delegates its shared visual shell to core `PinnedMediaCard`. The shared shell owns the 5:4 media window, frosted surface, caption, glossy pin, rotation, tap, and responsive hover treatment.
 - Hovered cards move to the top of the existing Stack with stable keys, so their state is preserved and the same card animates in place. No duplicate hover overlay or opacity hiding is used.
 - Rotation and hover scale are both anchored at the top-center pin. The pin is outside the scale, the hover scale is 1.12, and MouseRegion tracks the resting rotated/unscaled card bounds to avoid edge flicker.
 - Tapping any card dispatches the existing `WorkOpened(number)`; Lightbox and its navigation/close behavior are unchanged.
