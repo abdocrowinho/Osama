@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:osama_marble/app/theme/app_palette.dart';
 
 /// Shared hanging-card shell used by photo and video items.
 class PinnedMediaCard extends StatefulWidget {
@@ -41,6 +42,8 @@ class _PinnedMediaCardState extends State<PinnedMediaCard> {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final palette = context.palette;
+    final dark = palette.isDark;
     final blur = MediaQuery.sizeOf(context).width < 640 ? 8.0 : 18.0;
     final hovered = _hovered && widget.hoverEnabled && !reduceMotion;
     final mediaWidth = widget.width - 24;
@@ -87,12 +90,12 @@ class _PinnedMediaCardState extends State<PinnedMediaCard> {
                       filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Theme.of(context).brightness == Brightness.dark
+                          color: dark
                               ? const Color(0x14FFFFFF)
                               : const Color(0x6BFFFFFF),
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: Theme.of(context).brightness == Brightness.dark
+                            color: dark
                                 ? const Color(0x47FFFFFF)
                                 : const Color(0xF2FFFFFF),
                           ),
@@ -119,10 +122,12 @@ class _PinnedMediaCardState extends State<PinnedMediaCard> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textDirection: TextDirection.rtl,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF28231E),
+                                      color: dark
+                                          ? palette.textPrimary
+                                          : const Color(0xFF28231E),
                                     ),
                                   ),
                                 ),
