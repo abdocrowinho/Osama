@@ -111,12 +111,7 @@ class IntroBookendScene extends StatelessWidget {
           Text(
             opening ? 'MARBLE · GRANITE · STONE' : 'OSAMA GHAREEB',
             textDirection: TextDirection.ltr,
-            style: const TextStyle(
-              color: introGold,
-              fontFamily: 'ReemKufi',
-              fontSize: 12,
-              letterSpacing: 5,
-            ),
+            style: AppText.label(color: context.palette.muted),
           ),
         ],
       ),
