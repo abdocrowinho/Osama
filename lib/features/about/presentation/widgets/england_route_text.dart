@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 /// Paints the England route caption.
 ///
@@ -377,7 +378,7 @@ class _CurvedLayout {
   }) {
     final stroke = _strokePaint(palette.outline);
     TextStyle style(Color color) =>
-        TextStyle(fontFamily: 'Ruqaa', fontSize: fontSize, color: color);
+        GoogleFonts.alexandria(fontSize: fontSize, color: color);
 
     final words = text.split(' ');
     final built = <_Glyph>[]; // reading order: first glyph is the rightmost
