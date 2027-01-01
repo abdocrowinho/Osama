@@ -5,3 +5,5 @@ The owner's own words, first person: born in El-Sayeda Aisha in 1966, started wo
 The England trip note is still a placeholder in `core/constants/placeholders.dart`; the owner will bring that text himself.
 
 No state. Pure presentation.
+
+- The England route caption uses Alexandria and the current theme accent rather than the former red route highlight.
