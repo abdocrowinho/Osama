@@ -73,6 +73,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     glassHighlight: Color(0x1AFFFFFF),
   );
 
+  /// Surfaces drawn over photos and video stay dark in both themes.
+  Color get heroBackground => AppColors.backgroundDark;
+  Color get heroText => AppColors.textLight;
+
   @override
   AppPalette copyWith({
     bool? isDark,

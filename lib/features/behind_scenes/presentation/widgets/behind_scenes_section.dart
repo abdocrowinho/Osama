@@ -5,7 +5,6 @@ import 'package:osama_marble/core/constants/home_preview.dart';
 import 'package:osama_marble/core/responsive/layout.dart';
 import 'package:osama_marble/core/widgets/scroll_offset_scope.dart';
 import 'package:osama_marble/core/widgets/section_heading.dart';
-import 'package:osama_marble/app/theme/app_palette.dart';
 import 'package:osama_marble/app/di/injector.dart';
 import 'package:osama_marble/features/behind_scenes/domain/usecases/get_clips.dart';
 import 'package:osama_marble/features/behind_scenes/domain/entities/clip_item.dart';
