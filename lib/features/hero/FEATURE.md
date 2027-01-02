@@ -1,9 +1,7 @@
 # hero
 
-Opening screen: looping lobby video (`assets/videos/hero.mp4`, muted, poster `hero_poster.jpg`), name, one line, two buttons.
-No state of its own. Buttons send intents to `ShellCubit` (go to works) and `ContactCubit` (open WhatsApp).
-Video loads through `core/widgets/loop_video.dart`, which shows the poster first and stays still when the device asks for reduced motion.
-
-## Theme
-
-- The hero home section inherits the base static marble background and Alexandria typography without changing its layout or copy.
+Opening screen: a framed picture beside the copy, showing a marble block that splits open as the page scrolls (`assets/videos/hero_vid.mp4`, poster `hero_vid_poster.jpg`).
+The section is 340% of the viewport tall. The picture stays pinned while the scroll offset (from `ScrollOffsetScope`) picks the video time; the video is only sought, never played.
+Encode a replacement with short keyframe spacing (`-g 4 -bf 0`) so seeking stays smooth.
+With reduced motion the scroll still drives the video, without smoothing.
+No state in a cubit. The button sends an intent to `ContactCubit` (open WhatsApp); the secondary link asks `ShellCubit` for the works section.
