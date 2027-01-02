@@ -1,6 +1,7 @@
 // Opening screen: a marble block that splits open as the visitor scrolls.
 // The picture stays pinned while the scroll offset picks the video frame.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -201,35 +202,54 @@ class _HeroSectionState extends State<HeroSection>
       constraints: const BoxConstraints(maxWidth: 760),
       child: AspectRatio(
         aspectRatio: mobile ? 1 : 4 / 3,
-        child: Stack(fit: StackFit.expand, children: [
-          RepaintBoundary(child: _picture(focus)),
-          const _Fade(Alignment.centerLeft, Alignment.centerRight),
-          const _Fade(Alignment.centerRight, Alignment.centerLeft),
-          const _Fade(Alignment.topCenter, Alignment.bottomCenter),
-          const _Fade(Alignment.bottomCenter, Alignment.topCenter),
-        ]),
+        child: Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              RepaintBoundary(child: ClipRect(child: _picture(focus))),
+              // The fades reach past the picture to hide its edge seam.
+              for (final (from, to) in const [
+                (Alignment.centerLeft, Alignment.centerRight),
+                (Alignment.centerRight, Alignment.centerLeft),
+                (Alignment.topCenter, Alignment.bottomCenter),
+                (Alignment.bottomCenter, Alignment.topCenter),
+              ])
+                Positioned(
+                  left: -2,
+                  top: -2,
+                  right: -2,
+                  bottom: -2,
+                  child: _Fade(from, to),
+                ),
+            ]),
       ),
     );
   }
 
+  /// Covers the box by sizing and placing the video directly. A scaled and
+  /// clipped platform view lands off screen on narrow web layouts.
   Widget _picture(Alignment focus) {
     final video = _video;
     if (!_ready || video == null) {
       return Image.asset(Assets.heroPoster, fit: BoxFit.cover, alignment: focus);
     }
-    final size = video.value.size;
-    return FittedBox(
-      fit: BoxFit.cover,
-      alignment: focus,
-      clipBehavior: Clip.hardEdge,
-      child: SizedBox(
-        width: size.width,
-        height: size.height,
-        child: VideoPlayer(video),
-      ),
-    );
+    final ratio = video.value.aspectRatio;
+    return LayoutBuilder(builder: (context, box) {
+      final width = math.max(box.maxWidth, box.maxHeight * ratio);
+      final height = width / ratio;
+      final offset = focus.alongOffset(
+          Offset(box.maxWidth - width, box.maxHeight - height));
+      return Stack(children: [
+        Positioned(
+          left: offset.dx,
+          top: offset.dy,
+          width: width,
+          height: height,
+          child: VideoPlayer(video),
+        ),
+      ]);
+    });
   }
-}
 
 /// Warm brown taken from the shadows of the quarry footage.
 const Color _backdrop = Color(0xFF1B130E);
