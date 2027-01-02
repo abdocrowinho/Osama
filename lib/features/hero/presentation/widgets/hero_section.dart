@@ -250,6 +250,7 @@ class _HeroSectionState extends State<HeroSection>
       ]);
     });
   }
+}
 
 /// Warm brown taken from the shadows of the quarry footage.
 const Color _backdrop = Color(0xFF1B130E);
