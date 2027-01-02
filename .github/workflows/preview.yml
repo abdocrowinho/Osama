@@ -1,0 +1,32 @@
+name: Preview redesign
+
+# Publishes this branch under /preview/ on GitHub Pages, beside the live site.
+on:
+  push:
+    branches:
+      - redesign/quarry
+
+permissions:
+  contents: write
+
+concurrency:
+  group: flutter-web-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release --base-href /Osama/preview/ --dart-define=API_BASE_URL=${{ vars.API_BASE_URL || 'https://pffnxgtxffjxhvocdfsw.supabase.co' }}
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: build/web
+          destination_dir: preview
