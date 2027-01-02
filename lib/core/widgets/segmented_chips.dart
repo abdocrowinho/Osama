@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:osama_marble/app/theme/app_palette.dart';
+import 'package:osama_marble/app/theme/app_text.dart';
 
 class SegmentedChipItem<T> {
   const SegmentedChipItem({required this.label, required this.value});
@@ -33,10 +34,17 @@ class SegmentedChips<T> extends StatelessWidget {
             label: Text(item.label),
             selected: selectedValue == item.value,
             onSelected: (_) => onSelected(item.value),
-            selectedColor: palette.soft,
-            labelStyle: TextStyle(
+            selectedColor: palette.brass,
+            backgroundColor: palette.surface,
+            showCheckmark: false,
+            shape: const StadiumBorder(),
+            side: BorderSide(
+              color: selectedValue == item.value ? palette.brass : palette.hairline,
+            ),
+            labelStyle: AppText.body(
+              13,
               color: selectedValue == item.value
-                  ? palette.textPrimary
+                  ? palette.background
                   : palette.textSecondary,
             ),
           ),
