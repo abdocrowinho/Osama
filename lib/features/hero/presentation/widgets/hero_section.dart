@@ -1,7 +1,6 @@
 // Opening screen: a marble block that splits open as the visitor scrolls.
 // The picture stays pinned while the scroll offset picks the video frame.
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -193,20 +192,18 @@ class _HeroSectionState extends State<HeroSection>
   }
 
   /// The picture at a size close to its own resolution, with its edges
-  /// fading into the backdrop.
+  /// fading into the backdrop. The box has the footage's own shape because a
+  /// clipped or oversized web video lands out of place on narrow screens.
   Widget _framed(BuildContext context) {
-    final mobile = Layout.isMobile(context);
-    // Keeps the block in frame when the sides are cropped.
-    final focus = Alignment(mobile ? -0.16 : -0.2, 0);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 760),
       child: AspectRatio(
-        aspectRatio: mobile ? 1 : 4 / 3,
+        aspectRatio: 4 / 3,
         child: Stack(
             fit: StackFit.expand,
             clipBehavior: Clip.none,
             children: [
-              RepaintBoundary(child: ClipRect(child: _picture(focus))),
+              RepaintBoundary(child: _picture()),
               // The fades reach past the picture to hide its edge seam.
               for (final (from, to) in const [
                 (Alignment.centerLeft, Alignment.centerRight),
@@ -226,29 +223,12 @@ class _HeroSectionState extends State<HeroSection>
     );
   }
 
-  /// Covers the box by sizing and placing the video directly. A scaled and
-  /// clipped platform view lands off screen on narrow web layouts.
-  Widget _picture(Alignment focus) {
+  Widget _picture() {
     final video = _video;
     if (!_ready || video == null) {
-      return Image.asset(Assets.heroPoster, fit: BoxFit.cover, alignment: focus);
+      return Image.asset(Assets.heroPoster, fit: BoxFit.cover);
     }
-    final ratio = video.value.aspectRatio;
-    return LayoutBuilder(builder: (context, box) {
-      final width = math.max(box.maxWidth, box.maxHeight * ratio);
-      final height = width / ratio;
-      final offset = focus.alongOffset(
-          Offset(box.maxWidth - width, box.maxHeight - height));
-      return Stack(children: [
-        Positioned(
-          left: offset.dx,
-          top: offset.dy,
-          width: width,
-          height: height,
-          child: VideoPlayer(video),
-        ),
-      ]);
-    });
+    return VideoPlayer(video);
   }
 }
 
