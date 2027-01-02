@@ -1,17 +1,17 @@
 import 'package:flutter/painting.dart';
 
 abstract final class AppColors {
-  static const backgroundLight = Color(0xFFFFFFFF);
-  static const backgroundDark = Color(0xFF101010);
-  static const alternateLight = Color(0xFFF6F6F4);
-  static const alternateDark = Color(0xFF161616);
-  static const textLight = Color(0xFFF2F2F2);
-  static const textDark = Color(0xFF171717);
+  static const backgroundLight = Color(0xFFF7F3EC);
+  static const backgroundDark = Color(0xFF0F0C09);
+  static const alternateLight = Color(0xFFFFFFFF);
+  static const alternateDark = Color(0xFF1A130C);
+  static const textLight = Color(0xFFF7EFE3);
+  static const textDark = Color(0xFF1A120A);
   static const brandColor = accentLight;
-  static const mutedLight = Color(0xFF666666);
-  static const mutedDark = Color(0xFFA5A5A5);
+  static const mutedLight = Color(0xFF6B5F52);
+  static const mutedDark = Color(0xFFB9AC9A);
   static const accentLight = Color(0xFF8C5A2B);
-  static const accentDark = Color(0xFF86BFAE);
+  static const accentDark = Color(0xFFE0B17A);
   static const dividerLight = Color(0x12000000);
   static const dividerDark = Color(0x21FFFFFF);
 
