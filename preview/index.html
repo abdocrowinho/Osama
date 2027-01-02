@@ -92,6 +92,12 @@
        screen; the black bars in the file are what falls outside, never the
        picture. Doing the sizing from Flutter with a scale transform moves the
        platform view off screen. */
+    /* Flutter positions web video inside elements that expect a left-to-right
+       origin. Under the page dir="rtl" the video is pushed sideways. Text
+       direction inside the app comes from Flutter, not from this. */
+    flutter-view {
+      direction: ltr;
+    }
     video {
       object-fit: contain;
     }
