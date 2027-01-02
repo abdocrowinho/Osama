@@ -36,6 +36,10 @@ class _HeroSectionState extends State<HeroSection>
   bool _seeking = false;
   double _target = 0;
   double _sought = 0;
+  ValueNotifier<double>? _scrollOffset;
+  // Only changes while the hero is pinned, so later scrolling costs nothing.
+  final ValueNotifier<double> _pinned = ValueNotifier(0);
+  double _extent = 0;
 
   @override
   void initState() {
@@ -72,8 +76,21 @@ class _HeroSectionState extends State<HeroSection>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final extent = MediaQuery.sizeOf(context).height * _travel;
-    _target = (ScrollOffsetScope.of(context) / extent).clamp(0.0, 1.0);
+    _extent = MediaQuery.sizeOf(context).height * _travel;
+    final offset =
+        context.getInheritedWidgetOfExactType<ScrollOffsetScope>()?.notifier;
+    if (offset != _scrollOffset) {
+      _scrollOffset?.removeListener(_onScroll);
+      _scrollOffset = offset?..addListener(_onScroll);
+    }
+    _onScroll();
+  }
+
+  void _onScroll() {
+    _pinned.value = (_scrollOffset?.value ?? 0).clamp(0.0, _extent);
+    final target = _extent > 0 ? _pinned.value / _extent : 0.0;
+    if (target == _target) return;
+    _target = target;
     _wake();
   }
 
@@ -110,6 +127,8 @@ class _HeroSectionState extends State<HeroSection>
 
   @override
   void dispose() {
+    _scrollOffset?.removeListener(_onScroll);
+    _pinned.dispose();
     _ticker.dispose();
     _progress.dispose();
     _video?.dispose();
@@ -120,18 +139,21 @@ class _HeroSectionState extends State<HeroSection>
   Widget build(BuildContext context) {
     final height = MediaQuery.sizeOf(context).height;
     final extent = height * _travel;
-    final pinned = ScrollOffsetScope.of(context).clamp(0.0, extent);
     return SizedBox(
       width: double.infinity,
       height: height + extent,
       child: Align(
         alignment: Alignment.topCenter,
-        child: Transform.translate(
-          offset: Offset(0, pinned),
+        child: ValueListenableBuilder<double>(
+          valueListenable: _pinned,
+          builder: (context, pinned, child) => Transform.translate(
+            offset: Offset(0, pinned),
+            child: child,
+          ),
           child: SizedBox(
             width: double.infinity,
             height: height,
-            child: _stage(context),
+            child: RepaintBoundary(child: _stage(context)),
           ),
         ),
       ),

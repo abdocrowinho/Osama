@@ -84,9 +84,11 @@ class _GalalaAboutCardState extends State<GalalaAboutCard>
       onVisibilityChanged: _onVisibility,
       child: AnimatedBuilder(
         animation: Listenable.merge([_entrance, _breath]),
-        child: MarbleTextCard(
-          kind: MarbleCardKind.about,
-          content: widget.content,
+        child: RepaintBoundary(
+          child: MarbleTextCard(
+            kind: MarbleCardKind.about,
+            content: widget.content,
+          ),
         ),
         builder: (context, child) {
           final t = reduce ? 1.0 : Curves.easeOutCubic.transform(_entrance.value);
@@ -177,11 +179,13 @@ class _CalacattaAboutCardState extends State<CalacattaAboutCard>
       onVisibilityChanged: _onVisibility,
       child: AnimatedBuilder(
         animation: _breath,
-        child: MarbleTextCard(
-          kind: MarbleCardKind.england,
-          content: widget.content,
-          anchorKey: widget.anchorKey,
-          overlay: widget.flag,
+        child: RepaintBoundary(
+          child: MarbleTextCard(
+            kind: MarbleCardKind.england,
+            content: widget.content,
+            anchorKey: widget.anchorKey,
+            overlay: widget.flag,
+          ),
         ),
         builder: (context, child) => RepaintBoundary(
           child: Transform.rotate(

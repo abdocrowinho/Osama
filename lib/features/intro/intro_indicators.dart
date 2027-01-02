@@ -55,12 +55,20 @@ class _IntroIndicatorsState extends State<IntroIndicators> with SingleTickerProv
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('SCROLL', style: AppText.label(color: context.palette.muted)),
             const SizedBox(height: 12),
-            AnimatedBuilder(
-              animation: _hint,
-              builder: (context, _) => Container(
-                width: 1,
-                height: 30 * _hint.value,
-                color: context.palette.muted,
+            RepaintBoundary(
+              child: SizedBox(
+                height: 30,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: AnimatedBuilder(
+                    animation: _hint,
+                    builder: (context, _) => Container(
+                      width: 1,
+                      height: 30 * _hint.value,
+                      color: context.palette.muted,
+                    ),
+                  ),
+                ),
               ),
             ),
           ]),
