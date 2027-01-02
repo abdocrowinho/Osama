@@ -140,47 +140,75 @@ class _HeroSectionState extends State<HeroSection>
 
   Widget _stage(BuildContext context) {
     final mobile = Layout.isMobile(context);
-    // Keeps the block in frame when a narrow screen crops the sides.
-    final focus = Alignment(mobile ? -0.16 : -0.2, 0);
-    const night = AppColors.backgroundDark;
+    final picture = _framed(context);
+    final copy = ValueListenableBuilder<double>(
+      valueListenable: _progress,
+      builder: (context, progress, _) => _HeroCopy(progress: progress),
+    );
     return ColoredBox(
-      color: night,
+      color: _backdrop,
       child: Stack(fit: StackFit.expand, children: [
-        RepaintBoundary(child: _picture(focus)),
-        if (!mobile)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.centerRight,
-                end: Alignment.centerLeft,
-                colors: [
-                  night.withValues(alpha: 0.85),
-                  night.withValues(alpha: 0.4),
-                  night.withValues(alpha: 0),
-                ],
-                stops: const [0, 0.35, 0.6],
+        PageWidth(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 88, bottom: 56),
+            child: mobile
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Flexible(child: Center(child: picture)),
+                      const SizedBox(height: 8),
+                      copy,
+                    ],
+                  )
+                : Row(children: [
+                    Expanded(flex: 9, child: copy),
+                    const SizedBox(width: 24),
+                    Expanded(flex: 13, child: Center(child: picture)),
+                  ]),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 20,
+          child: IgnorePointer(
+            child: ValueListenableBuilder<double>(
+              valueListenable: _progress,
+              builder: (context, progress, child) => Opacity(
+                opacity: (1 - progress / 0.16).clamp(0.0, 1.0),
+                child: child,
+              ),
+              child: Text(
+                'انزل وافتح الحجر ↓',
+                textAlign: TextAlign.center,
+                style: AppText.label(color: AppColors.textLight),
               ),
             ),
           ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.bottomCenter,
-              end: Alignment.topCenter,
-              colors: [
-                night,
-                night.withValues(alpha: mobile ? 0.7 : 0),
-                night.withValues(alpha: 0),
-              ],
-              stops: mobile ? const [0.02, 0.32, 0.62] : const [0, 0.2, 1],
-            ),
-          ),
-        ),
-        ValueListenableBuilder<double>(
-          valueListenable: _progress,
-          builder: (context, progress, _) => _HeroCopy(progress: progress),
         ),
       ]),
+    );
+  }
+
+  /// The picture at a size close to its own resolution, with its edges
+  /// fading into the backdrop.
+  Widget _framed(BuildContext context) {
+    final mobile = Layout.isMobile(context);
+    // Keeps the block in frame when the sides are cropped.
+    final focus = Alignment(mobile ? -0.16 : -0.2, 0);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 760),
+      child: AspectRatio(
+        aspectRatio: mobile ? 1 : 4 / 3,
+        child: Stack(fit: StackFit.expand, children: [
+          RepaintBoundary(child: _picture(focus)),
+          const _Fade(Alignment.centerLeft, Alignment.centerRight),
+          const _Fade(Alignment.centerRight, Alignment.centerLeft),
+          const _Fade(Alignment.topCenter, Alignment.bottomCenter),
+          const _Fade(Alignment.bottomCenter, Alignment.topCenter),
+        ]),
+      ),
     );
   }
 
@@ -203,6 +231,30 @@ class _HeroSectionState extends State<HeroSection>
   }
 }
 
+/// Warm brown taken from the shadows of the quarry footage.
+const Color _backdrop = Color(0xFF1B130E);
+
+/// Blends one edge of the picture into the backdrop. Drawn on top because
+/// a shader mask does not apply to the web video element.
+class _Fade extends StatelessWidget {
+  const _Fade(this.from, this.to);
+
+  final Alignment from;
+  final Alignment to;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: from,
+            end: to,
+            colors: [_backdrop, _backdrop.withValues(alpha: 0)],
+            stops: const [0, 0.18],
+          ),
+        ),
+      );
+}
+
 class _HeroCopy extends StatelessWidget {
   const _HeroCopy({required this.progress});
 
@@ -223,33 +275,23 @@ class _HeroCopy extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final mobile = Layout.isMobile(context);
-    final titleSize = (width * 0.064).clamp(34.0, 84.0);
+    final titleSize = mobile ? 32.0 : (width * 0.045).clamp(36.0, 64.0);
     final second = _phase(0.35, 0.25);
     final rest = _phase(0.6, 0.2);
     const ink = AppColors.textLight;
     const accent = AppColors.accentDark;
 
-    return Stack(children: [
-      Positioned.fill(
-        child: PageWidth(
-          child: Align(
-            alignment: mobile
-                ? AlignmentDirectional.bottomStart
-                : AlignmentDirectional.centerStart,
-            child: Padding(
-              padding: EdgeInsets.only(bottom: mobile ? 72 : 0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('من قلب الحجر',
-                      style: AppText.display(titleSize, color: ink)),
-                  _rise(
-                    second,
-                    40,
-                    Text('لقلب بيتك',
-                        style: AppText.display(titleSize, color: accent)),
-                  ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('من قلب الحجر', style: AppText.display(titleSize, color: ink)),
+        _rise(
+          second,
+          40,
+          Text('لقلب بيتك',
+              style: AppText.display(titleSize, color: accent)),
+        ),
                   IgnorePointer(
                     ignoring: rest < 0.5,
                     child: _rise(
@@ -301,27 +343,7 @@ class _HeroCopy extends StatelessWidget {
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-      Positioned(
-        left: 0,
-        right: 0,
-        bottom: 20,
-        child: IgnorePointer(
-          child: Opacity(
-            opacity: 1 - _phase(0, 0.16),
-            child: Text(
-              'انزل وافتح الحجر ↓',
-              textAlign: TextAlign.center,
-              style: AppText.label(color: ink),
-            ),
-          ),
-        ),
-      ),
-    ]);
+      ],
+    );
   }
 }
